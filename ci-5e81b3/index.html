@@ -212,6 +212,52 @@ footer .wrap{padding-block:16px 28px}
 .lvp.on{animation:lvpill 2s ease-in-out infinite}@keyframes lvpill{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}50%{box-shadow:0 0 0 6px rgba(255,255,255,0)}}
 .cionmode .lbk,.cionmode .lbft,.cionmode p.lead{display:none!important}
 <style>
+<style>
+.hx{--hxo:#D34016}
+#gtab{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.hxc{display:grid;grid-template-columns:repeat(11,1fr);gap:6px;margin-bottom:14px}
+.hxc button{font:inherit;border:1px solid #e3e5ec;background:var(--surface,#fff);border-radius:10px;padding:7px 2px;cursor:pointer;line-height:1.2;color:var(--ink)}
+.hxc button b{display:block;font-size:13px;font-weight:600}
+.hxc button small{display:block;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.hxc button.on{background:#D34016!important;border-color:#D34016!important;color:#fff!important}.hxc button.on b{color:#fff!important}.hxc button.on small{color:#ffe3d8!important}
+.hxc button.f{opacity:.45;cursor:default}
+.hxt{width:100%;border-collapse:separate;border-spacing:3px;font-size:12.5px;table-layout:fixed}
+.hxt th{font-weight:600;color:var(--muted);font-size:12px;padding:2px}
+.hxt th.a{text-align:left;color:var(--ink);font-weight:500;width:30%;line-height:1.3;padding:4px 6px 4px 0}
+.hxt th.a small{display:block;color:var(--muted);font-size:11px;font-weight:400}
+.hxt th.a em,.hxn em,.hxr em{font-style:normal;color:var(--muted);font-size:11px;margin-right:6px;font-variant-numeric:tabular-nums}
+.hxt th.t,.hxt td.t{width:8%;text-align:right;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;padding-right:4px}
+.hxt td{padding:0}
+.hxt i,.hxs i{display:flex;align-items:center;justify-content:center;height:30px;border-radius:6px;font-style:normal;font-variant-numeric:tabular-nums;font-size:12px}
+.hxt i.no,.hxs i.no{background:repeating-linear-gradient(45deg,#f4f5f8 0 4px,#eceef3 4px 8px)}
+.hxt i.fut,.hxs i.fut{background:var(--soft,#f4f5f8);color:var(--muted)}
+.hxt tfoot td{text-align:center;font-weight:700;font-size:12px;padding:6px 0;border-top:2px solid var(--ink)}
+.hxt tfoot th{border-top:2px solid var(--ink);padding-top:6px}
+.hxm{display:none}
+.hxs{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px}
+.hxs i{height:26px;font-size:10px;border-radius:4px;letter-spacing:-.3px;overflow:hidden;min-width:0}
+.hxs i.tt{background:var(--soft,#f4f5f8);font-weight:700;color:var(--ink)}
+.hxh{position:sticky;top:0;background:var(--surface,#fff);z-index:1;padding:4px 0 6px;border-bottom:1px solid #e3e5ec}
+.hxh span{font-size:10.5px;text-align:center;color:var(--muted);line-height:1.2}
+.hxk{padding:10px 0;border-bottom:1px solid #eef0f4}
+.hxk.tot{border-bottom:0;border-top:2px solid var(--ink)}
+.hxn{display:flex;align-items:flex-start;gap:4px;margin-bottom:7px}
+.hxn>div{flex:1;font-size:13.5px;line-height:1.3;color:var(--ink)}
+.hxn small{display:block;color:var(--muted);font-size:11.5px}
+.hxn b{font-size:15px;flex:none;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hxdh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;padding-bottom:8px;border-bottom:2px solid var(--ink);margin-bottom:4px}
+.hxdh>b{font-size:17px}.hxdh span{color:var(--muted);font-size:13px}.hxdh span b{color:var(--hxo);font-size:15px}
+.hxr{display:grid;grid-template-columns:22px minmax(0,1.3fr) minmax(0,1fr) 64px 40px;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #eef0f4}
+.hxl{font-size:13.5px;line-height:1.3}.hxl small{display:block;color:var(--muted);font-size:11.5px}
+.hxb{height:14px;background:#f4f5f8;border-radius:7px;overflow:hidden}.hxb>i{display:block!important;height:14px!important;background:#D34016!important;border-radius:7px;min-width:3px}
+.hxr>b{text-align:right;font-variant-numeric:tabular-nums}.hxr>span{text-align:right;color:var(--muted);font-size:12px}
+@media (max-width:760px){
+ .hxc{grid-template-columns:repeat(5,1fr)}.hxc button.all{grid-column:1/-1;display:flex;justify-content:center;gap:8px;align-items:baseline}
+ .hxt{display:none}.hxm{display:block}
+ .hxr{grid-template-columns:20px minmax(0,1fr) 58px;grid-template-areas:"n l v" ". b p";row-gap:5px}
+ .hxr em{grid-area:n}.hxl{grid-area:l}.hxr>b{grid-area:v}.hxb{grid-area:b}.hxr>span{grid-area:p}
+}
+</style>
 </head>
 <body>
 .mock{background:#FFD6CC;color:#7a1d05}
@@ -769,7 +815,7 @@ button.dl{border:0;background:var(--navy);color:#fff;border-radius:10px;padding:
   <p class="lead">นับเฉพาะจากแบบสำรวจ (1 ใน 5 แหล่งนับ) ยอดจริงต้องรวมแหล่งอื่นด้วย · เป้ารายวันตามแผนที่เสนอ สสปน.</p>
   <div class="card" id="dayt"></div>
   <h2 style="margin-top:22px"><span class="dot" style="background:#D34016"></span>Visitation แยกกิจกรรม × วัน</h2>
-  <p class="lead">ตัวเลขในช่อง = จำนวนคนที่ร่วมกิจกรรมนั้นในวันนั้น (รวมคนในกลุ่ม) · ช่องเทา = วันนั้นไม่มีกิจกรรมนี้ · บนมือถือเลื่อนตารางซ้าย-ขวาได้</p>
+  <p class="lead">ตัวเลขในช่อง = จำนวนคนที่ร่วมกิจกรรมนั้นในวันนั้น (รวมคนในกลุ่ม) · ช่องเทา = วันนั้นไม่มีกิจกรรมนี้</p>
   <div class="card" id="heat"></div>
 </section>
   <nav class="toc" id="toc"></nav>
@@ -2005,15 +2051,35 @@ $('chk').innerHTML='<tr><th>#</th><th>LINE UID</th><th>ส่งเมื่อ<
    return `<div><b>${w} ${d}</b><div style="font-size:11px;color:var(--muted)">เป้า ${nf(t)}</div></div><div class="bar">${o?`<i class="${WK[d]?'wk':''}" style="width:${Math.min(100,o.v/t*100).toFixed(1)}%"></i>`:''}</div><div class="v ${o?'':'z'}">${o?`<b>${nf(o.v)}</b> · ${(o.v/t*100).toFixed(0)}%<small>${nf(o.r)} ผู้ตอบ · ${nf(o.p)} คน-วัน</small>`:(fut?'ยังไม่ถึงวัน':'ไม่มีผู้ตอบ')}</div>`;}).join('')+'</div><div class="leg" style="margin-top:10px">แท่งสีส้ม = สุดสัปดาห์ · แท่งสีเขียว = วันธรรมดา · % = เฉพาะแบบสำรวจเทียบเป้ารวมของวันนั้น</div>';
  // heatmap activity x day
  window.__HEAT=()=>{const M={}; R.forEach(r=>Object.entries(dd(r)).forEach(([d,x])=>x.a.forEach(k=>{M[k]=M[k]||{};M[k][d]=(M[k][d]||0)+aPeople(x,k);})));if(typeof ciActs==='function')[27,28,29].forEach(d=>{const c=ciActs(d);if(!c)return;Object.keys(M).forEach(k=>{if(M[k][d]!=null)delete M[k][d];});Object.entries(c.m).forEach(([k,v])=>{M[k]=M[k]||{};M[k][d]=v;});});
- const order=Object.keys(ACT).filter(k=>DAYS.some(([d])=>(DAYACT[d]||[]).includes(k))||Object.values(M[k]||{}).some(v=>v>0)).sort((a,b)=>{const f=k=>DAYS.findIndex(([d])=>(DAYACT[d]||[]).includes(k));return f(a)-f(b);});
- const mxc=Math.max(1,...order.flatMap(k=>Object.values(M[k]||{})));
- const col=v=>`background:rgba(211,64,22,${(0.1+0.8*v/mxc).toFixed(2)});color:${v/mxc>.55?'#fff':'var(--ink)'}`;
- const ct={}; let gt=0;
- let t='<div class="hmw"><table class="hm"><tr><th class="a">กิจกรรม</th>'+DAYS.map(([d,w])=>`<th>${w}<br>${d}</th>`).join('')+'<th>รวม</th></tr>';
- order.forEach(k=>{let rt=0; t+=`<tr><th class="a">${esc(ACT[k][0])}<small>${esc(ACT[k][3])}</small></th>`+DAYS.map(([d])=>{const on=(DAYACT[d]||[]).includes(k), v=(M[k]||{})[d]||0;
-   if(!on) return '<td class="no"></td>'; if(d>DATA_TO) return '<td class="fut">·</td>'; rt+=v; ct[d]=(ct[d]||0)+v; return `<td style="${col(v)}">${v?nf(v):'0'}</td>`;}).join('')+`<td class="t">${nf(rt)}</td></tr>`; gt+=rt;});
- t+='<tr class="t"><th class="a">รวมต่อวัน</th>'+DAYS.map(([d])=>`<td>${d>DATA_TO?'':nf(ct[d]||0)}</td>`).join('')+`<td>${nf(gt)}</td></tr></table></div>`;
- $('heat').innerHTML=t+`<div class="leg" style="margin-top:8px">รวมทุกช่อง ${nf(gt)} = Visitation ด้านบน · 27–29 พ.ย. ใช้ยอดเช็กอินพื้นที่งาน ชุดเดียวกับบอร์ดเช็กอิน · "·" = มีกิจกรรมแต่ยังไม่ถึงวัน</div>`;};window.__HEAT();
+ const order=Object.keys(ACT).filter(k=>DAYS.some(([d])=>(DAYACT[d]||[]).includes(k))||Object.values(M[k]||{}).some(v=>v>0));
+ const on=(k,d)=>(DAYACT[d]||[]).includes(k), val=(k,d)=>(M[k]||{})[d]||0;
+ const rt={},ct={};let gt=0;
+ order.forEach(k=>{rt[k]=0;DAYS.forEach(([d])=>{if(!on(k,d)||d>DATA_TO)return;const v=val(k,d);rt[k]+=v;ct[d]=(ct[d]||0)+v;});gt+=rt[k];});
+ order.sort((a,b)=>rt[b]-rt[a]);
+ const mxc=Math.max(1,...order.flatMap(k=>DAYS.filter(([d])=>on(k,d)&&d<=DATA_TO).map(([d])=>val(k,d))));
+ const al=v=>(0.12+0.8*v/mxc).toFixed(2), fg=v=>v/mxc>.55?'#fff':'var(--ink)';
+ const kf=v=>v>=10000?Math.round(v/1000)+'k':v>=1000?(v/1000).toFixed(1).replace('.0','')+'k':String(v);
+ const dname=d=>{const x=DAYS.find(([e])=>e==d);return x?x[1]+' '+d:d;};
+ const cell=(k,d,short)=>{if(!on(k,d))return '<i class="no"></i>';if(d>DATA_TO)return '<i class="fut">·</i>';const v=val(k,d);return `<i style="background:rgba(211,64,22,${al(v)});color:${fg(v)}">${short?kf(v):nf(v)}</i>`;};
+ const sel=window.__HXS||'all';
+ let h='<div class="hx"><div class="hxc">'+`<button class="${sel==='all'?'on':''} all" onclick="window.__HXS='all';window.__HEAT()"><b>ทุกวัน</b><small>${nf(gt)}</small></button>`+
+  DAYS.map(([d,w])=>{const f=d>DATA_TO;return `<button class="${sel==d?'on':''}${f?' f':''}" ${f?'disabled':''} onclick="window.__HXS=${d};window.__HEAT()"><b>${w} ${d}</b><small>${f?'ยังไม่ถึง':kf(ct[d]||0)}</small></button>`;}).join('')+'</div>';
+ if(sel==='all'){
+  // desktop: compact grid
+  h+='<table class="hxt"><thead><tr><th class="a">กิจกรรม <small>เรียงจากยอดรวมมากไปน้อย</small></th>'+DAYS.map(([d,w])=>`<th>${w}<br>${d}</th>`).join('')+'<th class="t">รวม</th></tr></thead><tbody>'+
+   order.map((k,i)=>`<tr><th class="a"><em>${i+1}</em>${esc(ACT[k][0])}<small>${esc(ACT[k][3])}</small></th>`+DAYS.map(([d])=>`<td>${cell(k,d,true)}</td>`).join('')+`<td class="t">${nf(rt[k])}</td></tr>`).join('')+
+   '</tbody><tfoot><tr><th class="a">รวมต่อวัน</th>'+DAYS.map(([d])=>`<td>${d>DATA_TO?'':kf(ct[d]||0)}</td>`).join('')+`<td class="t">${nf(gt)}</td></tr></tfoot></table>`;
+  // mobile: one card per activity with a 10-day strip
+  h+='<div class="hxm"><div class="hxs hxh">'+DAYS.map(([d,w])=>`<span>${w}<br>${d}</span>`).join('')+'</div>'+
+   order.map((k,i)=>`<div class="hxk"><div class="hxn"><em>${i+1}</em><div>${esc(ACT[k][0])}<small>${esc(ACT[k][3])}</small></div><b>${nf(rt[k])}</b></div><div class="hxs">${DAYS.map(([d])=>cell(k,d,true)).join('')}</div></div>`).join('')+
+   `<div class="hxk tot"><div class="hxn"><div>รวมต่อวัน</div><b>${nf(gt)}</b></div><div class="hxs">${DAYS.map(([d])=>d>DATA_TO?'<i class="fut">·</i>':`<i class="tt">${kf(ct[d]||0)}</i>`).join('')}</div></div></div>`;
+ } else {
+  const d=+sel, L=order.filter(k=>on(k,d)).map(k=>[k,val(k,d)]).sort((a,b)=>b[1]-a[1]), mx=Math.max(1,...L.map(x=>x[1])), tot=ct[d]||0;
+  h+=`<div class="hxd"><div class="hxdh"><b>${dname(d)} พ.ย.</b><span>${L.length} กิจกรรม · รวม <b>${nf(tot)}</b> Visitation</span></div>`+
+   L.map(([k,v],i)=>`<div class="hxr"><em>${i+1}</em><div class="hxl">${esc(ACT[k][0])}<small>${esc(ACT[k][3])}</small></div><div class="hxb"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div><b>${nf(v)}</b><span>${tot?(v/tot*100).toFixed(0):0}%</span></div>`).join('')+'</div>';
+ }
+ h+='</div>';
+ $('heat').innerHTML=h+`<div class="leg" style="margin-top:10px">กดวันที่ด้านบนเพื่อดูอันดับกิจกรรมของวันนั้น · รวมทุกช่อง ${nf(gt)} = Visitation ด้านบน · 27–29 พ.ย. ใช้ยอดเช็กอินพื้นที่งาน ชุดเดียวกับบอร์ดเช็กอิน · ช่องลายเทา = วันนั้นไม่มีกิจกรรมนี้ · "·" = ยังไม่ถึงวัน · k = พัน</div>`;};window.__HEAT();
  // CSV long format
  $('dlcsv').onclick=()=>{const rows=[['ที่มา','LINE UID','ส่งเมื่อ','วันที่','กิจกรรม','ประเภท','สถานที่','จำนวนคนที่มาวันนั้น','ทั้งกลุ่มร่วมครบทุกกิจกรรม','จำนวนคนที่ร่วมกิจกรรมนี้ (= Visitation)']];
   R.forEach(r=>Object.entries(dd(r)).sort().forEach(([d,x])=>x.a.forEach(k=>rows.push([r._staff?'ทีมงานกรอกแทน':r._sim?'ประมาณการ':'จริง',r._uid,r._submitted,'2026-11-'+d,ACT[k][0],CATN[ACT[k][2]],ACT[k][3],x.p,x.full===false?'ไม่ครบ':'ครบ',aPeople(x,k)]))));

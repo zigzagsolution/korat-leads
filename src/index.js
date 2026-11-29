@@ -1,0 +1,284 @@
+// ฟอร์มลงทะเบียน งานลอยกระทง 100 ตลาด
+// 2 ฟอร์ม: coupon (ไม่มีรูป) / orange (มีรูปถ่ายตอนรับส้ม) เก็บคนละตาราง
+// ห้ามซ้ำ: ชื่อ-สกุล และ LINE uid (ภายในตารางของฟอร์มนั้น) · เบอร์ซ้ำได้
+
+const FORMS = {
+  coupon: { table: 'reg_coupon', prefix: 'LK', photo: false },
+  orange: { table: 'reg_orange', prefix: 'OR', photo: true },
+};
+const MAX_SIG = 400 * 1024;
+const MAX_PHOTO = 4 * 1024 * 1024;
+const CODE_CHARS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+
+// วันนี้ตามเวลาไทย YYYY-MM-DD
+const todayTH = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+const MARKET_TODAY_SQL = `SELECT id, name, province, event_date, end_date FROM markets
+  WHERE active = 1 AND ?1 BETWEEN event_date AND COALESCE(end_date, event_date)`;
+
+const json = (data, status = 200) =>
+  new Response(JSON.stringify(data), {
+    status,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' },
+  });
+const fail = (status, error, message, field) => json({ ok: false, error, message, field }, status);
+
+// ทำชื่อให้เป็นรูปแบบเดียวกันก่อนเทียบซ้ำ
+export function nameKey(first, last) {
+  const n = (s) =>
+    String(s || '')
+      .normalize('NFC')
+      .replace(/[​-‍⁠﻿]/g, '')
+      .replace(/\s+/g, '')
+      .toLowerCase();
+  return n(first) + '|' + n(last);
+}
+export function cleanName(s) {
+  return String(s || '')
+    .normalize('NFC')
+    .replace(/[​-‍⁠﻿]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+export function cleanPhone(s) {
+  return String(s || '').replace(/\D/g, '');
+}
+const validPhone = (p) => /^0[689]\d{8}$/.test(p);
+const maskPhone = (p) => p.slice(0, 3) + '-XXX-' + p.slice(6);
+
+function refCode(prefix) {
+  const b = crypto.getRandomValues(new Uint8Array(5));
+  return prefix + '-' + [...b].map((x) => CODE_CHARS[x % CODE_CHARS.length]).join('');
+}
+async function sniff(file) {
+  const h = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  if (h[0] === 0x89 && h[1] === 0x50 && h[2] === 0x4e && h[3] === 0x47) return 'png';
+  if (h[0] === 0xff && h[1] === 0xd8 && h[2] === 0xff) return 'jpg';
+  if (h[8] === 0x57 && h[9] === 0x45 && h[10] === 0x42 && h[11] === 0x50) return 'webp';
+  return null;
+}
+
+// ตรวจ LINE ID token กับ LINE (ไม่เชื่อ uid ที่หน้าเว็บส่งมาเอง)
+async function verifyLine(env, idToken) {
+  if (!idToken || !env.LINE_LOGIN_CHANNEL_ID) return null;
+  const r = await fetch('https://api.line.me/oauth2/v2.1/verify', {
+    method: 'POST',
+    headers: { 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ id_token: idToken, client_id: env.LINE_LOGIN_CHANNEL_ID }),
+  });
+  if (!r.ok) return { invalid: true };
+  const d = await r.json();
+  return d.sub ? { uid: d.sub, name: d.name || null } : { invalid: true };
+}
+
+async function register(req, env, form) {
+  const F = FORMS[form];
+  let fd;
+  try {
+    fd = await req.formData();
+  } catch {
+    return fail(400, 'bad_request', 'ส่งข้อมูลไม่สำเร็จ กรุณาลองใหม่');
+  }
+  const first = cleanName(fd.get('first_name'));
+  const last = cleanName(fd.get('last_name'));
+  const phone = cleanPhone(fd.get('phone'));
+  if (!first || first.length > 60) return fail(400, 'invalid', 'กรุณากรอกชื่อ', 'first_name');
+  if (!last || last.length > 60) return fail(400, 'invalid', 'กรุณากรอกนามสกุล', 'last_name');
+  if (!validPhone(phone)) return fail(400, 'invalid', 'กรุณากรอกเบอร์มือถือ 10 หลัก ขึ้นต้นด้วย 0', 'phone');
+  if (fd.get('consent') !== '1') return fail(400, 'invalid', 'กรุณาติ๊กยินยอมก่อนลงทะเบียน', 'consent');
+
+  const marketId = String(fd.get('market_id') || '').trim();
+  if (!marketId) return fail(400, 'invalid', 'กรุณาเลือกตลาด', 'market');
+  const market = await env.DB.prepare(MARKET_TODAY_SQL + ' AND id = ?2').bind(todayTH(), marketId).first();
+  if (!market) return fail(400, 'invalid', 'ตลาดนี้ไม่ได้เปิดลงทะเบียนวันนี้ กรุณาเลือกใหม่', 'market');
+
+  const sig = fd.get('signature');
+  if (!(sig instanceof File) || sig.size < 200) return fail(400, 'invalid', 'กรุณาเซ็นชื่อ', 'signature');
+  if (sig.size > MAX_SIG || (await sniff(sig)) !== 'png') return fail(400, 'invalid', 'ลายเซ็นไม่ถูกต้อง กรุณาเซ็นใหม่', 'signature');
+
+  let photo = null, photoExt = null;
+  if (F.photo) {
+    photo = fd.get('photo');
+    if (!(photo instanceof File) || photo.size === 0) return fail(400, 'invalid', 'กรุณาแนบรูป 1 รูป', 'photo');
+    photoExt = await sniff(photo);
+    if (!photoExt) return fail(400, 'invalid', 'กรุณาแนบไฟล์รูปภาพเท่านั้น', 'photo');
+    if (photo.size > MAX_PHOTO) return fail(400, 'invalid', 'รูปใหญ่เกินไป กรุณาเลือกรูปใหม่', 'photo');
+  }
+
+  // LINE
+  let line = null;
+  const tok = fd.get('id_token');
+  if (tok) {
+    line = await verifyLine(env, String(tok));
+    if (line && line.invalid) return fail(401, 'line_token', 'การยืนยัน LINE หมดอายุ กรุณาปิดแล้วเปิดหน้านี้ใหม่');
+  }
+  if (env.REQUIRE_LINE === '1' && !(line && line.uid))
+    return fail(401, 'line_required', 'กรุณาเปิดหน้านี้ผ่าน LINE');
+
+  const key = nameKey(first, last);
+  const dupMsg = form === 'orange' ? 'ชื่อ-นามสกุลนี้ลงทะเบียนรับส้มแล้ว' : 'ชื่อ-นามสกุลนี้ลงทะเบียนรับคูปองแล้ว';
+  const lineMsg = 'บัญชี LINE นี้ลงทะเบียนแล้ว';
+
+  // เช็กซ้ำก่อน (ให้ตอบเร็ว) แล้วให้ UNIQUE index เป็นตัวตัดสินจริงตอน insert
+  const ex = await env.DB.prepare(
+    `SELECT name_key, line_uid FROM ${F.table} WHERE name_key = ?1 OR (?2 IS NOT NULL AND line_uid = ?2) LIMIT 2`
+  ).bind(key, line?.uid ?? null).all();
+  for (const r of ex.results || []) {
+    if (line?.uid && r.line_uid === line.uid) return fail(409, 'dup_line', lineMsg);
+    if (r.name_key === key) return fail(409, 'dup_name', dupMsg, 'name');
+  }
+
+  const id = crypto.randomUUID();
+  const ym = new Date().toISOString().slice(0, 7).replace('-', '/');
+  const sigKey = `${form}/sig/${ym}/${id}.png`;
+  const photoKey = F.photo ? `${form}/photo/${ym}/${id}.${photoExt}` : null;
+  const now = new Date().toISOString();
+
+  await env.FILES.put(sigKey, sig.stream(), { httpMetadata: { contentType: 'image/png' } });
+  if (photoKey)
+    await env.FILES.put(photoKey, photo.stream(), {
+      httpMetadata: { contentType: photoExt === 'png' ? 'image/png' : photoExt === 'webp' ? 'image/webp' : 'image/jpeg' },
+    });
+
+  const cols = ['id', 'ref_code', 'first_name', 'last_name', 'name_key', 'phone', 'line_uid', 'line_name',
+    'signature_key', 'consent_ver', 'consent_at', 'source', 'created_at', 'updated_at'];
+  if (F.photo) cols.push('photo_key');
+  cols.push('market_id', 'market_name');
+
+  let code;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    code = refCode(F.prefix);
+    const vals = [id, code, first, last, key, phone, line?.uid ?? null, line?.name ?? null,
+      sigKey, env.CONSENT_VER || 'v1', now, line?.uid ? 'liff' : 'web', now, now];
+    if (F.photo) vals.push(photoKey);
+    vals.push(market.id, market.name);
+    try {
+      await env.DB.prepare(
+        `INSERT INTO ${F.table} (${cols.join(',')}) VALUES (${cols.map((_, i) => '?' + (i + 1)).join(',')})`
+      ).bind(...vals).run();
+      break;
+    } catch (e) {
+      const m = String(e && e.message);
+      if (/UNIQUE/i.test(m) && /ref_code/.test(m) && attempt < 3) continue;
+      await env.FILES.delete([sigKey, photoKey].filter(Boolean));
+      if (/UNIQUE/i.test(m) && /line_uid/.test(m)) return fail(409, 'dup_line', lineMsg);
+      if (/UNIQUE/i.test(m) && /name_key/.test(m)) return fail(409, 'dup_name', dupMsg, 'name');
+      console.error('insert failed', m);
+      return fail(500, 'server', 'ระบบขัดข้อง กรุณาลองใหม่อีกครั้ง');
+    }
+  }
+  return json({ ok: true, ref_code: code, market_name: market.name, first_name: first, last_name: last, phone: maskPhone(phone), created_at: now });
+}
+
+async function me(req, env, form) {
+  const F = FORMS[form];
+  const body = await req.json().catch(() => ({}));
+  const line = await verifyLine(env, body.id_token);
+  if (!line || line.invalid) return json({ ok: true, registered: false });
+  const r = await env.DB.prepare(`SELECT ref_code, first_name, last_name, market_name, created_at FROM ${F.table} WHERE line_uid = ?1`)
+    .bind(line.uid).first();
+  return json({ ok: true, registered: !!r, ...(r || {}) });
+}
+
+// ---------- ตลาด ----------
+async function marketsToday(env) {
+  const date = todayTH();
+  const { results } = await env.DB.prepare(MARKET_TODAY_SQL + ' ORDER BY province, name').bind(date).all();
+  return json({ ok: true, date, markets: results.map((m) => ({ id: m.id, name: m.name, province: m.province })) });
+}
+// รับ JSON array [{id,name,province,event_date,end_date?,active?}] เพิ่ม/แก้ทีละหลายตลาด
+async function upsertMarkets(req, env) {
+  const list = await req.json().catch(() => null);
+  if (!Array.isArray(list) || !list.length) return fail(400, 'bad_request', 'ส่งเป็น JSON array ของตลาด');
+  const D = /^\d{4}-\d{2}-\d{2}$/;
+  const stmts = [];
+  for (const [i, m] of list.entries()) {
+    const id = String(m.id || '').trim(), name = cleanName(m.name), prov = cleanName(m.province);
+    const ed = String(m.event_date || ''), en = m.end_date ? String(m.end_date) : null;
+    if (!id || !name || !prov || !D.test(ed) || (en && !D.test(en)))
+      return fail(400, 'invalid', `แถวที่ ${i + 1}: ต้องมี id, name, province, event_date (YYYY-MM-DD)`);
+    stmts.push(env.DB.prepare(`INSERT INTO markets (id, name, province, event_date, end_date, active) VALUES (?1,?2,?3,?4,?5,?6)
+      ON CONFLICT(id) DO UPDATE SET name=excluded.name, province=excluded.province, event_date=excluded.event_date,
+      end_date=excluded.end_date, active=excluded.active, updated_at=datetime('now')`)
+      .bind(id, name, prov, ed, en, m.active === 0 || m.active === false ? 0 : 1));
+  }
+  stmts.push(env.DB.prepare('INSERT INTO audit_log (form, action, actor, detail) VALUES (?1,?2,?3,?4)').bind('markets', 'upsert', 'admin', String(list.length)));
+  await env.DB.batch(stmts);
+  return json({ ok: true, saved: list.length });
+}
+
+// ---------- แอดมิน (ต้องมี ADMIN_KEY) ----------
+function isAdmin(req, env, url) {
+  const k = req.headers.get('x-admin-key') || url.searchParams.get('key');
+  return !!env.ADMIN_KEY && k === env.ADMIN_KEY;
+}
+const csvCell = (v) => {
+  let s = v == null ? '' : String(v);
+  if (/^[=+\-@]/.test(s)) s = "'" + s; // กันสูตรใน Excel
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+};
+async function exportCsv(env, form, url) {
+  const F = FORMS[form];
+  const { results } = await env.DB.prepare(`SELECT * FROM ${F.table} ORDER BY created_at`).all();
+  const cols = ['ref_code', 'market_id', 'market_name', 'first_name', 'last_name', 'phone', 'line_uid', 'line_name', 'source', 'status', 'created_at', 'signature_key'];
+  if (F.photo) cols.push('photo_key');
+  const base = url.origin + '/api/admin/file?k=';
+  const lines = [cols.concat(['signature_url'], F.photo ? ['photo_url'] : []).join(',')];
+  for (const r of results) {
+    const row = cols.map((c) => csvCell(r[c]));
+    row.push(csvCell(base + encodeURIComponent(r.signature_key)));
+    if (F.photo) row.push(csvCell(base + encodeURIComponent(r.photo_key)));
+    lines.push(row.join(','));
+  }
+  await env.DB.prepare('INSERT INTO audit_log (form, action, actor) VALUES (?1, ?2, ?3)').bind(form, 'export_csv', 'admin').run();
+  return new Response('﻿' + lines.join('\n'), {
+    headers: {
+      'content-type': 'text/csv; charset=utf-8',
+      'content-disposition': `attachment; filename="${F.table}-${new Date().toISOString().slice(0, 10)}.csv"`,
+      'cache-control': 'no-store',
+    },
+  });
+}
+async function adminFile(env, url) {
+  const k = url.searchParams.get('k') || '';
+  if (!/^(coupon|orange)\/(sig|photo)\//.test(k)) return fail(400, 'bad_key', 'bad key');
+  const obj = await env.FILES.get(k);
+  if (!obj) return fail(404, 'not_found', 'ไม่พบไฟล์');
+  await env.DB.prepare('INSERT INTO audit_log (form, action, actor, detail) VALUES (?1, ?2, ?3, ?4)')
+    .bind(k.split('/')[0], 'view_file', 'admin', k).run();
+  return new Response(obj.body, {
+    headers: { 'content-type': obj.httpMetadata?.contentType || 'application/octet-stream', 'cache-control': 'private, no-store' },
+  });
+}
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    const p = url.pathname;
+    let m;
+    try {
+      if ((m = p.match(/^\/api\/config\/(coupon|orange)$/)) && req.method === 'GET')
+        return json({
+          ok: true,
+          liffId: m[1] === 'coupon' ? env.LIFF_ID_COUPON || '' : env.LIFF_ID_ORANGE || '',
+          requireLine: env.REQUIRE_LINE === '1',
+          consentVer: env.CONSENT_VER || 'v1',
+        });
+      if (p === '/api/markets' && req.method === 'GET') return await marketsToday(env);
+      if ((m = p.match(/^\/api\/register\/(coupon|orange)$/)) && req.method === 'POST') return await register(req, env, m[1]);
+      if ((m = p.match(/^\/api\/register\/(coupon|orange)\/me$/)) && req.method === 'POST') return await me(req, env, m[1]);
+      if (p.startsWith('/api/admin/')) {
+        if (!isAdmin(req, env, url)) return fail(401, 'unauthorized', 'unauthorized');
+        if ((m = p.match(/^\/api\/admin\/(coupon|orange)\.csv$/))) return await exportCsv(env, m[1], url);
+        if (p === '/api/admin/file') return await adminFile(env, url);
+        if (p === '/api/admin/markets' && req.method === 'POST') return await upsertMarkets(req, env);
+        if (p === '/api/admin/markets' && req.method === 'GET')
+          return json({ ok: true, markets: (await env.DB.prepare('SELECT * FROM markets ORDER BY event_date, province, name').all()).results });
+      }
+      if (p.startsWith('/api/')) return fail(404, 'not_found', 'not found');
+    } catch (e) {
+      console.error(e);
+      return fail(500, 'server', 'ระบบขัดข้อง กรุณาลองใหม่อีกครั้ง');
+    }
+    return env.ASSETS.fetch(req);
+  },
+};

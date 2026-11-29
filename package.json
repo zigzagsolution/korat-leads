@@ -1,0 +1,12 @@
+{
+  "name": "loy-register",
+  "private": true,
+  "scripts": {
+    "build": "mkdir -p public/coupon public/orange && cp src/form.html public/coupon/index.html && cp src/form.html public/orange/index.html",
+    "dev": "npm run build && wrangler dev",
+    "db:local": "wrangler d1 migrations apply loy-register --local",
+    "db:remote": "wrangler d1 migrations apply loy-register --remote",
+    "deploy": "npm run build && wrangler deploy"
+  },
+  "devDependencies": { "wrangler": "4.169.1" }
+}

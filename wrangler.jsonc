@@ -1,0 +1,26 @@
+{
+  "name": "loy-register",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "loy-register", "database_id": "REPLACE_WITH_D1_ID", "migrations_dir": "migrations" }
+  ],
+  "r2_buckets": [
+    { "binding": "FILES", "bucket_name": "loy-register-files" }
+  ],
+  "vars": {
+    // ใส่เมื่อได้จาก LINE Developers (ไม่ใช่ความลับ)
+    "LINE_LOGIN_CHANNEL_ID": "",
+    "LIFF_ID_COUPON": "",
+    "LIFF_ID_ORANGE": "",
+    // "1" = บังคับเปิดผ่าน LINE เท่านั้น (ต้องมี LIFF แล้ว)
+    "REQUIRE_LINE": "0",
+    "CONSENT_VER": "v1-2026-11"
+  }
+  // secret: ADMIN_KEY  ->  npx wrangler secret put ADMIN_KEY
+}

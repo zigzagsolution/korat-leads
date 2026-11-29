@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-26T00:25:00+07:00",
+ "updated": "2026-11-29T03:31:51.898408+00:00",
  "target": 200000,
  "days": [
   "2026-11-20",
@@ -384,34 +384,59 @@
    },
    {
     "date": "2026-11-23",
-    "total": 192,
-    "points": 703,
-    "source": "สรุป KORAT POINT 20–24 พ.ย. (ส่ง 25 พ.ย. 00:42)"
+    "total": 183,
+    "points": null,
+    "source": "รายงานประจำวันจากระบบ KORAT POINT 23–28 พ.ย. (ทีมรวม 29 พ.ย.)"
    },
    {
     "date": "2026-11-24",
-    "total": 171,
-    "points": 882,
-    "source": "สรุป KORAT POINT 20–24 พ.ย. (ส่ง 25 พ.ย. 00:42)"
+    "total": 149,
+    "points": null,
+    "source": "รายงานประจำวันจากระบบ KORAT POINT 23–28 พ.ย. (ทีมรวม 29 พ.ย.)"
    },
    {
     "date": "2026-11-25",
-    "total": 152,
+    "total": 141,
     "points": null,
-    "source": "สรุป KORAT POINT 25 พ.ย. + รวม 6 วัน (20–25 พ.ย.) · รายการอื่นของวันที่ 25 คิดจากผลต่างยอดรวม"
+    "source": "รายงานประจำวันจากระบบ KORAT POINT 23–28 พ.ย. (ทีมรวม 29 พ.ย.)"
+   },
+   {
+    "date": "2026-11-26",
+    "total": 96,
+    "points": null,
+    "source": "รายงานประจำวันจากระบบ KORAT POINT 23–28 พ.ย. (ทีมรวม 29 พ.ย.)"
+   },
+   {
+    "date": "2026-11-27",
+    "total": 180,
+    "points": null,
+    "source": "รายงานประจำวันจากระบบ KORAT POINT 23–28 พ.ย. (ทีมรวม 29 พ.ย.)"
+   },
+   {
+    "date": "2026-11-28",
+    "total": 221,
+    "points": null,
+    "source": "รายงานประจำวันจากระบบ KORAT POINT 23–28 พ.ย. (ทีมรวม 29 พ.ย.)"
    }
   ],
   "status": {
-   "asof": "25 พ.ย.",
-   "approved": 665
+   "asof": "23–28 พ.ย.",
+   "approved": 970,
+   "rejected": 326,
+   "pending": 194,
+   "submitted": 1490
   },
   "redeem": {
-   "items": 90,
-   "asof": "25 พ.ย."
+   "items": 387,
+   "asof": "28 พ.ย.",
+   "reserve": 102,
+   "reserveAsof": "23–28 พ.ย."
   },
   "shops": {
    "approved": 56,
-   "submitted": 56
+   "submitted": 56,
+   "new": 24,
+   "newAsof": "23–28 พ.ย."
   },
   "attend": {
    "cum": 1782,
@@ -458,33 +483,81 @@
     "newMembers": 663,
     "redeemItems": 25,
     "redeemPoints": 540,
-    "slips": 192,
-    "slipPoints": 703
+    "slips": 183,
+    "slipPoints": null,
+    "source": "รายงานประจำวันจากระบบ KORAT POINT 23–28 พ.ย. (ทีมรวม 29 พ.ย.)"
    },
    {
     "date": "2026-11-24",
     "checkin": 1366,
     "people": 1076,
-    "newMembers": 1004,
-    "redeemItems": 24,
-    "redeemPoints": 500,
-    "slips": 171,
-    "slipPoints": 882
+    "newMembers": 1007,
+    "redeemItems": 30,
+    "redeemPoints": null,
+    "slips": 149,
+    "slipPoints": null,
+    "source": "รายงานประจำวันจากระบบ KORAT POINT 23–28 พ.ย. (ทีมรวม 29 พ.ย.)"
    },
    {
     "date": "2026-11-25",
     "checkin": 157,
     "people": null,
     "newMembers": 34,
-    "redeemItems": 25,
+    "redeemItems": 26,
     "redeemPoints": null,
-    "slips": 152,
-    "slipPoints": null
+    "slips": 141,
+    "slipPoints": null,
+    "source": "รายงานประจำวันจากระบบ KORAT POINT 23–28 พ.ย. (ทีมรวม 29 พ.ย.)"
+   },
+   {
+    "date": "2026-11-26",
+    "checkin": null,
+    "people": null,
+    "newMembers": 15,
+    "redeemPoints": null,
+    "redeemItems": 35,
+    "slips": 96,
+    "slipPoints": null,
+    "source": "รายงานประจำวันจากระบบ KORAT POINT 23–28 พ.ย. (ทีมรวม 29 พ.ย.)"
+   },
+   {
+    "date": "2026-11-27",
+    "checkin": null,
+    "people": null,
+    "newMembers": 46,
+    "redeemPoints": null,
+    "redeemItems": 111,
+    "slips": 180,
+    "slipPoints": null,
+    "source": "รายงานประจำวันจากระบบ KORAT POINT 23–28 พ.ย. (ทีมรวม 29 พ.ย.)"
+   },
+   {
+    "date": "2026-11-28",
+    "checkin": null,
+    "people": null,
+    "newMembers": 43,
+    "redeemPoints": null,
+    "redeemItems": 144,
+    "slips": 221,
+    "slipPoints": null,
+    "source": "รายงานประจำวันจากระบบ KORAT POINT 23–28 พ.ย. (ทีมรวม 29 พ.ย.)"
    }
   ],
   "members": {
-   "asof": "25 พ.ย.",
-   "new": 3136
+   "asof": "28 พ.ย.",
+   "new": 3243
+  },
+  "report": {
+   "range": "23–28 พ.ย.",
+   "source": "รายงานประจำวันจากระบบ KORAT POINT 23–28 พ.ย. (ทีมรวม 29 พ.ย.)",
+   "newMembers": 1808,
+   "newShops": 24,
+   "approved": 970,
+   "rejected": 326,
+   "pending": 194,
+   "redeem": 371,
+   "reserve": 102,
+   "missing": "ยังไม่มีในชุดนี้: 20–22 พ.ย. (ใช้สรุปเดิม 25 พ.ย.), ยอดวันนี้ (29 พ.ย.), จำนวนแต้มที่แลก และรางวัลยอดนิยม"
   }
  },
  "reported": []

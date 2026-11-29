@@ -15,9 +15,9 @@
   ],
   "vars": {
     // ใส่เมื่อได้จาก LINE Developers (ไม่ใช่ความลับ)
-    "LINE_LOGIN_CHANNEL_ID": "",
-    "LIFF_ID_COUPON": "",
-    "LIFF_ID_ORANGE": "",
+    "LINE_LOGIN_CHANNEL_ID": "2012859405",
+    "LIFF_ID_COUPON": "2012859405-jED0bMUP",
+    "LIFF_ID_ORANGE": "2012859405-ANWLuHf3",
     // "1" = บังคับเปิดผ่าน LINE เท่านั้น (ต้องมี LIFF แล้ว)
     "REQUIRE_LINE": "0",
     "CONSENT_VER": "v1-2026-11"

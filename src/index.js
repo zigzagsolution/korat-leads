@@ -7,7 +7,7 @@ const FORMS = {
   orange: { table: 'reg_orange', prefix: 'OR', photo: true },
 };
 const MAX_SIG = 400 * 1024;
-const MAX_PHOTO = 1536 * 1024; // D1 จำกัดแถวละ 2MB
+const MAX_PHOTO = 1536 * 1024; // เผื่อกรณีเก็บใน D1 (จำกัดแถวละ 2MB)
 const CODE_CHARS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 
 // วันนี้ตามเวลาไทย YYYY-MM-DD
@@ -133,14 +133,16 @@ async function register(req, env, form) {
   const photoKey = F.photo ? `${form}/photo/${ym}/${id}.${photoExt}` : null;
   const now = new Date().toISOString();
 
-  // ไฟล์เก็บในตาราง files ของ D1
+  // เก็บไฟล์ใน R2 (binding FILES) ถ้าไม่มี R2 จะเก็บในตาราง files ของ D1 แทน
   const putFile = async (k, file, type) => {
+    if (env.FILES) return env.FILES.put(k, file.stream(), { httpMetadata: { contentType: type } });
     const buf = await file.arrayBuffer();
     await env.DB.prepare('INSERT INTO files (key, content_type, size, data) VALUES (?1, ?2, ?3, ?4)')
       .bind(k, type, buf.byteLength, buf).run();
   };
   const delFiles = (keys) =>
-    env.DB.prepare(`DELETE FROM files WHERE key IN (${keys.map((_, i) => '?' + (i + 1)).join(',')})`).bind(...keys).run();
+    env.FILES ? env.FILES.delete(keys)
+      : env.DB.prepare(`DELETE FROM files WHERE key IN (${keys.map((_, i) => '?' + (i + 1)).join(',')})`).bind(...keys).run();
   await putFile(sigKey, sig, 'image/png');
   if (photoKey) await putFile(photoKey, photo, photoExt === 'png' ? 'image/png' : photoExt === 'webp' ? 'image/webp' : 'image/jpeg');
 
@@ -246,12 +248,20 @@ async function exportCsv(env, form, url) {
 async function adminFile(env, url) {
   const k = url.searchParams.get('k') || '';
   if (!/^(coupon|orange)\/(sig|photo)\//.test(k)) return fail(400, 'bad_key', 'bad key');
-  const obj = await env.DB.prepare('SELECT content_type, data FROM files WHERE key = ?1').bind(k).first();
-  if (!obj) return fail(404, 'not_found', 'ไม่พบไฟล์');
+  let body, type;
+  if (env.FILES) {
+    const o = await env.FILES.get(k);
+    if (o) { body = o.body; type = o.httpMetadata?.contentType; }
+  }
+  if (!body) {
+    const o = await env.DB.prepare('SELECT content_type, data FROM files WHERE key = ?1').bind(k).first();
+    if (o) { body = new Uint8Array(o.data); type = o.content_type; }
+  }
+  if (!body) return fail(404, 'not_found', 'ไม่พบไฟล์');
   await env.DB.prepare('INSERT INTO audit_log (form, action, actor, detail) VALUES (?1, ?2, ?3, ?4)')
     .bind(k.split('/')[0], 'view_file', 'admin', k).run();
-  return new Response(new Uint8Array(obj.data), {
-    headers: { 'content-type': obj.content_type || 'application/octet-stream', 'cache-control': 'private, no-store' },
+  return new Response(body, {
+    headers: { 'content-type': type || 'application/octet-stream', 'cache-control': 'private, no-store' },
   });
 }
 

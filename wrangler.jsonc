@@ -10,6 +10,9 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "loy-register", "database_id": "fc385ab9-b0be-47b4-8209-cdea37b4465f", "migrations_dir": "migrations" }
   ],
+  "r2_buckets": [
+    { "binding": "FILES", "bucket_name": "loy-register-files" }
+  ],
   "vars": {
     // ใส่เมื่อได้จาก LINE Developers (ไม่ใช่ความลับ)
     "LINE_LOGIN_CHANNEL_ID": "",

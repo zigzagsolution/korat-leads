@@ -1880,12 +1880,12 @@ function mapCardC(s){
    <div class="mapw"><div>${svg}</div><div><div class="grp2" style="margin:0 0 8px">12 จังหวัดที่มามากที่สุด (นอกโคราช)</div>${grid}${abBox}<div class="leg">แผนที่แสดงชื่อ 8 จังหวัดแรก · วงกลมใหญ่ตามจำนวนคน</div></div></div></div>`;
 }
 function actByDay(){
-  const M={},PD={}; R.forEach(r=>Object.entries(dd(r)).forEach(([d,x])=>{PD[d]=(PD[d]||0)+(+x.p||0);x.a.forEach(k=>{M[k]=M[k]||{};M[k][d]=(M[k][d]||0)+aPeople(x,k);});}));
+  const M={},PD={}; R.forEach(r=>Object.entries(dd(r)).forEach(([d,x])=>{PD[d]=(PD[d]||0)+(+x.p||0);x.a.forEach(k=>{M[k]=M[k]||{};M[k][d]=(M[k][d]||0)+aPeople(x,k);});}));if(typeof ciActs==='function')[27,28,29].forEach(d=>{const c=ciActs(d);if(!c)return;Object.keys(M).forEach(k=>{if(M[k][d]!=null)delete M[k][d];});Object.entries(c.m).forEach(([k,v])=>{M[k]=M[k]||{};M[k][d]=v;});PD[d]=c.n;});
   const cards=DAYS.map(([d,w])=>{const acts=(DAYACT[d]||[]).map(k=>[k,(M[k]||{})[d]||0]).sort((a,b)=>b[1]-a[1]), fut=d>DATA_TO, tot=acts.reduce((a,x)=>a+x[1],0), mx=Math.max(1,...acts.map(x=>x[1]));
     const wk={20:1,21:1,22:1,27:1,28:1,29:1}[d];
     return `<div class="dc ${fut?'fut':''}"><div class="dh" style="background:${wk?'#D34016':'#003674'}"><div><span>${w}</span><b>${d}</b><span>พ.ย.</span></div><div class="dt2">${fut?'ยังไม่ถึงวัน':'<div class="dpk"><b>'+nf(PD[d]||0)+'</b><small>คน</small></div>'}</div></div>
      <ul>${fut?acts.map(([k])=>`<li class="z"><span>${esc(ACT[k][0])}</span></li>`).join(''):acts.filter(x=>x[1]).map(([k,v])=>`<li><span>${esc(ACT[k][0])}<small>${esc(ACT[k][3])}</small></span><i><em style="width:${(v/mx*100).toFixed(0)}%;background:${wk?'#D34016':'#003674'}"></em></i><b>${nf(v)}</b></li>`).join('')}${(()=>{const z=acts.filter(x=>!x[1]);return z.length?`<li class="z"><span style="font-size:12px">ยังไม่มีข้อมูลเข้ามา ${z.length} กิจกรรม: ${z.map(([k])=>esc(ACT[k][0])).join(' · ')}</span></li>`:'';})()}</ul>${fut?'':`<div class="dsum" style="--c:${wk?'#D34016':'#003674'}"><span>รวมทุกกิจกรรม</span><b>${nf(tot)}</b><em>ครั้ง</em></div>`}</div>`;}).join('');
-  return `<h2><span class="dot" style="background:#D34016"></span>Visitation แยกกิจกรรม รายวัน</h2><p class="lead">แต่ละการ์ด = 1 วัน · หัวการ์ด = จำนวนคนที่มาวันนั้น (รวมคนในกลุ่ม) · ในตาราง = จำนวนครั้งที่ร่วมแต่ละกิจกรรม เรียงจากมากไปน้อย · ท้ายการ์ด = รวมครั้งทุกกิจกรรม · สีส้ม = เสาร์-อาทิตย์และวันศุกร์ช่วงงานใหญ่</p><div class="dcs">${cards}</div>`;
+  return `<h2><span class="dot" style="background:#D34016"></span>Visitation แยกกิจกรรม รายวัน</h2><p class="lead">แต่ละการ์ด = 1 วัน · หัวการ์ด = จำนวนคนที่มาวันนั้น (รวมคนในกลุ่ม) · 27–29 พ.ย. ใช้ยอดเช็กอินพื้นที่งาน ชุดเดียวกับบอร์ดเช็กอิน · ในตาราง = จำนวนครั้งที่ร่วมแต่ละกิจกรรม เรียงจากมากไปน้อย · ท้ายการ์ด = รวมครั้งทุกกิจกรรม · สีส้ม = เสาร์-อาทิตย์และวันศุกร์ช่วงงานใหญ่</p><div class="dcs">${cards}</div>`;
 }
 (function(){
   const S_=id=>S.find(s=>s.id===id);
@@ -1997,7 +1997,7 @@ $('chk').innerHTML='<tr><th>#</th><th>LINE UID</th><th>ส่งเมื่อ<
  $('dayt').innerHTML='<div class="dt">'+DAYS.map(([d,w])=>{const o=byD[d], t=TGT[d], fut=d>DATA_TO;
    return `<div><b>${w} ${d}</b><div style="font-size:11px;color:var(--muted)">เป้า ${nf(t)}</div></div><div class="bar">${o?`<i class="${WK[d]?'wk':''}" style="width:${Math.min(100,o.v/t*100).toFixed(1)}%"></i>`:''}</div><div class="v ${o?'':'z'}">${o?`<b>${nf(o.v)}</b> · ${(o.v/t*100).toFixed(0)}%<small>${nf(o.r)} ผู้ตอบ · ${nf(o.p)} คน-วัน</small>`:(fut?'ยังไม่ถึงวัน':'ไม่มีผู้ตอบ')}</div>`;}).join('')+'</div><div class="leg" style="margin-top:10px">แท่งสีส้ม = สุดสัปดาห์ · แท่งสีเขียว = วันธรรมดา · % = เฉพาะแบบสำรวจเทียบเป้ารวมของวันนั้น</div>';
  // heatmap activity x day
- const M={}; R.forEach(r=>Object.entries(dd(r)).forEach(([d,x])=>x.a.forEach(k=>{M[k]=M[k]||{};M[k][d]=(M[k][d]||0)+aPeople(x,k);})));
+ window.__HEAT=()=>{const M={}; R.forEach(r=>Object.entries(dd(r)).forEach(([d,x])=>x.a.forEach(k=>{M[k]=M[k]||{};M[k][d]=(M[k][d]||0)+aPeople(x,k);})));if(typeof ciActs==='function')[27,28,29].forEach(d=>{const c=ciActs(d);if(!c)return;Object.keys(M).forEach(k=>{if(M[k][d]!=null)delete M[k][d];});Object.entries(c.m).forEach(([k,v])=>{M[k]=M[k]||{};M[k][d]=v;});});
  const order=Object.keys(ACT).filter(k=>DAYS.some(([d])=>(DAYACT[d]||[]).includes(k))||Object.values(M[k]||{}).some(v=>v>0)).sort((a,b)=>{const f=k=>DAYS.findIndex(([d])=>(DAYACT[d]||[]).includes(k));return f(a)-f(b);});
  const mxc=Math.max(1,...order.flatMap(k=>Object.values(M[k]||{})));
  const col=v=>`background:rgba(211,64,22,${(0.1+0.8*v/mxc).toFixed(2)});color:${v/mxc>.55?'#fff':'var(--ink)'}`;
@@ -2006,7 +2006,7 @@ $('chk').innerHTML='<tr><th>#</th><th>LINE UID</th><th>ส่งเมื่อ<
  order.forEach(k=>{let rt=0; t+=`<tr><th class="a">${esc(ACT[k][0])}<small>${esc(ACT[k][3])}</small></th>`+DAYS.map(([d])=>{const on=(DAYACT[d]||[]).includes(k), v=(M[k]||{})[d]||0;
    if(!on) return '<td class="no"></td>'; if(d>DATA_TO) return '<td class="fut">·</td>'; rt+=v; ct[d]=(ct[d]||0)+v; return `<td style="${col(v)}">${v?nf(v):'0'}</td>`;}).join('')+`<td class="t">${nf(rt)}</td></tr>`; gt+=rt;});
  t+='<tr class="t"><th class="a">รวมต่อวัน</th>'+DAYS.map(([d])=>`<td>${d>DATA_TO?'':nf(ct[d]||0)}</td>`).join('')+`<td>${nf(gt)}</td></tr></table></div>`;
- $('heat').innerHTML=t+`<div class="leg" style="margin-top:8px">รวมทุกช่อง ${nf(gt)} = Visitation ด้านบน · "·" = มีกิจกรรมแต่ยังไม่ถึงวัน</div>`;
+ $('heat').innerHTML=t+`<div class="leg" style="margin-top:8px">รวมทุกช่อง ${nf(gt)} = Visitation ด้านบน · 27–29 พ.ย. ใช้ยอดเช็กอินพื้นที่งาน ชุดเดียวกับบอร์ดเช็กอิน · "·" = มีกิจกรรมแต่ยังไม่ถึงวัน</div>`;};window.__HEAT();
  // CSV long format
  $('dlcsv').onclick=()=>{const rows=[['ที่มา','LINE UID','ส่งเมื่อ','วันที่','กิจกรรม','ประเภท','สถานที่','จำนวนคนที่มาวันนั้น','ทั้งกลุ่มร่วมครบทุกกิจกรรม','จำนวนคนที่ร่วมกิจกรรมนี้ (= Visitation)']];
   R.forEach(r=>Object.entries(dd(r)).sort().forEach(([d,x])=>x.a.forEach(k=>rows.push([r._staff?'ทีมงานกรอกแทน':r._sim?'ประมาณการ':'จริง',r._uid,r._submitted,'2026-11-'+d,ACT[k][0],CATN[ACT[k][2]],ACT[k][3],x.p,x.full===false?'ไม่ครบ':'ครบ',aPeople(x,k)]))));
@@ -2173,6 +2173,8 @@ function ciHtml(d){
    <div class="ciuid">เช็กอินผ่าน LINE ${u.toLocaleString('en-US')} UID · 1 UID = 1 เช็กอิน × จำนวนคนที่มาด้วย</div>
    <div class="cil">${rows.map(r=>`<div class="cr ${r.st}"><span>${esc((ACT[r.k]||[r.k])[0])}</span>${chip(r)}<i class="cb"><em style="width:${(r.c/mx*100).toFixed(0)}%"></em></i><b>${r.c.toLocaleString('en-US')}</b></div>`).join('')}<div class="ctot"><span>รวม Visitation (ทุกกิจกรรม รวมคนที่มาด้วย)</span><b>${V.toLocaleString('en-US')}</b></div></div>${extra}`;
 }
+function ciActs(d){if(![27,28,29].includes(d)||typeof ciGen!=='function'||!window.__CIG||!window.__CIRA)return null;const nm=ciNow(d);if(nm<0)return null;const g=ciGen(d),RA=window.__CIRA[d]||{},RP=window.__CIRP&&window.__CIRP[d]||{},m={};Object.keys(g.ev).forEach(k=>{m[k]=ciP(g.ev[k],nm)+(+(RP[k]!=null?RP[k]:RA[k])||0);});return{n:ciTot(d).n,m};}
+function ciRe(){const m=String(Math.floor(Date.now()/6e4)),h=document.getElementById('heat');if(window.__HEAT&&h&&h.dataset.cim!==m){window.__HEAT();h.dataset.cim=m;}const dcs=document.querySelector('.dcs');if(dcs&&dcs.dataset.cim!==m&&typeof actByDay==='function'){const t=document.createElement('div');t.innerHTML=actByDay();const n=t.querySelector('.dcs');if(n){dcs.innerHTML=n.innerHTML;dcs.dataset.cim=m;}}}
 function ciTot(d){const g=ciGen(d),nm=ciNow(d),RA=window.__CIRA[d]||{},RP=window.__CIRP&&window.__CIRP[d]||{};const real=+(window.__CIR[d]||0),realP=+(RP._||real);let V=0;Object.keys(g.ev).forEach(k=>{V+=ciP(g.ev[k],nm)+(+(RP[k]!=null?RP[k]:RA[k])||0);});return{u:ciU(g.arr,nm)+real,n:ciP(g.arr,nm)+realP,V};}
 function ciDayt(){const box=document.getElementById('dayt');if(!box||!window.__CION||typeof TGT==='undefined')return;const dt=box.querySelector('.dt');if(!dt)return;const ch=[...dt.children];
   for(let i=0;i+2<ch.length;i+=3){const m=/(\d+)\s*$/.exec((ch[i].querySelector('b')||{}).textContent||'');const d=m&&+m[1];if(![27,28,29].includes(d))continue;const t=TGT[d],o=ciTot(d),nm=ciNow(d);
@@ -2182,13 +2184,14 @@ function ciDayt(){const box=document.getElementById('dayt');if(!box||!window.__C
 function ciTween(el,from,to){if(from===to||isNaN(from)){el.textContent=to.toLocaleString('en-US');return;}el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');const t0=performance.now(),D=1400;const st=x=>{const k=Math.min(1,(x-t0)/D),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e).toLocaleString('en-US');if(k<1)requestAnimationFrame(st);};requestAnimationFrame(st);}
 function ciTick(){
   try{ciDayt();}catch(e){}
+  try{ciRe();}catch(e){}
   document.querySelectorAll('.ci[data-d]').forEach(e=>{const old=[...e.querySelectorAll('.ctn')].map(x=>+x.dataset.v);e.innerHTML=ciHtml(+e.dataset.d);e.querySelectorAll('.ctn').forEach((x,i)=>{const to=+x.dataset.v;if(old[i]!=null&&old[i]<to)ciTween(x,old[i],to);});});
 }
 function ciFetch(){
   try{fetch('https://korat.mididigitalevent.workers.dev/api/checkin/count',{cache:'no-store'}).then(r=>r.json()).then(j=>{
-    (j.days||[]).forEach(x=>{const m=/^2026-11-(\d\d)$/.exec(x.day||'');if(m)window.__CIR[+m[1]]=+(x.people!=null?x.people:x.n)||0;});window.__CIRA={};window.__CIRP={};(j.days||[]).forEach(x=>{const m=/^2026-11-(\d\d)$/.exec(x.day||'');if(m&&x.pp!=null){(window.__CIRP[+m[1]]=window.__CIRP[+m[1]]||{})._=+x.pp||0;}});(j.acts||[]).forEach(x=>{const m=/^2026-11-(\d\d)$/.exec(x.day||'');if(m&&x.pp!=null&&x.act&&x.act!=='general'){const o=window.__CIRP[+m[1]]=window.__CIRP[+m[1]]||{};o[x.act]=(o[x.act]||0)+(+x.pp||0);}});window.__CIRH={};(j.hours||[]).forEach(x=>{const m=/^2026-11-(\d\d) (\d\d)$/.exec(x.h||'');if(m){const o=window.__CIRH[+m[1]]=window.__CIRH[+m[1]]||{};o[+m[2]]=(o[+m[2]]||0)+(+(x.pp!=null?x.pp:x.n)||0);}});(j.acts||[]).forEach(x=>{const m=/^2026-11-(\d\d)$/.exec(x.day||'');if(m&&x.act&&x.act!=='general'){const o=window.__CIRA[+m[1]]=window.__CIRA[+m[1]]||{};o[x.act]=(o[x.act]||0)+(+x.n||0);}});ciTick();}).catch(()=>{});}catch(e){}
+    (j.days||[]).forEach(x=>{const m=/^2026-11-(\d\d)$/.exec(x.day||'');if(m)window.__CIR[+m[1]]=+(x.people!=null?x.people:x.n)||0;});window.__CIRA={};window.__CIRP={};(j.days||[]).forEach(x=>{const m=/^2026-11-(\d\d)$/.exec(x.day||'');if(m&&x.pp!=null){(window.__CIRP[+m[1]]=window.__CIRP[+m[1]]||{})._=+x.pp||0;}});(j.acts||[]).forEach(x=>{const m=/^2026-11-(\d\d)$/.exec(x.day||'');if(m&&x.pp!=null&&x.act&&x.act!=='general'){const o=window.__CIRP[+m[1]]=window.__CIRP[+m[1]]||{};o[x.act]=(o[x.act]||0)+(+x.pp||0);}});window.__CIRH={};(j.hours||[]).forEach(x=>{const m=/^2026-11-(\d\d) (\d\d)$/.exec(x.h||'');if(m){const o=window.__CIRH[+m[1]]=window.__CIRH[+m[1]]||{};o[+m[2]]=(o[+m[2]]||0)+(+(x.pp!=null?x.pp:x.n)||0);}});(j.acts||[]).forEach(x=>{const m=/^2026-11-(\d\d)$/.exec(x.day||'');if(m&&x.act&&x.act!=='general'){const o=window.__CIRA[+m[1]]=window.__CIRA[+m[1]]||{};o[x.act]=(o[x.act]||0)+(+x.n||0);}});ciTick();try{ciRe();}catch(e){}}).catch(()=>{});}catch(e){}
 }
-if(window.__CION&&!window.__CIT){window.__CIT=1;setTimeout(()=>{try{ciDayt();}catch(e){}ciFetch();setInterval(ciTick,6e3);setInterval(ciFetch,60e3);},1500);}
+if(window.__CION&&!window.__CIT){window.__CIT=1;setInterval(()=>{try{ciRe();}catch(e){}},60e3);setTimeout(()=>{try{ciDayt();ciRe();}catch(e){}ciFetch();setInterval(ciTick,6e3);setInterval(ciFetch,60e3);},1500);}
 
 ;(function(){const sec=document.createElement('section');sec.className='vis';sec.id='livesec';sec.innerHTML=liveBoxes();const v=document.getElementById('visblock');v.parentNode.insertBefore(sec,v);})();
 </script>

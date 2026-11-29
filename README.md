@@ -1,5 +1,7 @@
 # loy-register · ฟอร์มลงทะเบียน งานลอยกระทง 100 ตลาด
 
+รูปลายเซ็นและรูปถ่ายเก็บในตาราง `files` ของ D1 (ไม่ใช้ R2 เพราะต้องผูกบัตร) รูปถ่ายย่อเหลือด้านยาว 1280px ก่อนส่ง จำกัดไฟล์ละ 1.5MB
+
 - `/coupon/` ฟอร์ม 1 ลงทะเบียนรับคูปอง (ไม่มีรูป) → ตาราง `reg_coupon`
 - `/orange/` ฟอร์ม 2 ลงทะเบียนรับส้มแม่สิน (มีรูปถ่ายตอนรับส้ม) → ตาราง `reg_orange`
 - ห้ามซ้ำ: ชื่อ-สกุล (ตัดช่องว่าง/อักขระล่องหนก่อนเทียบ) และ LINE uid ภายในตารางเดียวกัน · เบอร์ซ้ำได้
@@ -13,7 +15,6 @@
 npm install
 npx wrangler login
 npx wrangler d1 create loy-register          # เอา database_id ไปใส่ wrangler.jsonc
-npx wrangler r2 bucket create loy-register-files
 npm run db:remote
 npx wrangler secret put ADMIN_KEY            # รหัสสำหรับดาวน์โหลด CSV/ดูรูป
 npm run deploy

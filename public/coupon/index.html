@@ -224,9 +224,9 @@ function sigBlob(){
 function shrink(file){
   return new Promise((res,rej)=>{
     const url = URL.createObjectURL(file), im = new Image();
-    im.onload = ()=>{const M=1600,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
+    im.onload = ()=>{const M=1280,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');
       c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-      URL.revokeObjectURL(url);c.toBlob(b=>b?res(b):rej(),'image/jpeg',0.82);};
+      URL.revokeObjectURL(url);c.toBlob(b=>b?res(b):rej(),'image/jpeg',0.8);};
     im.onerror = ()=>{URL.revokeObjectURL(url);rej();};
     im.src = url;
   });

@@ -7,7 +7,7 @@ const FORMS = {
   orange: { table: 'reg_orange', prefix: 'OR', photo: true },
 };
 const MAX_SIG = 400 * 1024;
-const MAX_PHOTO = 4 * 1024 * 1024;
+const MAX_PHOTO = 1536 * 1024; // D1 จำกัดแถวละ 2MB
 const CODE_CHARS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 
 // วันนี้ตามเวลาไทย YYYY-MM-DD
@@ -133,11 +133,16 @@ async function register(req, env, form) {
   const photoKey = F.photo ? `${form}/photo/${ym}/${id}.${photoExt}` : null;
   const now = new Date().toISOString();
 
-  await env.FILES.put(sigKey, sig.stream(), { httpMetadata: { contentType: 'image/png' } });
-  if (photoKey)
-    await env.FILES.put(photoKey, photo.stream(), {
-      httpMetadata: { contentType: photoExt === 'png' ? 'image/png' : photoExt === 'webp' ? 'image/webp' : 'image/jpeg' },
-    });
+  // ไฟล์เก็บในตาราง files ของ D1
+  const putFile = async (k, file, type) => {
+    const buf = await file.arrayBuffer();
+    await env.DB.prepare('INSERT INTO files (key, content_type, size, data) VALUES (?1, ?2, ?3, ?4)')
+      .bind(k, type, buf.byteLength, buf).run();
+  };
+  const delFiles = (keys) =>
+    env.DB.prepare(`DELETE FROM files WHERE key IN (${keys.map((_, i) => '?' + (i + 1)).join(',')})`).bind(...keys).run();
+  await putFile(sigKey, sig, 'image/png');
+  if (photoKey) await putFile(photoKey, photo, photoExt === 'png' ? 'image/png' : photoExt === 'webp' ? 'image/webp' : 'image/jpeg');
 
   const cols = ['id', 'ref_code', 'first_name', 'last_name', 'name_key', 'phone', 'line_uid', 'line_name',
     'signature_key', 'consent_ver', 'consent_at', 'source', 'created_at', 'updated_at'];
@@ -159,7 +164,7 @@ async function register(req, env, form) {
     } catch (e) {
       const m = String(e && e.message);
       if (/UNIQUE/i.test(m) && /ref_code/.test(m) && attempt < 3) continue;
-      await env.FILES.delete([sigKey, photoKey].filter(Boolean));
+      await delFiles([sigKey, photoKey].filter(Boolean));
       if (/UNIQUE/i.test(m) && /line_uid/.test(m)) return fail(409, 'dup_line', lineMsg);
       if (/UNIQUE/i.test(m) && /name_key/.test(m)) return fail(409, 'dup_name', dupMsg, 'name');
       console.error('insert failed', m);
@@ -241,12 +246,12 @@ async function exportCsv(env, form, url) {
 async function adminFile(env, url) {
   const k = url.searchParams.get('k') || '';
   if (!/^(coupon|orange)\/(sig|photo)\//.test(k)) return fail(400, 'bad_key', 'bad key');
-  const obj = await env.FILES.get(k);
+  const obj = await env.DB.prepare('SELECT content_type, data FROM files WHERE key = ?1').bind(k).first();
   if (!obj) return fail(404, 'not_found', 'ไม่พบไฟล์');
   await env.DB.prepare('INSERT INTO audit_log (form, action, actor, detail) VALUES (?1, ?2, ?3, ?4)')
     .bind(k.split('/')[0], 'view_file', 'admin', k).run();
-  return new Response(obj.body, {
-    headers: { 'content-type': obj.httpMetadata?.contentType || 'application/octet-stream', 'cache-control': 'private, no-store' },
+  return new Response(new Uint8Array(obj.data), {
+    headers: { 'content-type': obj.content_type || 'application/octet-stream', 'cache-control': 'private, no-store' },
   });
 }
 

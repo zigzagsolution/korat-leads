@@ -2447,6 +2447,9 @@ function rdDayt(){const dt=document.querySelector('#dayt .dt');if(!dt)return;con
   try{const H=new Set((window.__H38||[]).map(x=>x[0])),m=R.filter(r=>r.p2_5&&r.p2_5.place&&H.has(r.p2_5.place)).length;
    const c=[...document.querySelectorAll('#parts .qc')].find(q=>{const n=q.querySelector(':scope>.qn');return n&&n.textContent.trim()==='ข้อ 2.5';});
    if(c&&m&&!c.querySelector('.h38')){const d=document.createElement('div');d.className='h38';d.innerHTML=`<b>${nf(m)} คน</b> ระบุชื่อโรงแรมตรงกับรายชื่อ 38 โรงแรมที่ส่งยอดผู้เข้าพัก · คนกลุ่มนี้อยู่ในยอด "โรงแรม" แล้ว จึงนับเป็นคนซ้ำ ไม่นับเพิ่มใน Visitation`;c.append(d);}}catch(e){console.log('h38',e);}
+  try{const gs=$('grpsec');if(gs){gs.querySelectorAll('small').forEach(e=>{if(e.textContent.trim()==='ใกล้เป้า'){const p=e.previousSibling;if(p&&p.nodeName==='BR')p.remove();e.remove();}});
+    gs.querySelectorAll('.st.g>.ic').forEach(e=>e.remove());
+    gs.querySelectorAll('.pc').forEach(e=>{if(/ใกล้เป้า/.test(e.textContent)){const w=e.closest('.ax')||e;w.remove();}else if(/^✓/.test(e.textContent.trim()))e.textContent=e.textContent.replace(/^\s*✓\s*/,'');});}}catch(e){console.log('near',e);}
   rdIns();
 })();
 

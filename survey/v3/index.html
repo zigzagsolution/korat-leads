@@ -115,6 +115,7 @@ h2{font-family:var(--display);font-weight:600;font-size:18px;line-height:1.4;mar
 .sstat{font-weight:600}.sstat.s-ok{color:#1b8552}.sstat.s-fail{color:#c93c3c;text-decoration:underline;cursor:pointer}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .sstat.s-ok{color:#4cd08f}.sstat.s-fail{color:#ff7b7b}}
 </style>
+<style>.done.closed .ok{background:#eef6ee}.closed .bye{margin:18px auto 0;max-width:420px;padding:14px 16px;border-radius:14px;background:linear-gradient(135deg,#fff4d6,#ffe2b8);color:#5a3200;font-weight:700;line-height:1.55}.closed .bye b{display:block;font-size:1.15em;color:#b04a00;margin-bottom:2px}</style>
 </head>
 <body>
 
@@ -338,6 +339,7 @@ let SUB=A._sent?'ok':'';
 const LIFF_ID='2012143290-kTb1tp78', KP_POINTS='https://liff.line.me/2012143290-6Evv3ir6/points';
 let LIFFOK=false, KPS='', KPV='';
 const LIFF_URL='https://liff.line.me/'+LIFF_ID;
+const CLOSED=true;
 let GATE=false;try{const q=new URLSearchParams(location.search);GATE=!/\bLine\//i.test(navigator.userAgent)&&!q.get('uid')&&q.get('test')!=='1'&&q.get('web')!=='1'&&!q.get('liff.state');}catch(e){}
 const withTO=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
 function loadLiff(){return new Promise(res=>{if(window.liff)return res(window.liff);const sc=document.createElement('script');sc.src='https://static.line-scdn.net/liff/edge/2/sdk.js';sc.onload=()=>res(window.liff||null);sc.onerror=()=>res(null);document.head.appendChild(sc);});}
@@ -507,6 +509,11 @@ function render(){
   $('back').textContent=tx(UI.back); $('back').disabled=i===0; $('foot').hidden=part===9;
   $('next').textContent=part===0?tx(UI.start):(part===8?tx(UI.send):(L==='th'?'ถัดไป ส่วนที่ '+(part+1):'Next: Part '+(part+1)));
   let h='';
+  if(CLOSED){$('foot').hidden=true;$('partl').textContent='';$('cnt').textContent='';$('barf').style.width='100%';
+    $('stage').innerHTML=L==='th'
+      ?`<div class="done closed">${KVIMG}<div class="ok">✓</div><h1>ขอบคุณที่ร่วมตอบแบบสอบถาม</h1><p class="hint">ขณะนี้แบบสอบถามงานอวดเมืองโคราช ได้ปิดรับคำตอบแล้ว ทุกความคิดเห็นของท่านมีส่วนสำคัญในการพัฒนาเทศกาลให้ดียิ่งขึ้น</p><div class="bye"><b>แล้วพบกันใหม่ปีหน้า</b>เทศกาล K-BATTLE จะกลับมาอีกครั้ง ขอบคุณทุกท่านที่มาร่วมสร้างความสนุกให้เมืองโคราช</div></div>`
+      :`<div class="done closed">${KVIMG}<div class="ok">✓</div><h1>Thank you for your interest</h1><p class="hint">The Awd Mueang Korat survey is now closed. Every response helps us make the festival even better.</p><div class="bye"><b>See you next year!</b>K-BATTLE will be back. Thank you for making Korat so much fun.</div></div>`;
+    return;}
   if(GATE){$('foot').hidden=true;$('partl').textContent='';$('cnt').textContent='';
     $('stage').innerHTML=`<div class="done">${KVIMG}<h1>${L==='th'?'กรุณาเปิดแบบสำรวจผ่าน LINE':'Please open this survey in LINE'}</h1><p class="hint">${L==='th'?'แบบสำรวจนี้ตอบได้ผ่านแอป LINE เท่านั้น กดปุ่มด้านล่างเพื่อเปิดใน LINE':'This survey can only be answered in the LINE app. Tap the button below to open it in LINE.'}</p><a class="btn kpbtn" style="background:#06C755;color:#fff;border-color:#06C755" href="${LIFF_URL}">${L==='th'?'เปิดใน LINE':'Open in LINE'}</a></div>`;return;}
   if(KPV){$('foot').hidden=true;$('partl').textContent='';$('cnt').textContent='';
@@ -585,8 +592,8 @@ $('next').onclick=go;
 $('back').onclick=()=>{if(i>0){i--;render();window.scrollTo(0,0);}};
 $('lth').onclick=()=>{L='th';err='';rerender();};$('len').onclick=()=>{L='en';err='';rerender();};
 render();
-if(PAGES[i]===9&&!A._sent&&A.consent&&A.consent.agree)submit();
-initKP();
+if(!CLOSED){if(PAGES[i]===9&&!A._sent&&A.consent&&A.consent.agree)submit();
+initKP();}
 </script>
 </body>
 </html>

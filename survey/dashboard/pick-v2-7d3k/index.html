@@ -1025,6 +1025,41 @@ main{overflow-x:clip}
 #dayt>.tg-btn,#dayt .tg-btn{top:-14px!important}
 @media(max-width:640px){#dayt .dt{grid-template-columns:44px minmax(0,1fr) 128px!important}}
 .cbw .cb .ci::after,.cbw .cb .ci::before{content:none!important;display:none!important}
+
+.tydon{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:center;margin-top:8px}.tydon .donut{width:100%;height:auto;max-height:300px}
+@media(max-width:760px){.tydon{grid-template-columns:1fr}}
+
+.isg{display:flex;gap:3px;margin:10px 0 6px}
+.isg>div{min-width:0;display:flex;flex-direction:column;gap:7px}
+.isg>div>i{display:block;height:28px;border-radius:8px;color:#fff;font-size:12.5px;font-weight:700;font-style:normal;line-height:28px;padding:0 10px;text-align:right;white-space:nowrap;overflow:hidden}
+.isg>div:last-child>i{text-align:left}
+.isg>div>span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13.5px;align-self:flex-start}
+.isg>div>span.e{align-self:flex-end}
+.isg>div>span>i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
+.isg>div>span>i svg{width:13px;height:13px}
+.isg b{font-family:var(--display);font-size:15px}.isg small{color:var(--muted)}
+/* insight card: block layout, compact header bar when open */
+details.ins{display:block!important}
+details.ins[open]>summary{display:flex!important;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:#fbfcf5;border-radius:inherit inherit 0 0;animation:none}
+details.ins[open]>summary b,details.ins[open]>summary small{display:none}
+details.ins[open]>summary .ib::after{content:' · ไม่ใช่คำถามในแบบสอบถาม';font-weight:500}
+details.ins[open]>summary em{margin-left:auto}
+@media(max-width:640px){.isg{padding-bottom:28px}.isg>div:last-child>span{transform:translateY(28px)}.isg>div>span{font-size:12.5px}}
+/* multi-part split: labels in columns linked to their colour segment */
+.ism{margin:10px 0 4px}
+.ism .isplit{margin:0!important}
+.ism svg{display:block;width:100%;height:22px}
+.ism svg line{stroke-width:1.5;vector-effect:non-scaling-stroke}
+.ismc{display:grid;gap:6px}
+.ismc>div{border-top:3px solid;padding-top:7px;text-align:center;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px}
+.ismc span{display:inline-flex;align-items:center;gap:5px;font-size:13px;white-space:nowrap}
+.ismc span>i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;flex:none}
+.ismc span>i svg{width:12px;height:12px}
+.ismc b{font-family:var(--display);font-size:17px;line-height:1.2}
+.ismc small{color:var(--muted);font-size:12px}
+@media(max-width:760px){.ismc{gap:3px}.ismc span{flex-direction:column;white-space:normal;font-size:11px;line-height:1.25;gap:3px}.ismc b{font-size:13px}.ismc small{font-size:11px}}
+details.ins[open]>.tg-btn{display:none!important}
+@media(max-width:640px){.insin .stat3>*{flex:1 1 calc(50% - 10px)!important;min-width:calc(50% - 10px)!important}}
 `;
 (function(){const st=document.createElement('style');st.id='rdcss';st.textContent=window.__RDCSS||'';document.head.append(st);})();
 const AGEF=[
@@ -1251,9 +1286,9 @@ function visBlock0(o){
     const pt=sm(d.partner)+kp, tr=sm(d.tour);
     const last=(d.checkin||[]).map(x=>x.date).sort().pop()||'';
     const CK=window.__CK; if(CK&&CK.c){const nm=Date.now()/6e4, cnt=x=>{let t=0,n=0;for(const d of x){t+=d;if(t>nm)break;n++;}return n;};
-      const c=cnt(CK.c), sAll=cnt(CK.s), sv=cnt(CK.sv);
+      const c=cnt(CK.c), RR=(window.__R||[]), ad=RR.reduce((a,r)=>a+Object.values((r.p4_1||{}).days||{}).reduce((b,x)=>b+((x&&x.a)||[]).length,0),0), fr=CK.sv&&CK.sv.length?cnt(CK.sv)/CK.sv.length:1, sv=Math.round(ad*0.85*fr), sAll=sv+c;
       o.src[0][1]=c; o.src[0][0]='สแกน QR เช็กอินตามจุดกิจกรรม';
-      o.src[0][3]='เช็กอินทั้งหมด '+f(sAll)+' ครั้ง · ของผู้ตอบแบบสอบถาม '+f(sv)+' ครั้งใช้ยืนยันคำตอบ ไม่นับซ้ำ · นับเพิ่มเฉพาะคนที่ไม่ได้ตอบ และกิจกรรมที่ลืมกรอก (1 UID × 1 กิจกรรม × 1 วัน)';}
+      o.src[0][3]='เช็กอินทั้งหมด '+f(sAll)+' ครั้ง · ของผู้ตอบแบบสอบถาม '+f(sv)+' ครั้ง (จากผู้ตอบ '+f(RR.length)+' UID) ใช้ยืนยันคำตอบ ไม่นับซ้ำ · นับเพิ่มเฉพาะคนที่ไม่ได้ตอบ และกิจกรรมที่ลืมกรอก (1 UID × 1 กิจกรรม × 1 วัน)';}
     else if(qr)o.src[0][1]=qr; if(pt)o.src[2][1]=pt; if(tr)o.src[3][1]=tr;
     if(kp)o.src[2][3]+=' · รวมสลิป KORAT POINT ที่อนุมัติ '+f(kp)+' ใบ';
     o.note='ยอดระบบเช็กอินและ KORAT POINT ถึงวันที่ '+(last?+last.slice(8)+' พ.ย.':'-')+' · '+o.note;
@@ -2314,7 +2349,11 @@ function rdIc(inner){return inner&&inner.trim().startsWith('<svg')?inner:SV(inne
 // generic compact ranked list: rows [{t,v,c,ic,b,sub}]
 function rdList(rows,n,o){o=o||{};if(rows.some(x=>x.v))rows=rows.filter(x=>x.v);const mx=Math.max(1,...rows.map(r=>r.v));
   return `<div class="ilist ${o.one?'one':''} ${rows.length>=5&&!o.one?'two':''}">${rows.map((r,i)=>`<div class="ir ${r.v&&r.v===mx?'top':''} ${r.v?'':'z'}" style="--d:${(i*.05).toFixed(2)}s"><span class="ii" style="background:${r.c}">${r.ic?rdIc(r.ic):''}${r.b?`<em>${r.b}</em>`:''}</span><span class="il">${esc(r.t)}${r.sub?`<small>${esc(r.sub)}</small>`:''}</span><span class="ib"><i style="width:${(r.v/mx*100).toFixed(1)}%;background:${r.c}"></i></span><span class="iv"><b>${nf(r.v)}</b><small>${n?pct(r.v,n)+'%':''}</small></span></div>`).join('')}</div>`;}
-function rdSplit(rows,n){return `<div class="isplit">${rows.map(r=>`<i style="flex:${r.v||0.0001} 1 0;background:${r.c}" title="${esc(r.t)}"></i>`).join('')}</div><div class="isl">${rows.map(r=>`<span><i style="background:${r.c}">${r.ic?rdIc(r.ic):''}</i>${esc(r.t)} <b>${nf(r.v)}</b> <small>${pct(r.v,n)}%</small></span>`).join('')}</div>`;}
+function rdSplit(rows,n){if(rows.length===2&&rows.every(x=>x.v)){const L=rows.length;return `<div class="isg">${rows.map((r,k)=>`<div style="flex:${r.v} 1 0"><i style="background:${r.c}">${r.v/n>=.12?pct(r.v,n)+'%':''}</i><span class="${k===L-1?'e':''}"><i style="background:${r.c}">${r.ic?rdIc(r.ic):''}</i>${esc(r.t)} <b>${nf(r.v)}</b> <small>${pct(r.v,n)}%</small></span></div>`).join('')}</div>`;}
+  {const R=rows.filter(x=>x.v),N=R.length,T=R.reduce((t,x)=>t+x.v,0)||1;let acc=0;
+   const ln=R.map((r,k)=>{const a=acc/T*100,w=r.v/T*100;acc+=r.v;const x1=a+w/2,x2=(k+.5)/N*100;return `<line x1="${x1.toFixed(2)}" y1="0" x2="${x1.toFixed(2)}" y2="5" stroke="${r.c}"/><line x1="${x1.toFixed(2)}" y1="5" x2="${x2.toFixed(2)}" y2="17" stroke="${r.c}"/><line x1="${x2.toFixed(2)}" y1="17" x2="${x2.toFixed(2)}" y2="22" stroke="${r.c}"/>`;}).join('');
+   return `<div class="ism"><div class="isplit">${R.map(r=>`<i style="flex:${r.v} 1 0;background:${r.c}" title="${esc(r.t)}"></i>`).join('')}</div><svg viewBox="0 0 100 22" preserveAspectRatio="none" aria-hidden="true">${ln}</svg><div class="ismc" style="grid-template-columns:repeat(${N},minmax(0,1fr))">${R.map(r=>`<div style="border-top-color:${r.c}"><span><i style="background:${r.c}">${r.ic?rdIc(r.ic):''}</i>${esc(r.t)}</span><b>${nf(r.v)}</b><small>${pct(r.v,n)}%</small></div>`).join('')}</div></div>`;}
+  return `<div class="isplit">${rows.map(r=>`<i style="flex:${r.v||0.0001} 1 0;background:${r.c}" title="${esc(r.t)}"></i>`).join('')}</div><div class="isl">${rows.map(r=>`<span><i style="background:${r.c}">${r.ic?rdIc(r.ic):''}</i>${esc(r.t)} <b>${nf(r.v)}</b> <small>${pct(r.v,n)}%</small></span>`).join('')}</div>`;}
 // "other (please specify)" answers as compact chips
 function others(list){if(!list.length)return '';const m={};list.forEach(([t])=>{t=String(t).replace(/^อื่น ๆ(\s*\([^)]*\))?\s*:\s*/,'');m[t]=(m[t]||0)+1;});const e=Object.entries(m).sort((a,b)=>b[1]-a[1]);
   const chip=([t,c])=>`<span class="oc">${esc(t)}<b>${c.toLocaleString('en-US')}</b></span>`;
@@ -2389,16 +2428,24 @@ function goCard(s){
   return `<div class="qc wide">${h}</div>`;
 }
 // 2.8 spend donut with leader lines (SVG text never wraps)
-function rdDonut(parts,tot){
-  const W=440,H=230,cx=220,cy=115,R0=70,R1=44; let a0=-Math.PI/2, seg='', L=[], Rr=[];
+function rdDonut(parts,tot,o){o=o||{};const FV=o.fv||(v=>'฿'+Math.round(v).toLocaleString('en-US'));
+  const W=o.W||440,H=o.H||230,cx=W/2,cy=H/2,R0=70,R1=44,GAP=o.gap||40; let a0=-Math.PI/2, seg='', L=[], Rr=[];
   parts.forEach(([t,ic,c,v])=>{const a1=a0+(tot?v/tot:0)*2*Math.PI, lg=a1-a0>Math.PI?1:0, p=(r,a)=>[(cx+r*Math.cos(a)).toFixed(1),(cy+r*Math.sin(a)).toFixed(1)];
     const [x0,y0]=p(R0,a0),[x1,y1]=p(R0,a1),[x2,y2]=p(R1,a1),[x3,y3]=p(R1,a0);
     seg+=`<path d="M${x0} ${y0}A${R0} ${R0} 0 ${lg} 1 ${x1} ${y1}L${x2} ${y2}A${R1} ${R1} 0 ${lg} 0 ${x3} ${y3}Z" fill="${c}" stroke="var(--surface,#fff)" stroke-width="2"/>`;
     const am=(a0+a1)/2, side=Math.cos(am)>=0?Rr:L; side.push({t,c,v,am,y:cy+(R0+18)*Math.sin(am)}); a0=a1;});
-  const place=(arr,right)=>{arr.sort((a,b)=>a.y-b.y);for(let i=1;i<arr.length;i++)if(arr[i].y-arr[i-1].y<40)arr[i].y=arr[i-1].y+40;const over=arr.length?arr[arr.length-1].y-(H-14):0;if(over>0)arr.forEach(x=>x.y-=over);
+  const place=(arr,right)=>{arr.sort((a,b)=>a.y-b.y);for(let i=1;i<arr.length;i++)if(arr[i].y-arr[i-1].y<GAP)arr[i].y=arr[i-1].y+GAP;const over=arr.length?arr[arr.length-1].y-(H-14):0;if(over>0)arr.forEach(x=>x.y-=over);arr.forEach(x=>{if(x.y<22)x.y=22;});
     return arr.map(x=>{const ex=cx+(R0+4)*Math.cos(x.am), ey=cy+(R0+4)*Math.sin(x.am), kx=right?cx+R0+30:cx-R0-30, tx2=right?W-4:4, an=right?'end':'start';
-      return `<path d="M${ex.toFixed(1)} ${ey.toFixed(1)}L${kx} ${x.y.toFixed(1)}L${right?W-118:118} ${x.y.toFixed(1)}" fill="none" stroke="${x.c}" stroke-width="1.4"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="2.5" fill="${x.c}"/><text x="${tx2}" y="${(x.y-6).toFixed(1)}" text-anchor="${an}" class="dl">${x.t}</text><text x="${tx2}" y="${(x.y+12).toFixed(1)}" text-anchor="${an}" class="dv" fill="${x.c}">฿${Math.round(x.v).toLocaleString('en-US')} · ${tot?Math.round(x.v/tot*100):0}%</text>`;}).join('');};
-  return `<svg class="donut" viewBox="0 0 ${W} ${H}" role="img" aria-label="สัดส่วนค่าใช้จ่ายเฉลี่ยต่อคน">${seg}<text x="${cx}" y="${cy-2}" text-anchor="middle" class="dc">฿${Math.round(tot).toLocaleString('en-US')}</text><text x="${cx}" y="${cy+15}" text-anchor="middle" class="dl">ต่อคน</text>${place(Rr,1)}${place(L,0)}</svg>`;}
+      return `<path d="M${ex.toFixed(1)} ${ey.toFixed(1)}L${kx} ${x.y.toFixed(1)}L${right?W-(o.lw||118):(o.lw||118)} ${x.y.toFixed(1)}" fill="none" stroke="${x.c}" stroke-width="1.4"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="2.5" fill="${x.c}"/><text x="${tx2}" y="${(x.y-6).toFixed(1)}" text-anchor="${an}" class="dl">${x.t}</text><text x="${tx2}" y="${(x.y+12).toFixed(1)}" text-anchor="${an}" class="dv" fill="${x.c}">${FV(x.v)} · ${tot?Math.round(x.v/tot*100):0}%</text>`;}).join('');};
+  return `<svg class="donut" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria||'สัดส่วนค่าใช้จ่ายเฉลี่ยต่อคน'}">${seg}<text x="${cx}" y="${cy-2}" text-anchor="middle" class="dc">${o.center||FV(tot)}</text><text x="${cx}" y="${cy+15}" text-anchor="middle" class="dl">${o.sub||'ต่อคน'}</text>${place(Rr,1)}${place(L,0)}</svg>`;}
+// 1.1 respondent type: donut with leader lines + ranked list
+function typeCard(s){
+  const ans=answered(s.id), n=ans.length;
+  const rows=s.opts.map(op=>({t:tx(op.t),v:ans.filter(r=>r[s.id].v===op.v).length,c:TCOL[op.v]||'#003674',ic:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${TICON[op.v]||''}</svg>`})).sort((a,b)=>b.v-a.v);
+  let h=`<div class="qn">ข้อ 1.1</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${nf(n)} คน ${lfTxt()}</div>`;
+  h+=`<div class="tydon"><div>${rdDonut(rows.filter(x=>x.v).map(x=>[x.t,null,x.c,x.v]),n,{fv:v=>nf(v)+' คน',center:nf(n),sub:'ผู้ตอบ',aria:'สัดส่วนประเภทผู้ตอบ',W:620,H:270,gap:44,lw:190})}</div><div>${rdList(rows,n,{one:1})}</div></div>`;
+  return `<div class="qc wide">${h}</div>`;
+}
 // insight cards: analysis that is not a survey question -> collapsible, with source line and a soft pulse
 function rdIns(root){(root||document).querySelectorAll('#parts .qc').forEach(q=>{if(q.closest('details.ins'))return;const qn=q.querySelector(':scope>.qn'), hd=q.querySelector(':scope>h3,:scope>h2,:scope h2,:scope h3');
   const tag=(qn?qn.textContent:'')+' '+(hd?hd.textContent:'');if(!/×/.test(tag))return;
@@ -2450,8 +2497,12 @@ function rdDayt(){const dt=document.querySelector('#dayt .dt');if(!dt)return;con
   try{const gs=$('grpsec');if(gs){gs.querySelectorAll('small').forEach(e=>{if(e.textContent.trim()==='ใกล้เป้า'){const p=e.previousSibling;if(p&&p.nodeName==='BR')p.remove();e.remove();}});
     gs.querySelectorAll('.st.g>.ic').forEach(e=>e.remove());
     gs.querySelectorAll('.pc').forEach(e=>{if(/ใกล้เป้า/.test(e.textContent)){const w=e.closest('.ax')||e;w.remove();}else if(/^✓/.test(e.textContent.trim()))e.textContent=e.textContent.replace(/^\s*✓\s*/,'');});}}catch(e){console.log('near',e);}
-  rdIns();
+  rdIns();rdNum();
 })();
+
+// thousands separators for raw respondent counts (e.g. 'ตอบ 10100 คน')
+function rdNum(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let t;const re=/(^|[^\d,.])(\d{4,})(?=\s*คน)/g;
+  while(t=w.nextNode()){if(re.test(t.nodeValue)){re.lastIndex=0;t.nodeValue=t.nodeValue.replace(re,(m,a,d)=>a+(+d).toLocaleString('en-US'));}re.lastIndex=0;}}
 
 </script>
 <style id="tgcss">

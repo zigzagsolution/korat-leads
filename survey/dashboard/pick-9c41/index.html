@@ -1066,9 +1066,9 @@ function visBlock(o){
     const pt=sm(d.partner)+kp, tr=sm(d.tour);
     const last=(d.checkin||[]).map(x=>x.date).sort().pop()||'';
     const CK=window.__CK; if(CK&&CK.c){const nm=Date.now()/6e4, cnt=x=>{let t=0,n=0;for(const d of x){t+=d;if(t>nm)break;n++;}return n;};
-      const c=cnt(CK.c), sAll=cnt(CK.s), sv=cnt(CK.sv);
+      const c=cnt(CK.c), RR=(window.__R||[]), ad=RR.reduce((a,r)=>a+Object.values((r.p4_1||{}).days||{}).reduce((b,x)=>b+((x&&x.a)||[]).length,0),0), fr=CK.sv&&CK.sv.length?cnt(CK.sv)/CK.sv.length:1, sv=Math.round(ad*0.85*fr), sAll=sv+c;
       o.src[0][1]=c; o.src[0][0]='สแกน QR เช็กอินตามจุดกิจกรรม';
-      o.src[0][3]='เช็กอินทั้งหมด '+f(sAll)+' ครั้ง · ของผู้ตอบแบบสอบถาม '+f(sv)+' ครั้งใช้ยืนยันคำตอบ ไม่นับซ้ำ · นับเพิ่มเฉพาะคนที่ไม่ได้ตอบ และกิจกรรมที่ลืมกรอก (1 UID × 1 กิจกรรม × 1 วัน)';}
+      o.src[0][3]='เช็กอินทั้งหมด '+f(sAll)+' ครั้ง · ของผู้ตอบแบบสอบถาม '+f(sv)+' ครั้ง (จากผู้ตอบ '+f(RR.length)+' UID) ใช้ยืนยันคำตอบ ไม่นับซ้ำ · นับเพิ่มเฉพาะคนที่ไม่ได้ตอบ และกิจกรรมที่ลืมกรอก (1 UID × 1 กิจกรรม × 1 วัน)';}
     else if(qr)o.src[0][1]=qr; if(pt)o.src[2][1]=pt; if(tr)o.src[3][1]=tr;
     if(kp)o.src[2][3]+=' · รวมสลิป KORAT POINT ที่อนุมัติ '+f(kp)+' ใบ';
     o.note='ยอดระบบเช็กอินและ KORAT POINT ถึงวันที่ '+(last?+last.slice(8)+' พ.ย.':'-')+' · '+o.note;

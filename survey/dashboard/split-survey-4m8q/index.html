@@ -839,14 +839,14 @@ async function load(pin,withTest){
   window.__R=use.map(x=>Object.assign({},x.answers||{},{_uid:x.uid||('web-'+String(x.sid||x.id).slice(-8)),_submitted:(x.answers&&x.answers._submitted)||x.createdAt,_src:x.src,_test:!!x.test,_sim:x.src==='sim',_kp:x.kp_status||x.kpStatus||(x.answers&&x.answers._kp)||null}));
   const last=use.reduce((m,x)=>x.createdAt>m?x.createdAt:m,'');
   const bar=document.createElement('div');bar.className='lvbar';
-  bar.innerHTML=`<span>${use.length.toLocaleString('en-US')} คำตอบ${withTest?` (รวมทดลอง ${use.filter(x=>x.test).length})`:''} · อัปเดต ${fmt(new Date())}</span><button id="lvre">อัปเดตข้อมูล</button>`;
-  document.body.prepend(bar);$('lvre').onclick=()=>location.reload();
+  bar.innerHTML=`<span class="lvup"><b>อัปเดตข้อมูลล่าสุด ${last?fmt(last):'-'}</b><small>ตามเวลาที่ส่งแบบสอบถามชุดล่าสุด · รวม ${use.length.toLocaleString('en-US')} คำตอบ</small></span><style>.lvbar{justify-content:center!important;padding:10px 16px!important}.lvup{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;justify-content:center}.lvup b{background:#D3FF34;color:#0b1a33;border-radius:999px;padding:5px 14px;font-size:15px}.lvup small{font-size:13px;opacity:.9}@media(max-width:640px){.lvup b{font-size:13.5px}.lvup small{font-size:11.5px}}</style>`;
+  document.body.prepend(bar);
   $('gate').remove();
   const sub=$('lvsub');if(sub)sub.textContent=`เทศกาลอวดเมือง โคราช 2569 · แบบสำรวจผู้เข้าร่วมงาน (ฟอร์มรายวัน) · คำตอบล่าสุด ${last?fmt(last):'-'}`+(nV2?` · ฟอร์มเดิมอีก ${nV2} คำตอบ (ไม่รวมในแดชบอร์ดนี้)`:'');
   const ft=$('lvfoot');if(ft)ft.textContent='แบบสำรวจผู้เข้าร่วมงาน';
   if(!window.__R.length){const e=document.createElement('div');e.className='lvempty';e.innerHTML='<h2>ยังไม่มีคำตอบ</h2><p>เมื่อมีผู้ตอบแบบสำรวจ (ฟอร์มรายวัน) ข้อมูลจะขึ้นที่นี่ กด "อัปเดตข้อมูล" เพื่อดูล่าสุด'+(nT&&!withTest?`<br>ตอนนี้มีคำตอบจากลิงก์ทดลอง ${nT} รายการ ติ๊ก "รวมคำตอบที่ส่งจากลิงก์ทดลอง" ตอนใส่รหัสเพื่อดู`:'')+'</p>';
     [...document.body.children].forEach(c=>{if(c!==bar&&c.tagName!=='SCRIPT'&&c.tagName!=='STYLE')c.style.display='none'});document.body.append(e);
-    $('lvre').textContent='อัปเดตข้อมูล';return;}
+    return;}
   const sc=document.createElement('script');sc.textContent=$('boardjs').textContent;document.body.append(sc);
 }
 $('ggo').onclick=()=>{const p=$('gpin').value.trim();if(!p){$('gmsg').className='err';$('gmsg').textContent='กรุณาใส่รหัส';return;}load(p,$('gtest').checked);};

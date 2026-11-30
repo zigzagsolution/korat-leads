@@ -1059,7 +1059,7 @@ function visBlock(o){
   $('gSrc').innerHTML=S.map((s,k)=>`<div class="sw" style="background:${s[2]}">${k+1}</div><div>${s[0]}<div class="w">${s[3]}</div></div><div class="v">${s[1]==null?'<span class="w">รอข้อมูล</span>':f(s[1])}</div>`).join('');
   $('gNote').textContent=o.note;
   if(!o._real){o._real=1;fetch('/korat-leads/visitation/data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
-    const lo=(d.reach||{}).lineOA; if(lo&&lo.friends){LF={friends:+lo.friends,asof:lo.asof||LF.asof};document.querySelectorAll('.lft').forEach(e=>e.outerHTML=lfTxt());document.querySelectorAll('.lfh').forEach(e=>e.outerHTML=lfH());}
+    const lo=(d.reach||{}).lineOA; if(lo&&lo.friends){LF={friends:+lo.friends,asof:lo.asof||LF.asof};document.querySelectorAll('.lfh').forEach(e=>e.outerHTML=lfH());}
     const ok=x=>x&&!x.test, sm=a=>(a||[]).filter(ok).reduce((s,x)=>s+(+x.count||+x.total||0),0);
     const qr=sm(d.checkin), kp=sm((d.kpoint||{}).engage);
     let ht=0;
@@ -1107,7 +1107,7 @@ const TCOL={thai:'#D34016',foreign:'#00837B',biz:'#003674',partner:'#8F4FE0',med
 const PERSON=c=>`<svg viewBox="0 0 14 18"><circle cx="7" cy="4" r="3.2" fill="${c}"/><path d="M1.5 17.5v-4.2A4.3 4.3 0 0 1 5.8 9h2.4a4.3 4.3 0 0 1 4.3 4.3v4.2z" fill="${c}"/></svg>`;
 function typeCard(s){
   const ans=answered(s.id), n=ans.length, unit=Math.max(1,Math.ceil(n/20));
-  let h=`<div class="qn">ข้อ 1.1</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${n} คน ${lfTxt()}</div><div class="tgrid">`;
+  let h=`<div class="qn">ข้อ 1.1</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${(+n).toLocaleString('en-US')} คน ${lfTxt(n,s)}</div><div class="tgrid">`;
   s.opts.slice().sort((a,b)=>ans.filter(r=>r[s.id].v===b.v).length-ans.filter(r=>r[s.id].v===a.v).length).forEach(op=>{const v=ans.filter(r=>r[s.id].v===op.v).length, c=TCOL[op.v]||'#003674', k=Math.round(v/unit);
     h+=`<div class="tt ${v?'':'z'}"><div class="ti" style="background:${c}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${TICON[op.v]||''}</svg></div>
     <div class="tl">${esc(tx(op.t))}</div><div class="tv">${v.toLocaleString('en-US')}<small>คน · ${n?Math.round(v/n*100):0}%</small></div>
@@ -1152,7 +1152,7 @@ function mapCard(s){
   const rows=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([p,v])=>`<li><span class="d" style="background:${p==='นครราชสีมา'?'#003674':'#D34016'}"></span><span class="nm">${esc(p)}<small>${p==='นครราชสีมา'?'คนในพื้นที่':'มาจากจังหวัดอื่น'}${PROV[p]?'':' · ไม่พบพิกัด'}</small></span><b>${v}</b><span class="meta" style="margin:0">${Math.round(v/n*100)}%</span></li>`).join('');
   const abBox=abT?`<div class="abroad"><div class="h">มาจากต่างประเทศ ${abT} คน</div><div class="c">${Object.entries(ab).map(([c,v])=>`<span>${esc(c)} · ${v}</span>`).join('')}</div></div>`:'';
   const tv=Object.entries(cnt).filter(([p])=>p!=='นครราชสีมา').reduce((a,[,v])=>a+v,0);
-  return `<div class="qc wide"><div class="qn">ข้อ 1.2</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${n} คน ${lfTxt()} · ในโคราช ${kv} · จังหวัดอื่น ${tv} · ต่างประเทศ ${abT}</div>
+  return `<div class="qc wide"><div class="qn">ข้อ 1.2</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${(+n).toLocaleString('en-US')} คน ${lfTxt(n,s)} · ในโคราช ${kv} · จังหวัดอื่น ${tv} · ต่างประเทศ ${abT}</div>
    <div class="mapw"><div>${svg}</div><div><ul class="orl">${rows}</ul>${abBox}<div class="leg">วงกลมใหญ่ตามจำนวนคน · เส้นประคือเส้นทางมาโคราช</div></div></div></div>`;
 }
 // ICONCARDS
@@ -1172,7 +1172,7 @@ const TPAL=['#D34016','#00837B','#003674','#8F4FE0','#C0393B','#5d72a0'];
 function iconCard(s){
   const WF={p2_5:wt25_,p2_6:wt26_}[s.id], ans=answered(s.id), nr=ans.length, wsum=rs=>WF?rs.reduce((t,r)=>t+WF(r),0):rs.length, n=wsum(ans), unit=Math.max(1,Math.ceil(n/20)), ic=ICONSET[s.id], cls=s.opts.length>=6?'c6':s.opts.length===4?'c4':'c3';
   const WM={p2_5:'นับรวมคนในกลุ่มที่ค้างที่พักเดียวกับผู้ตอบ (ข้อ 2.7.1)',p2_6:'นับรวมคนในกลุ่มที่เดินทางมาด้วยกัน (ข้อ 2.7.2)'}[s.id];
-  let h=`<div class="qn">ข้อ ${s.part}.${s.no}</div><h3>${esc(tx(s.q))}</h3><div class="meta">${WF?`ผู้ตอบ ${nr.toLocaleString('en-US')} คน · ${WM} = <b>${n.toLocaleString('en-US')} คน</b>`:`ตอบ ${n} คน ${lfTxt()}`}</div><div class="tgrid ${cls}">`, extra=[];
+  let h=`<div class="qn">ข้อ ${s.part}.${s.no}</div><h3>${esc(tx(s.q))}</h3><div class="meta">${WF?`ผู้ตอบ ${nr.toLocaleString('en-US')} คน · ${WM} = <b>${n.toLocaleString('en-US')} คน</b>`:`ตอบ ${(+n).toLocaleString('en-US')} คน ${lfTxt(n,s)}`}</div><div class="tgrid ${cls}">`, extra=[];
   const ORD=['p1_7','p1_8'], oo=s.opts.map((op,i)=>[op,i,wsum(ans.filter(r=>r[s.id].v===op.v))]); if(!ORD.includes(s.id)) oo.sort((a,b)=>b[2]-a[2]||a[1]-b[1]);
   oo.forEach(([op,i],j)=>{const rs=ans.filter(r=>r[s.id].v===op.v), v=wsum(rs), c=TPAL[i%TPAL.length], k=Math.round(v/unit), b=(BADGE[s.id]||{})[op.v];if(op.old&&!v)return;
     rs.forEach(r=>{const a=r[s.id];if(op.text&&a.text) extra.push([tx(op.t)+': '+a.text,r._uid]); if(a.people) extra.push([tx(op.t)+' · '+a.people+' คน'+(a.gtype&&op.subq?' ('+tx((op.subq.opts.find(x=>x.v===a.gtype)||{t:{th:a.gtype}}).t)+')':''),r._uid]);});
@@ -1185,7 +1185,7 @@ function iconCard(s){
 function ageCard(s){
   const ans=answered(s.id), vs=ans.map(r=>+r[s.id].v).filter(v=>!isNaN(v)), unit=Math.max(1,Math.ceil(vs.length/12));
   const B=[['ต่ำกว่า 20',0,19],['20–29',20,29],['30–39',30,39],['40–49',40,49],['50–59',50,59],['60 ขึ้นไป',60,200]];
-  let h=`<div class="qn">ข้อ 1.4</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${vs.length} คน ${lfTxt()}</div>`;
+  let h=`<div class="qn">ข้อ 1.4</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${vs.length.toLocaleString('en-US')} คน ${lfTxt(vs.length,s)}</div>`;
   h+=`<div class="stat3"><div><b>${vs.length?avg(vs).toFixed(1):'-'}</b><span>อายุเฉลี่ย (ปี)</span></div><div><b>${vs.length?Math.min(...vs):'-'}</b><span>อายุน้อยสุด</span></div><div><b>${vs.length?Math.max(...vs):'-'}</b><span>อายุมากสุด</span></div></div>`;
   const cnt=B.map(([,lo,hi])=>vs.filter(v=>v>=lo&&v<=hi).length);
   h+=`<div class="agec">${cnt.map((v,i)=>`<div class="col">${PERSON(v?'#D34016':'var(--bar-bg)').repeat(Math.max(0,Math.round(v/unit)))}<div class="cv ${v?'':'z'}">${v}</div></div>`).join('')}${B.map(b=>`<div class="ax">${b[0]}</div>`).join('')}</div>`;
@@ -1237,7 +1237,7 @@ const VEH={p2_6:1};
 function cu(v,dec=0,pre=''){return `<span data-cu="${v}" data-dec="${dec}" data-pre="${pre}">${pre}${(+v).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec})}</span>`;}
 function daysCard(s){
   const ans=answered(s.id), n=ans.length, dv=ans.map(r=>r[s.id].v==='all'?7:+r[s.id].v), mx=Math.max(0,...s.opts.map(op=>ans.filter(r=>r[s.id].v===op.v).length));
-  let h=`<div class="qn">ข้อ 2.3</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${n} คน ${lfTxt()}</div>`;
+  let h=`<div class="qn">ข้อ 2.3</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${(+n).toLocaleString('en-US')} คน ${lfTxt(n,s)}</div>`;
   h+=`<div class="hero2"><div class="big an">${cu(avg(dv).toFixed(1),1)}<small>วัน</small></div><div class="sub">เฉลี่ยต่อคน · รวม <b>${cu(dv.reduce((a,b)=>a+b,0))}</b> คน-วัน (นับวันที่มาซ้ำ)</div></div><div class="cal">`;
   s.opts.forEach((op,i)=>{const v=ans.filter(r=>r[s.id].v===op.v).length;
     h+=`<div class="pg an ${v?(v===mx?'on':''):'z'}" style="--d:${i*.07}s"><div class="tp"></div><div class="d">${op.v==='all'?'ทุก':op.v}</div><div class="u">วัน</div><div class="c">${v} คน</div></div>`;});
@@ -1245,7 +1245,7 @@ function daysCard(s){
 }
 function nightsCard(s){
   const ans=answered(s.id), n=ans.length, nn=ans.map(r=>+r[s.id].v), stay=nn.filter(x=>x>0).length;
-  let h=`<div class="qn">ข้อ 2.4</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${n} คน ${lfTxt()}</div>`;
+  let h=`<div class="qn">ข้อ 2.4</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${(+n).toLocaleString('en-US')} คน ${lfTxt(n,s)}</div>`;
   h+=`<div class="hero2"><div class="big an" style="color:var(--navy)">${cu(nn.reduce((a,b)=>a+b,0))}<small>คืน</small></div><div class="sub">คืนพักรวมในโคราช · พักค้างคืน <b>${stay}</b> จาก ${n} คน · เฉลี่ย <b>${avg(nn).toFixed(1)}</b> คืน/คน</div></div>`;
   [['0','ไป-กลับวันเดียว'],['1','1 คืน'],['2','2 คืน'],['3','3 คืน'],['4','4 คืน'],['5','5 คืน']].forEach(([v,t],i)=>{const c=ans.filter(r=>r[s.id].v===v).length, k=+v;
     const icons=k?Array.from({length:k},(_,j)=>`<span class="moon" style="color:#8F4FE0;--d:${(i*.1+j*.08).toFixed(2)}s">${SV(IC.moon)}</span>`).join(''):`<span class="an" style="color:#D34016">${SV(IC.sun)}</span>`;
@@ -1304,7 +1304,7 @@ function econFill(){const el=document.getElementById('econ');if(!el)return;
 }
 function moneyCard(s){
   const ans=answered(s.id), n=ans.length, sp=SPEND.find(x=>x[0]===s.id), a=spAvg(s.id);
-  let h=`<div class="qn">ข้อ 2.${s.no}</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${n} คน ${lfTxt()}${s.pre2?' · '+esc(tx(s.pre2)):''}</div>`;
+  let h=`<div class="qn">ข้อ 2.${s.no}</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${(+n).toLocaleString('en-US')} คน ${lfTxt(n,s)}${s.pre2?' · '+esc(tx(s.pre2)):''}</div>`;
   h+=`<div class="hero2" style="margin:0 0 10px"><span style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;background:${sp[3]}">${SV(sp[2])}</span><div class="big an" style="font-size:44px;color:#1b8552">${cu(Math.round(a),0,'฿')}</div><div class="sub">เฉลี่ยต่อคน</div></div><div class="money">`;
   s.opts.forEach((op,i)=>{const v=ans.filter(r=>r[s.id].v===op.v).length, k=i+1;
     const bills=Array.from({length:k},(_,j)=>`<i style="top:${30-j*6}px;left:${j*5}px;--d:${(j*.09+i*.05).toFixed(2)}s"></i>`).join('');
@@ -1333,7 +1333,7 @@ const IC3={web:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3.
 ICONSET.p3_2={yes:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',no:'<path d="M3 3l18 18M10.6 5.6A9.7 9.7 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-2.6 3.5M6.6 6.6C4 8.3 2.5 12 2.5 12S6 18.5 12 18.5c1.8 0 3.3-.5 4.6-1.2"/>'};
 function tile(op,v,n,c,inner,i,cls=''){return `<div class="tt ${v?'':'z'}" style="--d:${(i*.06).toFixed(2)}s"><div class="ti ${cls}" style="background:${c}">${inner}</div><div class="tl">${esc(tx(op.t))}</div><div class="tv">${v}<small>คน · ${n?Math.round(v/n*100):0}%</small></div><div class="ppl">${PERSON(c).repeat(Math.round(v/Math.max(1,Math.ceil(n/20))))}</div></div>`;}
 function multiIconCard(s){
-  const ans=answered(s.id), n=ans.length; let h=`<div class="qn">ข้อ ${s.part}.${s.no}</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${n} คน ${lfTxt()} · ตอบได้หลายข้อ</div>`, extra=[], k=0;
+  const ans=answered(s.id), n=ans.length; let h=`<div class="qn">ข้อ ${s.part}.${s.no}</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${(+n).toLocaleString('en-US')} คน ${lfTxt(n,s)} · ตอบได้หลายข้อ</div>`, extra=[], k=0;
   s.groups.forEach(([g,ops])=>{const tot=ops.reduce((a,op)=>a+ans.filter(r=>r[s.id].v.includes(op.v)).length,0);
     if(g) h+=`<div class="grp2">${esc(tx(g))}<span>${tot} ครั้งที่ถูกเลือก</span></div>`;
     h+=`<div class="tgrid c5">`;
@@ -1356,7 +1356,7 @@ const rAvg=id=>{const v=answered(id).map(r=>+r[id].v);return v.length?avg(v):0;}
 function rateCard6(s){
   const ans=answered(s.id), n=ans.length, vs=ans.map(r=>+r[s.id].v), a=n?avg(vs):0, t2=vs.filter(v=>v>=4).length, [tag,col,ic]=AX6[s.id];
   const R=60,L=2*Math.PI*R, off=L*(1-a/5);
-  let h=`<div class="qn">ข้อ 6.${s.no}</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${n} คน ${lfTxt()}</div><div class="rc">
+  let h=`<div class="qn">ข้อ 6.${s.no}</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${(+n).toLocaleString('en-US')} คน ${lfTxt(n,s)}</div><div class="rc">
   <div class="gauge"><svg viewBox="0 0 150 150"><circle class="bg" cx="75" cy="75" r="${R}"/><circle class="v" cx="75" cy="75" r="${R}" style="stroke:${col};--len:${L.toFixed(1)};--off:${off.toFixed(1)}"/></svg>
    <div class="c"><div><b>${cu(a.toFixed(2),2)}</b><small>คะแนนเฉลี่ย / 5</small></div></div><div class="ic6" style="background:${col}">${SV(ic)}</div></div><div>
   <div><span class="stars">★★★★★<span class="f" style="--w:${(a/5*100).toFixed(1)}%">★★★★★</span></span><span class="t2b">${n?Math.round(t2/n*100):0}% ให้ 4–5</span></div><div class="faces">`;
@@ -1409,7 +1409,7 @@ function satSummary(){
 }
 function rateCard7(s){
   const ans=answered(s.id), n=ans.length, vs=ans.map(r=>+r[s.id].v).sort((a,b)=>b-a), a=n?avg(vs):0, [ic,c]=A7[s.id.slice(3)], [l,lc]=LV(a), t2=vs.filter(v=>v>=4).length;
-  let h=`<div class="qn">ข้อ 7.${s.no}</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${n} คน ${lfTxt()}</div>`;
+  let h=`<div class="qn">ข้อ 7.${s.no}</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${(+n).toLocaleString('en-US')} คน ${lfTxt(n,s)}</div>`;
   h+=`<div class="s7"><span class="ic" style="background:${c}">${SV(ic)}</span><div><div class="v">${cu(a.toFixed(2),2)}<small> / 5</small></div><span class="lvl" style="background:${lc};margin-top:6px">พึงพอใจ${l}</span></div></div>`;
   const fu=n>20?n/20:1, fv=n>20?[5,4,3,2,1].flatMap(k=>Array(Math.round(vs.filter(v=>v===k).length/fu)).fill(k)):vs;
   h+=`<div class="fw">${fv.map((v,i)=>FACE(v,FACEC[v-1]).replace('<svg ',`<svg style="--d:${(i*.06).toFixed(2)}s" `)).join('')}</div>`;
@@ -1420,7 +1420,7 @@ function rateCard7(s){
 const fmtN=v=>Math.round(v).toLocaleString('en-US');
 const pct=(v,n)=>n?Math.round(v/n*100):0;
 function chanCard(s){ // 3.1 bars with real icons
-  const ans=answered(s.id), n=ans.length; let h=`<div class="qn">ข้อ ${s.part}.${s.no}</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${n} คน ${lfTxt()} · ตอบได้หลายข้อ · เรียงจากมากไปน้อย</div>`, extra=[], k=0;
+  const ans=answered(s.id), n=ans.length; let h=`<div class="qn">ข้อ ${s.part}.${s.no}</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${(+n).toLocaleString('en-US')} คน ${lfTxt(n,s)} · ตอบได้หลายข้อ · เรียงจากมากไปน้อย</div>`, extra=[], k=0;
   const mx=Math.max(1,...s.groups.flatMap(([,ops])=>ops.map(op=>ans.filter(r=>r[s.id].v.includes(op.v)).length)));
   h+=`<div class="cbw">`;
   s.groups.forEach(([g,ops])=>{
@@ -1441,7 +1441,7 @@ function investCard(s){ // 5.1
   const ans=answered(s.id), n=ans.length, yes=ans.filter(r=>r[s.id].v==='yes'), val=r=>+String(r[s.id].value||'').replace(/[^0-9]/g,'')||0;
   const tv=yes.reduce((a,r)=>a+val(r),0), nv=yes.filter(r=>val(r)>0).length;
   const op=s.opts.find(o=>o.v==='yes'), pl=op.subm.opts;
-  let h=`<div class="qn">ข้อ ${s.part}.${s.no}</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${n} คน ${lfTxt()}</div>`;
+  let h=`<div class="qn">ข้อ ${s.part}.${s.no}</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${(+n).toLocaleString('en-US')} คน ${lfTxt(n,s)}</div>`;
   h+=`<div class="inv"><div class="ivh"><div class="ivk">มูลค่าธุรกิจที่คาดว่าจะเกิดในโคราช</div><div class="ivb an">${cu(tv,0,'฿')}</div>
    <div class="ivs"><span><b>${yes.length}</b> ราย มีแผน (${pct(yes.length,n)}% ของผู้ตอบ)</span><span>เฉลี่ย <b>฿${fmtN(nv?tv/nv:0)}</b> ต่อราย</span></div>
    <svg class="ivl" viewBox="0 0 200 60" preserveAspectRatio="none"><path d="M0 55 L30 48 L55 50 L85 36 L110 40 L140 22 L165 26 L200 6" fill="none" stroke="#D3FF34" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 55 L30 48 L55 50 L85 36 L110 40 L140 22 L165 26 L200 6 L200 60 L0 60z" fill="rgba(211,255,52,.15)"/></svg></div>`;
@@ -1455,7 +1455,7 @@ function investCard(s){ // 5.1
 function moveCard(s){ // 5.2
   const ans=answered(s.id), n=ans.length, c=v=>ans.filter(r=>r[s.id].v===v).length, y=c('yes'), d=c('decided');
   const from=k=>ans.filter(r=>['yes','decided'].includes(r[s.id].v)&&r.p1_2?.v===k).length;
-  let h=`<div class="qn">ข้อ ${s.part}.${s.no}</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${n} คน ${lfTxt()}</div>`;
+  let h=`<div class="qn">ข้อ ${s.part}.${s.no}</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${(+n).toLocaleString('en-US')} คน ${lfTxt(n,s)}</div>`;
   const big=[['ตัดสินใจแล้ว',d,'#003674'],['สนใจ',y,'#00837B'],['ไม่สนใจ',c('no'),'#8a93ad']];
   h+=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px">${big.map(([t,v,col])=>`<div style="border-radius:14px;padding:14px 12px;background:${col};color:#fff;text-align:center"><div style="font-family:var(--display);font-size:34px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums">${v.toLocaleString('en-US')}</div><div style="font-size:14px;margin-top:4px">${t}</div></div>`).join('')}</div>`;
   h+=`<div style="font-size:13.5px;color:var(--muted);margin:14px 0 6px">คนที่สนใจ + ตัดสินใจแล้ว <b style="color:var(--ink)">${(y+d).toLocaleString('en-US')}</b> คน มาจาก</div>`;
@@ -1464,7 +1464,7 @@ function moveCard(s){ // 5.2
 }
 function textCard(s){ // 8.2–8.4 ranked
   const ans=answered(s.id), n=ans.length, c=PC[s.part];
-  let h=`<div class="qn">ข้อ ${s.part}.${s.no}</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${n} คน ${lfTxt()} · คำตอบที่พบบ่อย</div>`;
+  let h=`<div class="qn">ข้อ ${s.part}.${s.no}</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${(+n).toLocaleString('en-US')} คน ${lfTxt(n,s)} · คำตอบที่พบบ่อย</div>`;
   if(!n) return `<div class="qc">${h}<div class="meta">ยังไม่มีคำตอบ</div></div>`;
   const m={};ans.forEach(r=>{const t=String(r[s.id].v).trim();m[t]=(m[t]||0)+1;});
   const e=Object.entries(m).sort((a,b)=>b[1]-a[1]), top=e.slice(0,8), mx=top[0][1];
@@ -1474,7 +1474,7 @@ function textCard(s){ // 8.2–8.4 ranked
 }
 function kpFunnel(s){ // 3.4 membership funnel + system cross-check
   const ans=answered(s.id), n=ans.length, c=v=>ans.filter(r=>r[s.id].v===v).length, e=c('earn'), m=c('member'), all=ans.filter(r=>r.p3_kp?.v==='all').length;
-  let h=`<div class="qn">ข้อ 3.4</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${n} คน ${lfTxt()} · ทุกคนตอบผ่าน LINE จึงแอดไลน์แล้วทั้งหมด</div>`;
+  let h=`<div class="qn">ข้อ 3.4</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${(+n).toLocaleString('en-US')} คน ${lfTxt(n,s)} · ทุกคนตอบผ่าน LINE จึงแอดไลน์แล้วทั้งหมด</div>`;
   const lo=n-e-m, K3=[['lineonly','แอดไลน์อย่างเดียว','ยังไม่ได้สมัครสมาชิกสะสมแต้ม',lo,'#5d72a0',IC.phone],['member','สมัครสมาชิกแล้ว','ยังไม่ได้สะสมแต้ม',m,'#00837B',IC.yes],['earn','สมัครและสะสมแต้มแล้ว','ส่งสลิป/สะสมแต้มในระบบ',e,'#D34016',IC.gift]];
   h+=`<div class="kpst">${K3.map(([k,t,,v,c])=>v?`<i title="${t} ${v}" style="flex:${Math.max(v,n*.015)};background:${c}"></i>`:'').join('')}</div><div class="kpax"><span>0</span><span>ผู้ตอบทั้งหมด ${n.toLocaleString('en-US')} คน (แอดไลน์แล้ว 100%)</span></div>`;
   h+=`<div class="tgrid c3" style="margin-top:12px">${K3.map(([k,t,sub,v,c,ic],i)=>`<div class="tt ${v?'':'z'}" style="--d:${(i*.08).toFixed(2)}s"><div class="ti" style="background:${c}">${SV(ic)}</div><div class="tl">${t}<div style="font-size:12px;color:var(--muted)">${sub}</div></div><div class="tv">${v.toLocaleString('en-US')}<small>คน · ${pct(v,n)}%</small></div></div>`).join('')}</div>`;
@@ -1523,7 +1523,7 @@ const GT={tour:'ทัวร์',org:'องค์กร/บริษัท',mer
 function compCard(s){ // 2.7
   const ans=answered(s.id), n=ans.length, sz=r=>r[s.id].v==='alone'?1:(+r[s.id].people||0), c=v=>ans.filter(r=>r[s.id].v===v).length;
   const all=ans.map(sz).filter(Boolean), people=all.reduce((a,b)=>a+b,0);
-  let h=`<div class="qn">ข้อ 2.7</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${n} คน ${lfTxt()} · จำนวนคนนับรวมผู้ตอบ</div>`;
+  let h=`<div class="qn">ข้อ 2.7</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${(+n).toLocaleString('en-US')} คน ${lfTxt(n,s)} · จำนวนคนนับรวมผู้ตอบ</div>`;
   const K=[['alone','ผู้ตอบที่มาคนเดียว',IC.solo,'#D34016'],['family','ผู้ตอบที่มากับครอบครัว/ญาติ/เพื่อน',IC.fam,'#00837B'],['group','ผู้ตอบที่มาเป็นหมู่คณะ',IC.grp,'#003674']];
   h+=`<div class="cmp"><div class="cmh"><b class="an">${cu(all.length?people/all.length:0,1)}</b><span>คน ต่อกลุ่มโดยเฉลี่ย</span><em>รวม ${people.toLocaleString('en-US')} คน จากผู้ตอบ ${n} คน</em></div>
    <div class="cmk">${K.map(([v,t,ic,col])=>{const x=c(v);return `<div><span style="background:${col}">${SV(ic)}</span><b>${x.toLocaleString('en-US')} <small style="font-size:14px;font-family:inherit">คน</small></b><em>${t}</em><small>${pct(x,n)}% ของผู้ตอบ${v==='alone'?'':' · รวมทั้งกลุ่ม '+nf(ans.filter(r=>r[s.id].v===v).reduce((a,r)=>a+sz(r),0))+' คน'}</small></div>`;}).join('')}</div></div><div class="eq3"><div><b>${nf(n)}</b><span>ผู้กรอกแบบสอบถาม</span></div><i>+</i><div><b>${nf(people-n)}</b><span>ผู้ร่วมเดินทางที่มาด้วย</span></div><i>=</i><div class="hl"><b>${nf(people)}</b><span>คนที่มางานทั้งหมด</span></div></div>`;
@@ -1538,7 +1538,7 @@ function compCard(s){ // 2.7
 function money2(s){ // 2.8.x compact
   const ans=answered(s.id), n=ans.length, sp=SPEND.find(x=>x[0]===s.id), a=spAvg(s.id);
   const rows=s.opts.map(op=>[op,ans.filter(r=>r[s.id].v===op.v).length]), mx=Math.max(1,...rows.map(r=>r[1])), best=rows.findIndex(r=>r[1]===mx);
-  let h=`<div class="qn">ข้อ 2.${s.no}</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${n} คน ${lfTxt()}${s.pre2?' · '+esc(tx(s.pre2)):''}</div>`;
+  let h=`<div class="qn">ข้อ 2.${s.no}</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${(+n).toLocaleString('en-US')} คน ${lfTxt(n,s)}${s.pre2?' · '+esc(tx(s.pre2)):''}</div>`;
   h+=`<div class="hero2" style="margin:0 0 12px"><span style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;background:${sp[3]}">${SV(sp[2])}</span><div class="big an" style="font-size:44px;color:#1b8552">${cu(Math.round(a),0,'฿')}</div><div class="sub">เฉลี่ยต่อคน</div></div>`;
   h+=`<div class="mlad">${rows.map(([op,v],i)=>`<div class="ml ${v?'':'z'} ${i===best&&v?'b':''}" style="--d:${(i*.06).toFixed(2)}s"><span class="r">${esc(tx(op.t).replace(' บาท',''))}</span><span class="mb"><i style="width:${(v/mx*100).toFixed(0)}%"></i>${i===best&&v?'<em>฿</em>':''}</span><span class="v">${v.toLocaleString('en-US')}<small>${pct(v,n)}%</small></span></div>`).join('')}</div><div class="leg">หน่วยบาท/คน · ป้าย ฿ = ช่วงที่ตอบมากที่สุด</div>`;
   return (s.id==='p2_8_1'?spendSummary():'')+`<div class="qc">${h}</div>`;
@@ -1587,7 +1587,7 @@ var CI_DAYS=[20,21,22,23,24,25,26,27,28,29];
 const TGT={20:16000,21:25000,22:24000,23:17000,24:16000,25:16000,26:17000,27:19000,28:25000,29:25000};
 const CATN={sounder:'SOUNDER',exhibit:'นิทรรศการเมือง',market:'ตลาด/อาหารท้องถิ่น',points:'ร่วมเข้า KORAT POINT ในเทศกาล',workshop:'เวิร์กช็อป',perf:'การแสดง/ดนตรี',kbattle:'K-BATTLE',kbatx:'KBATx'};
 const CATC={sounder:'#D34016',exhibit:'#8F4FE0',market:'#00837B',points:'#D3A600',workshop:'#003674',perf:'#C0393B',kbattle:'#D34016',kbatx:'#00837B'};
-let LF={friends:14892,asof:'25 พ.ย.'};const lfH=()=>`<span class="lfh">สำรวจจากผู้แอด LINE KORAT POINT <b>${LF.friends.toLocaleString('en-US')}</b> คน (ณ ${LF.asof})</span>`;const lfTxt=()=>`<span class="lft">จากสมาชิก LINE ${LF.friends.toLocaleString('en-US')} คน (ณ ${LF.asof})</span>`;
+let LF={friends:14892,asof:'25 พ.ย.'};const lfH=()=>`<span class="lfh">สำรวจจากผู้แอด LINE KORAT POINT <b>${LF.friends.toLocaleString('en-US')}</b> คน (ณ ${LF.asof})</span>`;const lfTxt=(n,q)=>{const T=R.length,nf=x=>(+x).toLocaleString('en-US');if(n==null)return `<span class="lft">จากผู้ตอบแบบสำรวจทั้งหมด ${nf(T)} คน</span>`;const m=T-n;return `<span class="lft">จากผู้ตอบแบบสำรวจทั้งหมด ${nf(T)} คน${m>0?(q&&q.show?' · ข้อนี้ถามเฉพาะผู้เข้าเงื่อนไข':' · ไม่ได้ตอบข้อนี้ '+nf(m)+' คน'):''}</span>`;};
 const DATA_TO=(()=>{const t=new Date(Date.now()+7*3600e3), y=t.getUTCFullYear(), m=t.getUTCMonth()+1, d=t.getUTCDate();if(y>2026||(y===2026&&m>11))return '29';if(y<2026||m<11||d<20)return '20';return String(Math.min(29,d));})();
 const aPeople=(x,k)=>x.full===false&&x.pa&&x.pa[k]!=null?+x.pa[k]:(+x.p||1);
 const dd=r=>(r.p4_1&&r.p4_1.days)||{};
@@ -1647,7 +1647,7 @@ function adCross(){ // 2.2.1 x 2.2 in 3 steps: seen (incl. vague) -> decided bec
   const seen=base.filter(seenF), rs=base.filter(r=>v(r)==='reason').length, nv=n-seen.length;
   const fd=base.filter(r=>r.p2_why?.v==='forgot'), fT=base.filter(r=>r.p2_why?.v==='found').length, fs=fd.filter(seenF).length, fvg=fd.filter(r=>v(r)==='vague').length, fsw=fd.filter(r=>v(r)==='saw').length, frc=fd.filter(r=>v(r)==='recog').length, rec=base.filter(r=>['reason','saw','recog'].includes(v(r))).length, evt=base.filter(r=>FEST.includes(r.p2_1?.v)||r.p2_why?.v==='part').length;
   const nf=x=>x.toLocaleString('en-US');
-  return `<div class="qc wide"><div class="qn">ข้อ 2.2 × 2.2.1</div><h3>โฆษณาพาคนมางานได้แค่ไหน (อ่านเป็น 3 ขั้น)</h3><div class="meta">ผู้ตอบข้อ 2.2.1 ทั้งหมด ${nf(n)} คน ${lfTxt()} · "เคยเห็น" นับรวมทุกแบบที่ตอบว่าเคยเห็นโฆษณาหรือข่าวของงาน</div>
+  return `<div class="qc wide"><div class="qn">ข้อ 2.2 × 2.2.1</div><h3>โฆษณาพาคนมางานได้แค่ไหน (อ่านเป็น 3 ขั้น)</h3><div class="meta">ผู้ตอบข้อ 2.2.1 ทั้งหมด ${nf(n)} คน ${lfTxt(n)} · "เคยเห็น" นับรวมทุกแบบที่ตอบว่าเคยเห็นโฆษณาหรือข่าวของงาน</div>
   <div class="stat3"><div><b>${pct(seen.length,n)}%</b><span>ขั้นที่ 1 · เคยเห็นโฆษณาหรือข่าวของงานก่อนมา (${nf(seen.length)} คน) · ไม่เคยเห็นเลย ${pct(nv,n)}% (${nf(nv)} คน)</span></div><div><b>${pct(rec,seen.length)}%</b><span>ขั้นที่ 2 · ของคนที่เคยเห็น จำงานได้ว่าเป็นงานในโฆษณา (${nf(rec)} คน) · ตัดสินใจมาเพราะโฆษณา ${nf(rs)} คน · จำชื่องานไม่ได้มีแค่ ${pct(seen.length-rec,seen.length)}%</span></div><div><b>${pct(evt,n)}%</b><span>งานมีผลต่อการมาโคราช: มาเพื่องานโดยเฉพาะ หรือเป็นเหตุผลหนึ่งที่มา (${nf(evt)} คน)</span></div><div><b>${pct(fd.length,n)}%</b><span>ขั้นที่ 3 · กลุ่ม "เคยเห็นโฆษณามาก่อน พอมาเห็นงานก็นึกออก จึงแวะเข้าร่วม" ${nf(fd.length)} คน · มาเจองานแล้วจำได้ทันที ${nf(frc)} คน · ส่วนคนที่ไม่รู้มาก่อนเลยมีแค่ ${nf(fT)} คน (${pct(fT,n)}%)</span></div></div>
   <div class="leg">กลุ่ม "เห็นโฆษณามาก่อน นึกออกเมื่อเห็นงาน": เห็นและจำได้ทันทีเมื่อมาถึง ${nf(frc)} คน · เห็นผ่าน ๆ จำชื่องานไม่ได้ ${nf(fvg)} คน · เห็นแต่มาด้วยเหตุผลอื่น ${nf(fsw)} คน · ไม่เคยเห็นเลย ${nf(fd.length-fs)} คน · คำนวณไขว้จากข้อ 2.2 และ 2.2.1</div></div>`;
 }
@@ -1656,14 +1656,14 @@ function recCard(){ // 8.1 invite others: 3 choices as tiles with big %
   const L=[['think','เดี๋ยวคิดดูก่อน','#e0a43a','?'],['yes','ชวนแน่นอน','#1b8552','✓'],['no','ไม่ชวน','#C0393B','✕']].map(x=>[...x,b.filter(r=>r.p8_1.v===x[0]).length]).sort((a,c)=>c[4]-a[4]);
   const rw=L.map(x=>x[4]/n*100), pf=rw.map(Math.floor); let lf=100-pf.reduce((a,c)=>a+c,0); rw.map((r,i)=>[r-pf[i],i]).sort((a,c)=>c[0]-a[0]).forEach(([_,i])=>{if(lf>0){pf[i]++;lf--;}});
   const t=L.map((x,i)=>`<div style="display:grid;grid-template-columns:30px 1fr auto auto;gap:10px;align-items:center;background:${x[2]}14;border-left:5px solid ${x[2]};border-radius:10px;padding:8px 10px;margin-top:6px"><span style="width:28px;height:28px;border-radius:50%;background:${x[2]};color:#fff;display:grid;place-items:center;font-weight:800">${x[3]}</span><span style="font-size:14px;font-weight:700">${x[1]}</span><span style="font-size:13px;color:#445">${x[4].toLocaleString('en-US')} คน</span><b style="font-family:Prompt;font-size:${i?24:30}px;line-height:1;color:${x[2]};min-width:66px;text-align:right">${pf[i]}<small style="font-size:.55em">%</small></b></div>`).join('');
-  return `<div class="qc"><div class="qn">ข้อ 8.1</div><h3>ท่านจะชวนคนอื่นมาเทศกาลนี้ไหม</h3><div class="meta">ตอบ ${n.toLocaleString('en-US')} คน ${lfTxt()} · เรียงจากมากไปน้อย</div>${t}</div>`;
+  return `<div class="qc"><div class="qn">ข้อ 8.1</div><h3>ท่านจะชวนคนอื่นมาเทศกาลนี้ไหม</h3><div class="meta">ตอบ ${n.toLocaleString('en-US')} คน ${lfTxt(n)} · เรียงจากมากไปน้อย</div>${t}</div>`;
 }
 function adWhyCross(){ // 2.2 x 2.2.1 x 2.2.2: why ads seen did not make people plan to come
   const base=R.filter(r=>r.p2_adwhy&&r.p2_adwhy.v), n=base.length; if(!n) return '';
   const nf=x=>x.toLocaleString('en-US'), w=r=>r.p2_adwhy.v;
   const fd=base.filter(r=>r.p2_why?.v==='forgot'), fn=fd.filter(r=>w(r)==='noint').length, an=base.filter(r=>w(r)==='noint').length;
   const fo=fd.filter(r=>['noint','notme'].includes(w(r))).length;
-  return `<div class="qc wide"><div class="qn">ข้อ 2.2 × 2.2.1 × 2.2.2</div><h3>คนที่ "เคยเห็นโฆษณามาก่อน พอเห็นงานก็นึกออก" ทำไมตอนนั้นยังไม่ได้ตั้งใจมา จนมาเห็นหน้างานจึงเข้าร่วม</h3><div class="meta">ผู้ตอบข้อ 2.2.2 ทั้งหมด ${nf(n)} คน ${lfTxt()} · กลุ่ม "เคยเห็นโฆษณามาก่อน พอมาเห็นงานก็นึกออก จึงแวะเข้าร่วม" ${nf(fd.length)} คน</div>
+  return `<div class="qc wide"><div class="qn">ข้อ 2.2 × 2.2.1 × 2.2.2</div><h3>คนที่ "เคยเห็นโฆษณามาก่อน พอเห็นงานก็นึกออก" ทำไมตอนนั้นยังไม่ได้ตั้งใจมา จนมาเห็นหน้างานจึงเข้าร่วม</h3><div class="meta">ผู้ตอบข้อ 2.2.2 ทั้งหมด ${nf(n)} คน ${lfTxt(n,{show:1})} · กลุ่ม "เคยเห็นโฆษณามาก่อน พอมาเห็นงานก็นึกออก จึงแวะเข้าร่วม" ${nf(fd.length)} คน</div>
   <div class="stat3"><div><b>${pct(fn,fd.length)}%</b><span>ของกลุ่ม "เห็นโฆษณามาก่อน นึกออกเมื่อเห็นงาน" บอกว่า กิจกรรมในงานไม่น่าสนใจสำหรับเขา (${nf(fn)} คน)</span></div><div><b>${pct(fo,fd.length)}%</b><span>รวม "กิจกรรมไม่น่าสนใจ" + "ดูเป็นของคนกลุ่มอื่น" = ปัญหาที่ตัวกิจกรรม (${nf(fo)} คน)</span></div><div><b>${pct(an,n)}%</b><span>ของผู้ตอบข้อ 2.2.2 ทั้งหมด ตอบว่ากิจกรรมไม่น่าสนใจ (${nf(an)} คน)</span></div></div>
   <div class="leg">ถามเฉพาะคนที่ตอบข้อ 2.2.1 ว่าเคยเห็น แต่ตอนนั้นยังไม่ได้ตั้งใจมา · คำนวณไขว้จากข้อ 2.2, 2.2.1 และ 2.2.2</div></div>`;
 }
@@ -1805,7 +1805,7 @@ function card(s){
   const c=PC[s.part]; const ans=answered(s.id); const n=ans.length;
   let h=`<div class="qn">ข้อ ${s.part}.${s.no||'-'}</div><h3>${esc(tx(s.q))}</h3>`;
   const elig=s.show?R.filter(r=>s.show(r)).length:N;
-  h+=`<div class="meta">ตอบ ${n} ${s.show?`จาก ${elig}`:``} คน${s.show?``:` `+lfTxt()}${s.show?' ('+(BCN[s.id]?tx(BCN[s.id]):'ข้อนี้ถามเฉพาะบางคน')+')':''}${s.show&&n<elig?' · ยังไม่ได้ตอบ '+(elig-n)+' คน (ตอบแบบสอบถามก่อนเพิ่มข้อนี้)':''}${s.type==='multi'?' · ตอบได้หลายข้อ':''}</div>`;
+  h+=`<div class="meta">ตอบ ${n.toLocaleString("en-US")} ${s.show?`จาก ${elig}`:``} คน${s.show?``:` `+lfTxt(n)}${s.show?' ('+(BCN[s.id]?tx(BCN[s.id]):'ข้อนี้ถามเฉพาะบางคน')+')':''}${s.show&&n<elig?' · ยังไม่ได้ตอบ '+(elig-n)+' คน (ตอบแบบสอบถามก่อนเพิ่มข้อนี้)':''}${s.type==='multi'?' · ตอบได้หลายข้อ':''}</div>`;
   let wide=false, extra=[];
   if(s.type==='single'||s.type==='chips'){
     if(s.id==='p2_5'){const W=ans.reduce((t,r)=>t+wt25_(r),0);h+=`<div class="meta" style="margin-top:-6px">นับรวมคนในกลุ่มที่ค้างที่พักเดียวกับผู้ตอบ (ข้อ 2.7.1) = <b>${W.toLocaleString('en-US')} คน</b></div>`;h+=bars(s.opts.map(op=>[tx(op.t),ans.filter(r=>r[s.id].v===op.v).reduce((t,r)=>t+wt25_(r),0)]).sort((a,b)=>b[1]-a[1]),W||1,c);}
@@ -1859,7 +1859,7 @@ function card(s){
 }
 // consent card goes first in part 1
 function consentCard(){const a=R.filter(r=>r.consent?.agree).length,g=R.filter(r=>r.consent?.guardian).length;
-  return `<div class="qc"><div class="qn">ส่วนนำ</div><h3>ความยินยอม PDPA</h3><div class="meta">ตอบ ${N} คน ${lfTxt()}</div><div class="stat3"><div><b>${a}</b><span>ยินยอมให้เก็บและใช้ข้อมูล</span></div><div><b>${g}</b><span>ผู้ปกครองยินยอม (อายุต่ำกว่า 20)</span></div></div></div>`;}
+  return `<div class="qc"><div class="qn">ส่วนนำ</div><h3>ความยินยอม PDPA</h3><div class="meta">ตอบ ${N.toLocaleString("en-US")} คน ${lfTxt(N)}</div><div class="stat3"><div><b>${a}</b><span>ยินยอมให้เก็บและใช้ข้อมูล</span></div><div><b>${g}</b><span>ผู้ปกครองยินยอม (อายุต่ำกว่า 20)</span></div></div></div>`;}
 let html='',toc='';
 for(let p=1;p<=8;p++){
   const qs=S.filter(s=>s.part===p);

@@ -2468,6 +2468,7 @@ function rdIns(root){(root||document).querySelectorAll('#parts .qc').forEach(q=>
   document.querySelectorAll('#parts .qc .grp2').forEach(g=>{const t=g.textContent.trim();if(!/^(ร่วมครบทุกกิจกรรม|ตัวอย่างวิธีนับ)/.test(t)||g.closest('details'))return;
     const d=document.createElement('details');d.className='ins sub';d.innerHTML=`<summary><span class="ib">ข้อมูลวิเคราะห์</span><b>${esc(t)}</b><small>คำอธิบายวิธีนับจากคำตอบข้อ 4.1 ไม่ใช่คำถามในแบบสอบถาม</small><em>กดดู</em></summary>`;
     const sib=[];let e=g.nextElementSibling;while(e&&!e.classList.contains('grp2')&&!e.classList.contains('leg')){sib.push(e);e=e.nextElementSibling;}
+    if(/^ตัวอย่างวิธีนับ/.test(t)){[g,...sib].forEach(x=>x.remove());return;}
     g.parentNode.insertBefore(d,g);d.append(g,...sib);});}
 // 3-day live board: collapse to 3 rows, hourly chart in its own row
 function rdCix(d,b){window.__CIX[d]=!window.__CIX[d];const c=b.parentElement.querySelector('.cil');if(c)c.classList.toggle('clip',!window.__CIX[d]);b.textContent=window.__CIX[d]?'ย่อเหลือ 3 อันดับ':'ดูทุกกิจกรรม';b.classList.toggle('up',!!window.__CIX[d]);}

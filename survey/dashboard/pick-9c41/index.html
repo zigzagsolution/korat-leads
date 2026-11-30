@@ -1172,7 +1172,7 @@ const TPAL=['#D34016','#00837B','#003674','#8F4FE0','#C0393B','#5d72a0'];
 function iconCard(s){
   const WF={p2_5:wt25_,p2_6:wt26_}[s.id], ans=answered(s.id), nr=ans.length, wsum=rs=>WF?rs.reduce((t,r)=>t+WF(r),0):rs.length, n=wsum(ans), unit=Math.max(1,Math.ceil(n/20)), ic=ICONSET[s.id], cls=s.opts.length>=6?'c6':s.opts.length===4?'c4':'c3';
   const WM={p2_5:'นับรวมคนในกลุ่มที่ค้างที่พักเดียวกับผู้ตอบ (ข้อ 2.7.1)',p2_6:'นับรวมคนในกลุ่มที่เดินทางมาด้วยกัน (ข้อ 2.7.2)'}[s.id];
-  let h=`<div class="qn">ข้อ ${s.part}.${s.no}</div><h3>${esc(tx(s.q))}</h3><div class="meta">${WF?`ผู้ตอบ ${nr.toLocaleString('en-US')} คน · ${WM} = <b>${n.toLocaleString('en-US')} คน</b>`:`ตอบ ${(+n).toLocaleString('en-US')} คน ${lfTxt(n,s)}`}</div><div class="tgrid ${cls}">`, extra=[];
+  let h=`<div class="qn">ข้อ ${s.part}.${s.no}</div><h3>${esc(tx(s.q))}</h3><div class="meta">${WF?`ผู้ตอบ ${nr.toLocaleString('en-US')} คน ${lfTxt(nr,s)} · ${WM} = <b>${n.toLocaleString('en-US')} คน</b>`:`ตอบ ${(+n).toLocaleString('en-US')} คน ${lfTxt(n,s)}`}</div><div class="tgrid ${cls}">`, extra=[];
   const ORD=['p1_7','p1_8'], oo=s.opts.map((op,i)=>[op,i,wsum(ans.filter(r=>r[s.id].v===op.v))]); if(!ORD.includes(s.id)) oo.sort((a,b)=>b[2]-a[2]||a[1]-b[1]);
   oo.forEach(([op,i],j)=>{const rs=ans.filter(r=>r[s.id].v===op.v), v=wsum(rs), c=TPAL[i%TPAL.length], k=Math.round(v/unit), b=(BADGE[s.id]||{})[op.v];if(op.old&&!v)return;
     rs.forEach(r=>{const a=r[s.id];if(op.text&&a.text) extra.push([tx(op.t)+': '+a.text,r._uid]); if(a.people) extra.push([tx(op.t)+' · '+a.people+' คน'+(a.gtype&&op.subq?' ('+tx((op.subq.opts.find(x=>x.v===a.gtype)||{t:{th:a.gtype}}).t)+')':''),r._uid]);});
@@ -1305,10 +1305,11 @@ function econFill(){const el=document.getElementById('econ');if(!el)return;
 function moneyCard(s){
   const ans=answered(s.id), n=ans.length, sp=SPEND.find(x=>x[0]===s.id), a=spAvg(s.id);
   let h=`<div class="qn">ข้อ 2.${s.no}</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${(+n).toLocaleString('en-US')} คน ${lfTxt(n,s)}${s.pre2?' · '+esc(tx(s.pre2)):''}</div>`;
-  h+=`<div class="hero2" style="margin:0 0 10px"><span style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;background:${sp[3]}">${SV(sp[2])}</span><div class="big an" style="font-size:44px;color:#1b8552">${cu(Math.round(a),0,'฿')}</div><div class="sub">เฉลี่ยต่อคน</div></div><div class="money">`;
+  h+=`<div class="hero2" style="margin:0 0 10px"><span style="width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;background:${sp[3]}">${SV(sp[2])}</span><div class="big an" style="font-size:44px;color:#1b8552">${cu(Math.round(a),0,'฿')}</div><div class="sub">เฉลี่ยต่อคน (เฉพาะผู้ที่มีค่าใช้จ่ายหมวดนี้)</div></div><div class="money">`;
   s.opts.forEach((op,i)=>{const v=ans.filter(r=>r[s.id].v===op.v).length, k=i+1;
     const bills=Array.from({length:k},(_,j)=>`<i style="top:${30-j*6}px;left:${j*5}px;--d:${(j*.09+i*.05).toFixed(2)}s"></i>`).join('');
     h+=`<div class="mt ${v?'':'z'}"><div class="bills">${bills}</div><div class="r">${esc(tx(op.t))}</div><div class="v">${v}<small>คน · ${n?Math.round(v/n*100):0}%</small></div></div>`;});
+  {const E=qElig(s), z=Math.max(0,E.length-n); if(z)h+=`<div class="mt"><div class="bills"></div><div class="r">ไม่มีค่าใช้จ่ายหมวดนี้ / ไม่ระบุ</div><div class="v">${z.toLocaleString('en-US')}<small>คน · ${E.length?Math.round(z/E.length*100):0}% ของผู้ที่ต้องตอบ</small></div></div>`;}
   h+=`</div>`;
   return (s.id==='p2_8_1'?spendSummary():'')+`<div class="qc">${h}</div>`;
 }
@@ -1510,7 +1511,7 @@ function wt25_(r){const P=gP_(r), a=r.p2_stay, n=x=>+x||0; if(!a) return P; retu
 function nights2(s){ // 2.4 (people incl. companions)
   const ans=answered(s.id), nr=ans.length, PN=[]; ans.forEach(r=>pplNights(r).forEach(([v,c])=>{for(let i=0;i<c;i++)PN.push(v);}));
   const n=PN.length, loc=PN.filter(v=>v==='local').length, nn=PN.map(v=>+v), st=nn.filter(x=>x>0), day=n-st.length-loc, tot=st.reduce((a,b)=>a+b,0);
-  let h=`<div class="qn">ข้อ 2.4</div><h3>${esc(tx(s.q))}</h3><div class="meta">ผู้ตอบ ${nr.toLocaleString('en-US')} คน · นับรวมคนที่มาด้วย (ข้อ 2.7 และ 2.7.1) = <b>${n.toLocaleString('en-US')} คน</b> · เรียงตามตัวเลือกในแบบสอบถาม</div>`;
+  let h=`<div class="qn">ข้อ 2.4</div><h3>${esc(tx(s.q))}</h3><div class="meta">ผู้ตอบ ${nr.toLocaleString('en-US')} คน ${lfTxt(nr,s)} · นับรวมคนที่มาด้วย (ข้อ 2.7 และ 2.7.1) = <b>${n.toLocaleString('en-US')} คน</b> · เรียงตามตัวเลือกในแบบสอบถาม</div>`;
   const rows=[['อาศัยอยู่ในโคราช (ไม่ได้เดินทางมา)',`<span class="moon" style="color:#00837B">${SV(IC.house)}</span>`,loc,'#00837B'],['เดินทางไป-กลับในวันเดียว',`<span class="moon" style="color:#D34016">${SV(IC.sun)}</span>`,day,'#D34016']];
   [1,2,3,4,5].forEach(k=>rows.push([`พักค้างคืน ${k} คืน`,Array.from({length:k},()=>`<span class="moon">${SV(IC.moon)}</span>`).join(''),nn.filter(x=>x===k).length,'#8F4FE0']));
   const mx=Math.max(1,...rows.map(r=>r[2]));
@@ -1587,7 +1588,18 @@ var CI_DAYS=[20,21,22,23,24,25,26,27,28,29];
 const TGT={20:16000,21:25000,22:24000,23:17000,24:16000,25:16000,26:17000,27:19000,28:25000,29:25000};
 const CATN={sounder:'SOUNDER',exhibit:'นิทรรศการเมือง',market:'ตลาด/อาหารท้องถิ่น',points:'ร่วมเข้า KORAT POINT ในเทศกาล',workshop:'เวิร์กช็อป',perf:'การแสดง/ดนตรี',kbattle:'K-BATTLE',kbatx:'KBATx'};
 const CATC={sounder:'#D34016',exhibit:'#8F4FE0',market:'#00837B',points:'#D3A600',workshop:'#003674',perf:'#C0393B',kbattle:'#D34016',kbatx:'#00837B'};
-let LF={friends:14892,asof:'25 พ.ย.'};const lfH=()=>`<span class="lfh">สำรวจจากผู้แอด LINE KORAT POINT <b>${LF.friends.toLocaleString('en-US')}</b> คน (ณ ${LF.asof})</span>`;const lfTxt=(n,q)=>{const T=R.length,nf=x=>(+x).toLocaleString('en-US');if(n==null)return `<span class="lft">จากผู้ตอบแบบสำรวจทั้งหมด ${nf(T)} คน</span>`;const m=T-n;return `<span class="lft">จากผู้ตอบแบบสำรวจทั้งหมด ${nf(T)} คน${m>0?(q&&q.show?' · ข้อนี้ถามเฉพาะผู้เข้าเงื่อนไข':' · ไม่ได้ตอบข้อนี้ '+nf(m)+' คน'):''}</span>`;};
+let LF={friends:14892,asof:'25 พ.ย.'};const lfH=()=>`<span class="lfh">สำรวจจากผู้แอด LINE KORAT POINT <b>${LF.friends.toLocaleString('en-US')}</b> คน (ณ ${LF.asof})</span>`;const ADDQ={p2_ad:'2026-11-25T04:40:00Z',p2_adwhy:'2026-11-25T06:35:00Z',p4_5:'2026-11-25T02:15:00Z',p4_6:'2026-11-25T02:15:00Z'};
+const qElig=q=>{if(!q||typeof q.show!=='function')return R;return R.filter(r=>{try{return !!q.show(r);}catch(e){return false;}});};
+const lfTxt=(n,q)=>{const T=R.length,nf=x=>(+x).toLocaleString('en-US');let h=`จากผู้ตอบแบบสำรวจทั้งหมด ${nf(T)} คน`;if(n==null)return `<span class="lft">${h}</span>`;
+  const E=(q&&q.show)?qElig(q):R, ne=T-E.length; let rs=''; try{rs=q&&BCN[q.id]?tx(BCN[q.id]):'';}catch(e){}
+  if(q&&q.show===1){h+=' · ข้อนี้ถามเฉพาะผู้เข้าเงื่อนไข';}
+  else if(q&&q.show&&ne>0)h+=` · ไม่ต้องตอบ ${nf(ne)} คน (${rs||'ข้อนี้ถามเฉพาะผู้เข้าเงื่อนไข'})`;
+  let sk=(q&&q.show===1)?0:Math.max(0,E.length-n);
+  if(sk>0){const ad=q&&ADDQ[q.id], aid=q&&q.id; let pre=0; if(ad)pre=E.filter(r=>{const a=r[aid];const em=!a||a.v===undefined||a.v===''||(Array.isArray(a.v)&&!a.v.length);return em&&String(r._submitted||'')<ad;}).length;
+    if(pre>0)h+=` · ตอบก่อนเพิ่มข้อนี้ (25 พ.ย.) ${nf(pre)} คน`; const rest=sk-pre;
+    if(rest>0){const t=q&&q.type, sp=q&&/^p2_8_/.test(q.id||'');
+      h+=sp?` · ไม่มีค่าใช้จ่ายหมวดนี้/ไม่ระบุ ${nf(rest)} คน`:(t==='contact'?` · ไม่ได้ให้ข้อมูลติดต่อ ${nf(rest)} คน (ไม่บังคับ)`:t==='text'?` · ไม่ได้เขียน ${nf(rest)} คน (ข้อปลายเปิด ไม่บังคับ)`:` · ข้ามข้อนี้ ${nf(rest)} คน (แบบสอบถามให้ข้ามได้ทุกข้อ ตาม PDPA)`);}}
+  return `<span class="lft">${h}</span>`;};
 const DATA_TO=(()=>{const t=new Date(Date.now()+7*3600e3), y=t.getUTCFullYear(), m=t.getUTCMonth()+1, d=t.getUTCDate();if(y>2026||(y===2026&&m>11))return '29';if(y<2026||m<11||d<20)return '20';return String(Math.min(29,d));})();
 const aPeople=(x,k)=>x.full===false&&x.pa&&x.pa[k]!=null?+x.pa[k]:(+x.p||1);
 const dd=r=>(r.p4_1&&r.p4_1.days)||{};
@@ -1605,7 +1617,7 @@ function dailyCard(s){
   const PD=Object.entries(dpp).reduce((a,[d,c])=>a+(+d)*c,0);
   const B=[['1–2 ครั้ง',1,2],['3–4 ครั้ง',3,4],['5–6 ครั้ง',5,6],['7–8 ครั้ง',7,8],['9 ครั้งขึ้นไป',9,999]], bc=B.map(([,lo,hi])=>ppl.filter(v=>v>=lo&&v<=hi).length), bm=Math.max(1,...bc);
   const step=(no,c,title,big,unit,body)=>`<div class="st4" style="--c:${c}"><div class="sn">${no}</div><div class="stt">${title}</div><div class="stb">${big}<small> ${unit}</small></div><div class="std">${body}</div></div>`;
-  let h=`<div class="qn">ข้อ 4.1</div><h3>${esc(tx(s.q))}</h3><div class="meta">นับเป็นรายคน: ผู้ตอบ ${nf(n)} คน กับผู้ร่วมเดินทางที่มาด้วย แต่ละคนร่วมกิจกรรมกี่ครั้ง</div>`;
+  let h=`<div class="qn">ข้อ 4.1</div><h3>${esc(tx(s.q))}</h3><div class="meta">นับเป็นรายคน: ผู้ตอบ ${nf(n)} คน ${lfTxt(n,s)} กับผู้ร่วมเดินทางที่มาด้วย แต่ละคนร่วมกิจกรรมกี่ครั้ง</div>`;
   h+=`<div class="st4w">`+
    step('1','#003674','ผู้กรอกแบบสอบถาม',nf(n),'คน','1 LINE UID = 1 แบบสอบถาม')+
    step('2','#00776f','รวมผู้ร่วมเดินทาง',nf(Ptot),'คน',`ผู้ตอบ ${nf(n)} + ผู้ร่วมเดินทาง ${nf(Ptot-n)} คน`)+
@@ -1628,7 +1640,7 @@ function datesCard(s){
   const dp=(r,d)=>{const x=r.p4_1?.days?.[String(d)];return x&&+x.p?+x.p:gP_(r);};
   const cnt=d=>ans.reduce((t,r)=>t+(r.p2_3.v.map(String).includes(String(d))?dp(r,d):0),0), mx=Math.max(1,...DAYS.map(([d])=>cnt(d)));
   const dist={}; dn.forEach((k,i)=>dist[k]=(dist[k]||0)+PW[i]); const avgP=n?dn.reduce((t,k,i)=>t+k*PW[i],0)/n:0;
-  let h=`<div class="qn">ข้อ 2.3</div><h3>${esc(tx(s.q))}</h3><div class="meta">ผู้ตอบ ${nf(nr)} คน · นับรวมคนที่มาด้วย (ข้อ 2.7) = <b>${nf(n)} คน</b> · เลือกได้หลายวัน</div>`;
+  let h=`<div class="qn">ข้อ 2.3</div><h3>${esc(tx(s.q))}</h3><div class="meta">ผู้ตอบ ${nf(nr)} คน ${lfTxt(nr,s)} · นับรวมคนที่มาด้วย (ข้อ 2.7) = <b>${nf(n)} คน</b> · เลือกได้หลายวัน</div>`;
   h+=`<div class="hero2"><div class="big an">${cu(avgP.toFixed(2),2)}<small>วัน</small></div><div class="sub" style="max-width:none">วันเฉลี่ยต่อคน<br>(รวมคนที่มาด้วย ${nf(n)} คน)</div>${(()=>{const B=[[1,1,'1 วัน'],[2,2,'2 วัน'],[3,3,'3 วัน'],[4,4,'4 วัน'],[5,99,'5+ วัน']], v=B.map(([lo,hi])=>Object.entries(dist).filter(([k])=>+k>=lo&&+k<=hi).reduce((t,[,x])=>t+x,0)), m=Math.max(1,...v), tail=Object.keys(dist).map(Number).filter(k=>k>=5).sort((a,b)=>a-b);
   return `<div class="dd5">${B.map(([lo,,t],i)=>`<div class="an" style="--d:${(i*.07).toFixed(2)}s"><b>${nf(v[i])}</b><em>${v[i]&&pct(v[i],n)<1?'<1':pct(v[i],n)}%</em><i style="height:${Math.max(4,v[i]/m*100).toFixed(0)}%"></i><span class="pg5">${Array.from({length:Math.min(lo,5)},()=>'<u></u>').join('')}</span><small>${t}</small></div>`).join('')}</div>${tail.length?`<div class="dd5n">5 วันขึ้นไป: ${tail.map(k=>`${k} วัน ${nf(dist[k])} คน`).join(' · ')}</div>`:''}`;})()}</div><div class="cal">`;
   DAYS.forEach(([d,w],i)=>{const v=cnt(d), fut=d>DATA_TO;
@@ -1647,7 +1659,7 @@ function adCross(){ // 2.2.1 x 2.2 in 3 steps: seen (incl. vague) -> decided bec
   const seen=base.filter(seenF), rs=base.filter(r=>v(r)==='reason').length, nv=n-seen.length;
   const fd=base.filter(r=>r.p2_why?.v==='forgot'), fT=base.filter(r=>r.p2_why?.v==='found').length, fs=fd.filter(seenF).length, fvg=fd.filter(r=>v(r)==='vague').length, fsw=fd.filter(r=>v(r)==='saw').length, frc=fd.filter(r=>v(r)==='recog').length, rec=base.filter(r=>['reason','saw','recog'].includes(v(r))).length, evt=base.filter(r=>FEST.includes(r.p2_1?.v)||r.p2_why?.v==='part').length;
   const nf=x=>x.toLocaleString('en-US');
-  return `<div class="qc wide"><div class="qn">ข้อ 2.2 × 2.2.1</div><h3>โฆษณาพาคนมางานได้แค่ไหน (อ่านเป็น 3 ขั้น)</h3><div class="meta">ผู้ตอบข้อ 2.2.1 ทั้งหมด ${nf(n)} คน ${lfTxt(n)} · "เคยเห็น" นับรวมทุกแบบที่ตอบว่าเคยเห็นโฆษณาหรือข่าวของงาน</div>
+  return `<div class="qc wide"><div class="qn">ข้อ 2.2 × 2.2.1</div><h3>โฆษณาพาคนมางานได้แค่ไหน (อ่านเป็น 3 ขั้น)</h3><div class="meta">ผู้ตอบข้อ 2.2.1 ทั้งหมด ${nf(n)} คน ${lfTxt(n,S.find(x=>x.id==='p2_ad'))} · "เคยเห็น" นับรวมทุกแบบที่ตอบว่าเคยเห็นโฆษณาหรือข่าวของงาน</div>
   <div class="stat3"><div><b>${pct(seen.length,n)}%</b><span>ขั้นที่ 1 · เคยเห็นโฆษณาหรือข่าวของงานก่อนมา (${nf(seen.length)} คน) · ไม่เคยเห็นเลย ${pct(nv,n)}% (${nf(nv)} คน)</span></div><div><b>${pct(rec,seen.length)}%</b><span>ขั้นที่ 2 · ของคนที่เคยเห็น จำงานได้ว่าเป็นงานในโฆษณา (${nf(rec)} คน) · ตัดสินใจมาเพราะโฆษณา ${nf(rs)} คน · จำชื่องานไม่ได้มีแค่ ${pct(seen.length-rec,seen.length)}%</span></div><div><b>${pct(evt,n)}%</b><span>งานมีผลต่อการมาโคราช: มาเพื่องานโดยเฉพาะ หรือเป็นเหตุผลหนึ่งที่มา (${nf(evt)} คน)</span></div><div><b>${pct(fd.length,n)}%</b><span>ขั้นที่ 3 · กลุ่ม "เคยเห็นโฆษณามาก่อน พอมาเห็นงานก็นึกออก จึงแวะเข้าร่วม" ${nf(fd.length)} คน · มาเจองานแล้วจำได้ทันที ${nf(frc)} คน · ส่วนคนที่ไม่รู้มาก่อนเลยมีแค่ ${nf(fT)} คน (${pct(fT,n)}%)</span></div></div>
   <div class="leg">กลุ่ม "เห็นโฆษณามาก่อน นึกออกเมื่อเห็นงาน": เห็นและจำได้ทันทีเมื่อมาถึง ${nf(frc)} คน · เห็นผ่าน ๆ จำชื่องานไม่ได้ ${nf(fvg)} คน · เห็นแต่มาด้วยเหตุผลอื่น ${nf(fsw)} คน · ไม่เคยเห็นเลย ${nf(fd.length-fs)} คน · คำนวณไขว้จากข้อ 2.2 และ 2.2.1</div></div>`;
 }
@@ -1656,14 +1668,14 @@ function recCard(){ // 8.1 invite others: 3 choices as tiles with big %
   const L=[['think','เดี๋ยวคิดดูก่อน','#e0a43a','?'],['yes','ชวนแน่นอน','#1b8552','✓'],['no','ไม่ชวน','#C0393B','✕']].map(x=>[...x,b.filter(r=>r.p8_1.v===x[0]).length]).sort((a,c)=>c[4]-a[4]);
   const rw=L.map(x=>x[4]/n*100), pf=rw.map(Math.floor); let lf=100-pf.reduce((a,c)=>a+c,0); rw.map((r,i)=>[r-pf[i],i]).sort((a,c)=>c[0]-a[0]).forEach(([_,i])=>{if(lf>0){pf[i]++;lf--;}});
   const t=L.map((x,i)=>`<div style="display:grid;grid-template-columns:30px 1fr auto auto;gap:10px;align-items:center;background:${x[2]}14;border-left:5px solid ${x[2]};border-radius:10px;padding:8px 10px;margin-top:6px"><span style="width:28px;height:28px;border-radius:50%;background:${x[2]};color:#fff;display:grid;place-items:center;font-weight:800">${x[3]}</span><span style="font-size:14px;font-weight:700">${x[1]}</span><span style="font-size:13px;color:#445">${x[4].toLocaleString('en-US')} คน</span><b style="font-family:Prompt;font-size:${i?24:30}px;line-height:1;color:${x[2]};min-width:66px;text-align:right">${pf[i]}<small style="font-size:.55em">%</small></b></div>`).join('');
-  return `<div class="qc"><div class="qn">ข้อ 8.1</div><h3>ท่านจะชวนคนอื่นมาเทศกาลนี้ไหม</h3><div class="meta">ตอบ ${n.toLocaleString('en-US')} คน ${lfTxt(n)} · เรียงจากมากไปน้อย</div>${t}</div>`;
+  return `<div class="qc"><div class="qn">ข้อ 8.1</div><h3>ท่านจะชวนคนอื่นมาเทศกาลนี้ไหม</h3><div class="meta">ตอบ ${n.toLocaleString('en-US')} คน ${lfTxt(n,S.find(x=>x.id==='p8_1'))} · เรียงจากมากไปน้อย</div>${t}</div>`;
 }
 function adWhyCross(){ // 2.2 x 2.2.1 x 2.2.2: why ads seen did not make people plan to come
   const base=R.filter(r=>r.p2_adwhy&&r.p2_adwhy.v), n=base.length; if(!n) return '';
   const nf=x=>x.toLocaleString('en-US'), w=r=>r.p2_adwhy.v;
   const fd=base.filter(r=>r.p2_why?.v==='forgot'), fn=fd.filter(r=>w(r)==='noint').length, an=base.filter(r=>w(r)==='noint').length;
   const fo=fd.filter(r=>['noint','notme'].includes(w(r))).length;
-  return `<div class="qc wide"><div class="qn">ข้อ 2.2 × 2.2.1 × 2.2.2</div><h3>คนที่ "เคยเห็นโฆษณามาก่อน พอเห็นงานก็นึกออก" ทำไมตอนนั้นยังไม่ได้ตั้งใจมา จนมาเห็นหน้างานจึงเข้าร่วม</h3><div class="meta">ผู้ตอบข้อ 2.2.2 ทั้งหมด ${nf(n)} คน ${lfTxt(n,{show:1})} · กลุ่ม "เคยเห็นโฆษณามาก่อน พอมาเห็นงานก็นึกออก จึงแวะเข้าร่วม" ${nf(fd.length)} คน</div>
+  return `<div class="qc wide"><div class="qn">ข้อ 2.2 × 2.2.1 × 2.2.2</div><h3>คนที่ "เคยเห็นโฆษณามาก่อน พอเห็นงานก็นึกออก" ทำไมตอนนั้นยังไม่ได้ตั้งใจมา จนมาเห็นหน้างานจึงเข้าร่วม</h3><div class="meta">ผู้ตอบข้อ 2.2.2 ทั้งหมด ${nf(n)} คน ${lfTxt(n,S.find(x=>x.id==='p2_adwhy'))} · กลุ่ม "เคยเห็นโฆษณามาก่อน พอมาเห็นงานก็นึกออก จึงแวะเข้าร่วม" ${nf(fd.length)} คน</div>
   <div class="stat3"><div><b>${pct(fn,fd.length)}%</b><span>ของกลุ่ม "เห็นโฆษณามาก่อน นึกออกเมื่อเห็นงาน" บอกว่า กิจกรรมในงานไม่น่าสนใจสำหรับเขา (${nf(fn)} คน)</span></div><div><b>${pct(fo,fd.length)}%</b><span>รวม "กิจกรรมไม่น่าสนใจ" + "ดูเป็นของคนกลุ่มอื่น" = ปัญหาที่ตัวกิจกรรม (${nf(fo)} คน)</span></div><div><b>${pct(an,n)}%</b><span>ของผู้ตอบข้อ 2.2.2 ทั้งหมด ตอบว่ากิจกรรมไม่น่าสนใจ (${nf(an)} คน)</span></div></div>
   <div class="leg">ถามเฉพาะคนที่ตอบข้อ 2.2.1 ว่าเคยเห็น แต่ตอนนั้นยังไม่ได้ตั้งใจมา · คำนวณไขว้จากข้อ 2.2, 2.2.1 และ 2.2.2</div></div>`;
 }
@@ -1776,7 +1788,7 @@ function goCard(s){ // 2.7.2 everyone in the group + vehicles
   h+=bars(rows,pp||1,PC[2]);
   return `<div class="qc wide">${h}</div>`;
 }
-const BCN={p2_stay:T('ถามเฉพาะผู้ที่มาเป็นกลุ่ม (ข้อ 2.7 มากกว่า 1 คน) และไม่ได้ตอบข้อ 2.4 ว่าอยู่โคราช','Shown only for groups (more than 1 person in Q2.7) not living in Korat'),p2_go:T('ถามเฉพาะผู้ที่มาเป็นกลุ่ม (ข้อ 2.7 มากกว่า 1 คน) และไม่ได้ตอบข้อ 2.6 ว่าอยู่โคราช','Shown only for groups (more than 1 person in Q2.7) not living in Korat'),p2_2:T('ถามเฉพาะเมื่อข้อ 2.1 ตอบว่ามาเข้าร่วมเทศกาล','Shown only when Q2.1 is Korat City Expo'),p2_why:T('ถามเฉพาะเมื่อข้อ 2.1 ตอบว่ามาด้วยเหตุผลอื่น','Shown only when Q2.1 is another reason'),p2_5:T('ถามเฉพาะผู้ที่พักค้างคืน (ข้อ 2.4 ไม่ใช่ไป-กลับหรือคนโคราช)','Shown only to overnight visitors'),p2_8_1:T('ถามเฉพาะผู้ที่พักค้างคืน','Shown only to overnight visitors'),p3_kpwhy:T('ถามเฉพาะผู้ตอบข้อ 3.5 ว่าเช็กอินบางจุดหรือไม่ได้เช็กอิน','Shown only if not checked in everywhere'),p4_main:T('ถามเฉพาะคนที่มางานวันที่ 24 พ.ย. ตามข้อ 2.3','Shown only if 24 Nov is selected in Q2.3'),p4_other:T('ถามเฉพาะผู้ที่มีเหตุผลหลักในข้อ 4.3','Shown only if a main reason is chosen in Q4.3'),p3_kbsrc:T('ถามเฉพาะผู้ตอบข้อ 3.7.1 ว่ารู้จัก K-BATTLE · ตอบข้อเดียว · ตัวเลือกสลับลำดับให้แต่ละคน','Shown only if the respondent knows K-BATTLE · one answer · options shuffled per respondent'),p5_2:T('ไม่ถามผู้ที่อยู่จังหวัดนครราชสีมา (ข้อ 1.2)','Not shown to Korat residents')};
+const BCN={p2_stay:T('ถามเฉพาะผู้ที่มาเป็นกลุ่ม (ข้อ 2.7 มากกว่า 1 คน) และไม่ได้ตอบข้อ 2.4 ว่าอยู่โคราช','Shown only for groups (more than 1 person in Q2.7) not living in Korat'),p2_go:T('ถามเฉพาะผู้ที่มาเป็นกลุ่ม (ข้อ 2.7 มากกว่า 1 คน) และไม่ได้ตอบข้อ 2.6 ว่าอยู่โคราช','Shown only for groups (more than 1 person in Q2.7) not living in Korat'),p2_2:T('ถามเฉพาะเมื่อข้อ 2.1 ตอบว่ามาเข้าร่วมเทศกาล','Shown only when Q2.1 is Korat City Expo'),p2_why:T('ถามเฉพาะเมื่อข้อ 2.1 ตอบว่ามาด้วยเหตุผลอื่น','Shown only when Q2.1 is another reason'),p2_5:T('ถามเฉพาะผู้ที่พักค้างคืน (ข้อ 2.4 ไม่ใช่ไป-กลับหรือคนโคราช)','Shown only to overnight visitors'),p2_8_1:T('ถามเฉพาะผู้ที่พักค้างคืน','Shown only to overnight visitors'),p3_kpwhy:T('ถามเฉพาะผู้ตอบข้อ 3.5 ว่าเช็กอินบางจุดหรือไม่ได้เช็กอิน','Shown only if not checked in everywhere'),p4_main:T('ถามเฉพาะคนที่มางานวันที่ 24 พ.ย. ตามข้อ 2.3','Shown only if 24 Nov is selected in Q2.3'),p4_other:T('ถามเฉพาะผู้ที่มีเหตุผลหลักในข้อ 4.3','Shown only if a main reason is chosen in Q4.3'),p3_kbsrc:T('ถามเฉพาะผู้ตอบข้อ 3.7.1 ว่ารู้จัก K-BATTLE · ตอบข้อเดียว · ตัวเลือกสลับลำดับให้แต่ละคน','Shown only if the respondent knows K-BATTLE · one answer · options shuffled per respondent'),p5_2:T('ไม่ถามผู้ที่อยู่จังหวัดนครราชสีมา (ข้อ 1.2)','Not shown to Korat residents'),p2_adwhy:T('ถามเฉพาะผู้ตอบข้อ 2.2.1 ว่าเคยเห็นโฆษณา แต่ไม่ได้ตั้งใจมา','Shown only to those who saw ads but had not planned to come'),p4_5:T('ถามเฉพาะคนที่มางานวันที่ 24 พ.ย. ตามข้อ 2.3','Shown only if 24 Nov is selected in Q2.3'),p4_6:T('ถามเฉพาะคนที่มางานวันที่ 24 พ.ย. ตามข้อ 2.3','Shown only if 24 Nov is selected in Q2.3')};
 function card(s){
   if(s.id==='p2_stay') return stayCard(s);
   if(s.id==='p2_go') return goCard(s);
@@ -1805,7 +1817,7 @@ function card(s){
   const c=PC[s.part]; const ans=answered(s.id); const n=ans.length;
   let h=`<div class="qn">ข้อ ${s.part}.${s.no||'-'}</div><h3>${esc(tx(s.q))}</h3>`;
   const elig=s.show?R.filter(r=>s.show(r)).length:N;
-  h+=`<div class="meta">ตอบ ${n.toLocaleString("en-US")} ${s.show?`จาก ${elig}`:``} คน${s.show?``:` `+lfTxt(n)}${s.show?' ('+(BCN[s.id]?tx(BCN[s.id]):'ข้อนี้ถามเฉพาะบางคน')+')':''}${s.show&&n<elig?' · ยังไม่ได้ตอบ '+(elig-n)+' คน (ตอบแบบสอบถามก่อนเพิ่มข้อนี้)':''}${s.type==='multi'?' · ตอบได้หลายข้อ':''}</div>`;
+  h+=`<div class="meta">ตอบ ${n.toLocaleString("en-US")} คน ${lfTxt(n,s)}${s.type==='multi'?' · ตอบได้หลายข้อ':''}</div>`;
   let wide=false, extra=[];
   if(s.type==='single'||s.type==='chips'){
     if(s.id==='p2_5'){const W=ans.reduce((t,r)=>t+wt25_(r),0);h+=`<div class="meta" style="margin-top:-6px">นับรวมคนในกลุ่มที่ค้างที่พักเดียวกับผู้ตอบ (ข้อ 2.7.1) = <b>${W.toLocaleString('en-US')} คน</b></div>`;h+=bars(s.opts.map(op=>[tx(op.t),ans.filter(r=>r[s.id].v===op.v).reduce((t,r)=>t+wt25_(r),0)]).sort((a,b)=>b[1]-a[1]),W||1,c);}

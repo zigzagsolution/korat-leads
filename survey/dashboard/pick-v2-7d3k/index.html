@@ -2429,21 +2429,21 @@ function goCard(s){
 }
 // 2.8 spend donut with leader lines (SVG text never wraps)
 function rdDonut(parts,tot,o){o=o||{};const FV=o.fv||(v=>'฿'+Math.round(v).toLocaleString('en-US'));
-  const W=o.W||440,H=o.H||230,cx=W/2,cy=H/2,R0=70,R1=44,GAP=o.gap||40; let a0=-Math.PI/2, seg='', L=[], Rr=[];
+  const W=o.W||440,H=o.H||230,cx=o.cx||W/2,cy=H/2,R0=70,R1=44,GAP=o.gap||40; let a0=o.rot&&parts.length&&tot?Math.PI-parts[0][3]/tot*Math.PI:-Math.PI/2, seg='', L=[], Rr=[];
   parts.forEach(([t,ic,c,v])=>{const a1=a0+(tot?v/tot:0)*2*Math.PI, lg=a1-a0>Math.PI?1:0, p=(r,a)=>[(cx+r*Math.cos(a)).toFixed(1),(cy+r*Math.sin(a)).toFixed(1)];
     const [x0,y0]=p(R0,a0),[x1,y1]=p(R0,a1),[x2,y2]=p(R1,a1),[x3,y3]=p(R1,a0);
     seg+=`<path d="M${x0} ${y0}A${R0} ${R0} 0 ${lg} 1 ${x1} ${y1}L${x2} ${y2}A${R1} ${R1} 0 ${lg} 0 ${x3} ${y3}Z" fill="${c}" stroke="var(--surface,#fff)" stroke-width="2"/>`;
     const am=(a0+a1)/2, side=Math.cos(am)>=0?Rr:L; side.push({t,c,v,am,y:cy+(R0+18)*Math.sin(am)}); a0=a1;});
   const place=(arr,right)=>{arr.sort((a,b)=>a.y-b.y);for(let i=1;i<arr.length;i++)if(arr[i].y-arr[i-1].y<GAP)arr[i].y=arr[i-1].y+GAP;const over=arr.length?arr[arr.length-1].y-(H-14):0;if(over>0)arr.forEach(x=>x.y-=over);arr.forEach(x=>{if(x.y<22)x.y=22;});
-    return arr.map(x=>{const ex=cx+(R0+4)*Math.cos(x.am), ey=cy+(R0+4)*Math.sin(x.am), kx=right?cx+R0+30:cx-R0-30, tx2=right?W-4:4, an=right?'end':'start';
-      return `<path d="M${ex.toFixed(1)} ${ey.toFixed(1)}L${kx} ${x.y.toFixed(1)}L${right?W-(o.lw||118):(o.lw||118)} ${x.y.toFixed(1)}" fill="none" stroke="${x.c}" stroke-width="1.4"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="2.5" fill="${x.c}"/><text x="${tx2}" y="${(x.y-6).toFixed(1)}" text-anchor="${an}" class="dl">${x.t}</text><text x="${tx2}" y="${(x.y+12).toFixed(1)}" text-anchor="${an}" class="dv" fill="${x.c}">${FV(x.v)} · ${tot?Math.round(x.v/tot*100):0}%</text>`;}).join('');};
+    return arr.map(x=>{const ex=cx+(R0+4)*Math.cos(x.am), ey=cy+(R0+4)*Math.sin(x.am), kx=right?cx+R0+(o.rot?44:30):cx-R0-(o.rot?44:30), tx2=o.rot?(right?kx+18:kx-18):(right?W-4:4), an=o.rot?(right?'start':'end'):(right?'end':'start');
+      return `<path d="M${ex.toFixed(1)} ${ey.toFixed(1)}L${kx} ${x.y.toFixed(1)}L${o.rot?(right?kx+12:kx-12):(right?W-(o.lw||118):(o.lw||118))} ${x.y.toFixed(1)}" fill="none" stroke="${x.c}" stroke-width="1.4"/><circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="2.5" fill="${x.c}"/><text x="${tx2}" y="${(x.y-6).toFixed(1)}" text-anchor="${an}" class="dl">${x.t}</text><text x="${tx2}" y="${(x.y+12).toFixed(1)}" text-anchor="${an}" class="dv" fill="${x.c}">${FV(x.v)} · ${tot?Math.round(x.v/tot*100):0}%</text>`;}).join('');};
   return `<svg class="donut" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria||'สัดส่วนค่าใช้จ่ายเฉลี่ยต่อคน'}">${seg}<text x="${cx}" y="${cy-2}" text-anchor="middle" class="dc">${o.center||FV(tot)}</text><text x="${cx}" y="${cy+15}" text-anchor="middle" class="dl">${o.sub||'ต่อคน'}</text>${place(Rr,1)}${place(L,0)}</svg>`;}
 // 1.1 respondent type: donut with leader lines + ranked list
 function typeCard(s){
   const ans=answered(s.id), n=ans.length;
   const rows=s.opts.map(op=>({t:tx(op.t),v:ans.filter(r=>r[s.id].v===op.v).length,c:TCOL[op.v]||'#003674',ic:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${TICON[op.v]||''}</svg>`})).sort((a,b)=>b.v-a.v);
   let h=`<div class="qn">ข้อ 1.1</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${nf(n)} คน ${lfTxt()}</div>`;
-  h+=`<div class="tydon"><div>${rdDonut(rows.filter(x=>x.v).map(x=>[x.t,null,x.c,x.v]),n,{fv:v=>nf(v)+' คน',center:nf(n),sub:'ผู้ตอบ',aria:'สัดส่วนประเภทผู้ตอบ',W:620,H:270,gap:44,lw:190})}</div><div>${rdList(rows,n,{one:1})}</div></div>`;
+  h+=`<div class="tydon"><div>${rdDonut(rows.filter(x=>x.v).map(x=>[x.t,null,x.c,x.v]),n,{fv:v=>nf(v)+' คน',center:nf(n),sub:'ผู้ตอบ',aria:'สัดส่วนประเภทผู้ตอบ',W:660,H:260,cx:345,gap:46,rot:1})}</div><div>${rdList(rows,n,{one:1})}</div></div>`;
   return `<div class="qc wide">${h}</div>`;
 }
 // insight cards: analysis that is not a survey question -> collapsible, with source line and a soft pulse

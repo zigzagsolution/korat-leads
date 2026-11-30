@@ -1014,6 +1014,10 @@ details.ins.sub>*:not(summary){width:auto!important;max-width:calc(100% - 24px)!
 @media(max-width:640px){.insin [style*="grid-template-columns:minmax(140px"]{grid-template-columns:minmax(0,1fr) 56px 1px 46px!important;padding:0 4px!important;gap:6px!important}.insin [style*="grid-template-columns:minmax(140px"]>:first-child{display:none!important}}
 .cbw .cb{grid-area:auto!important}
 main{overflow-x:clip}
+
+#dayt .dt{grid-template-columns:84px minmax(0,1fr) 200px!important}#dayt .dt .bar{align-self:center}
+#dayt>.tg-btn,#dayt .tg-btn{top:-14px!important}
+@media(max-width:640px){#dayt .dt{grid-template-columns:44px minmax(0,1fr) 128px!important}}
 `;
 (function(){const st=document.createElement('style');st.id='rdcss';st.textContent=window.__RDCSS||'';document.head.append(st);})();
 const AGEF=[
@@ -2417,12 +2421,12 @@ function rdRef(S5){let sec=document.getElementById('refsec');if(!sec){sec=docume
   sec.innerHTML=`<h2><span class="dot" style="background:#5d72a0"></span>ข้อมูลรายละเอียดอ้างอิง</h2><p class="lead">ที่มาของตัวเลขแต่ละแหล่งในยอด Visitation รวม · กดแต่ละข้อเพื่อดูรายละเอียด</p>`+S5.map((s,k)=>`<details class="ref" data-k="${k}" ${open.includes(String(k))?'open':''}><summary><span class="nb" style="background:${s[2]}">${k+1}</span><b>${esc(s[0])}</b><span class="v">${s[1]==null?'รอข้อมูล':nf(s[1])}</span></summary><div class="rb"><p><b>เอามาจากไหน:</b> ${RDX[k]||''}</p><p><b>รายละเอียด:</b> ${s[3]}</p></div></details>`).join('')+`<div class="leg" style="margin-top:8px">${esc($('gNote')?$('gNote').textContent:'')}</div>`;}
 function visBlock(o){visBlock0(o);try{const ch=$('chain');[...ch.querySelectorAll(':scope>.pp')].slice(2).forEach(e=>e.remove());ch.classList.remove('ch4');ch.classList.add('ch2');rdSrc(o);}catch(e){console.log('rdSrc',e);}}
 function rdDayt(){const dt=document.querySelector('#dayt .dt');if(!dt)return;const ch=[...dt.children],R3=[];for(let i=0;i+2<ch.length;i+=3){const b=ch[i+2].querySelector('b');R3.push([ch[i+1],b?+b.textContent.replace(/,/g,''):0]);}
-  const mx=Math.max(1,...R3.map(x=>x[1]));R3.forEach(([bar,v])=>{const i=bar.querySelector('i');if(i)i.style.width=(v/mx*100).toFixed(1)+'%';});}
+  const mx=Math.max(1,...R3.map(x=>x[1]));R3.forEach(([bar,v],k)=>{const i=bar.querySelector('i');if(!i)return;i.style.width=(v/mx*100).toFixed(1)+'%';const lb=(ch[k*3]||{}).textContent||'';i.classList.toggle('wk',/^(ศ|ส|อา)\./.test(lb.trim()));});}
 // run once after the board is rendered
 (function rdTop(){
   
   ['toc','tline'].forEach(id=>{const e=$(id);if(!e)return;const p=e.previousElementSibling;if(id==='tline'&&p&&p.tagName==='H2')p.remove();e.remove();});
-  const ds=$('dailysec');if(ds){const h=ds.querySelector('h2');if(h)h.lastChild.textContent='Visitation รายวัน';const l=ds.querySelector('p.lead');if(l)l.textContent='นับเฉพาะจากแบบสำรวจ (1 ใน 5 แหล่งนับ) ยอดจริงต้องรวมแหล่งอื่นด้วย · 20–29 พ.ย. ใช้ยอดเช็กอินพื้นที่งาน';
+  const ds=$('dailysec');if(ds){const h=ds.querySelector('h2');if(h)h.lastChild.textContent='Visitation รายวัน';const l=ds.querySelector('p.lead');if(l)l.textContent='ยอดเช็กอินพื้นที่งานรายวัน 20–29 พ.ย. (รวมคนที่มาด้วย) · เป็น 1 ใน 5 แหล่งนับ ยอดรวมจริงต้องรวมแหล่งอื่นด้วย';
     const lg=ds.querySelector('#dayt .leg');if(lg)lg.innerHTML='แท่งสีส้ม = สุดสัปดาห์ · แท่งสีเขียว = วันธรรมดา · 20–29 พ.ย. = ยอดเช็กอินพื้นที่งาน';lg&&(lg.dataset.ci=1);rdDayt();}
   const gc=$('gcards');if(gc&&!$('rdax')){const g=GRP[0], t=g[3], tp=g[4], p=x=>Math.round(x/t*100)+'%';const d=document.createElement('p');d.id='rdax';d.className='axnote';
     d.innerHTML=`<b>น่าอยู่ · น่าเที่ยว · น่าลงทุน คืออะไร</b> คือ 3 แกนภาพลักษณ์เมืองที่ใช้ตั้งเป้าในสไลด์ "200,000 Visitation มาจากไหน" · ระบบจัดผู้ตอบแต่ละคนเข้า 1 แกน: <b>น่าลงทุน</b> = ข้อ 2.1 มาเพื่อธุรกิจ/ลงทุน หรือ KBATx หรือข้อ 4.2 หาเครือข่าย/ดูลู่ทางลงทุน · <b>น่าอยู่</b> = ข้อ 5.2 สนใจหรือตัดสินใจย้ายมาอยู่โคราช · <b>น่าเที่ยว</b> = คนที่เหลือทั้งหมด<br><b>"เป้า %"</b> = สัดส่วนของแกนนั้นตามแผน เช่น ${g[1]} เป้า ${nf(t)} แบ่งเป็น น่าอยู่ ${nf(tp.live)} (${p(tp.live)}) น่าเที่ยว ${nf(tp.tour)} (${p(tp.tour)}) น่าลงทุน ${nf(tp.inv)} (${p(tp.inv)}) · % ในป้ายสี = สัดส่วนจริงจากแบบสอบถาม`;

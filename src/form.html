@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0b1636">
 <title>ลงทะเบียน · ตลาดต้องชม ตลาดมีแสง</title>
 <link rel="stylesheet" href="/fonts/fonts.css">
-<script>if(location.pathname.indexOf('/orange')===0){document.documentElement.className='or';document.querySelector('meta[name=theme-color]').content='#3a1405'}</script>
+<script>if(location.pathname.indexOf('/orange')===0){document.documentElement.className='or';document.querySelector('meta[name=theme-color]').content='#fff3e6'}</script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -90,31 +90,44 @@ input:focus{border-color:var(--cyan)}
 .load.show{display:flex}
 .load i{width:36px;height:36px;border-radius:50%;border:3px solid rgba(255,179,71,.3);border-top-color:#ffb347;animation:sp 1s linear infinite;margin-right:12px}
 @keyframes sp{to{transform:rotate(360deg)}}
-/* ธีมส้ม: หน้าแลกรับส้มแม่สิน */
-html.or{background:#2b0f03}
-.or body{background:linear-gradient(#3a1405,#6b2a07 45%,#8a3a0a 75%,#4a1a05)}
-.or .hero:after{background:linear-gradient(rgba(58,20,5,.05),rgba(58,20,5,.2) 40%,#3a1405)}
-.or .eyb.p{background:linear-gradient(#ffd27a,#ff9a2b);color:#3a1405}
-.or h1{text-shadow:0 0 2px #fff,0 0 16px rgba(255,140,30,.9)}
-.or h1 em{color:#ffa733}
-.or .ttl p,.or .cons,.or .card .r span,.or .code,.or .done p,.or .dd div small{color:#ffd9b0}
-.or label.l{color:#ffd08a}
-.or input[type=text],.or input[type=tel]{background:rgba(255,150,50,.12);border-color:rgba(255,160,60,.6)}
-.or input::placeholder{color:#d9a27a}
-.or input:focus,.or .mk.sel input{border-color:#ffb347}
-.or .mkday,.or .foot{color:#e0a878}
-.or .dd{background:#5a2207;border-color:#ff9a2b}
-.or .pb{border-color:rgba(255,160,60,.7);background:rgba(255,150,50,.12)}
-.or .thumb{border-color:#ffb347;background:rgba(255,150,50,.12)}
-.or .thumb button,.or label.l i{color:#ffe08a}
-.or .cons a{color:#ffe08a}
-.or .sig{border-color:#ff9a2b}
-.or .card{background:rgba(255,150,50,.1);border-color:rgba(255,160,60,.6)}
-.or .card .r{border-bottom-color:rgba(255,160,60,.3)}
-.or .code b{color:#ffc56b}
-.or .okc{border-color:#ff9a2b}
-.or .btn{background:linear-gradient(#ffd27a,#ff9a2b 55%,#f07a12)}
-.or .load{background:rgba(43,15,3,.75)}
+.dk{color:#ffc56b}
+.or .dk{color:#d8600a}
+/* ธีมส้มอ่อน: หน้าแลกรับส้มแม่สิน */
+html.or{background:#ffe9d2}
+.or body{color:#4a2408;background:linear-gradient(#fff3e6,#ffe2c4 50%,#ffd3a8)}
+.or .hero:after{background:linear-gradient(rgba(255,243,230,0),rgba(255,243,230,.2) 45%,#fff3e6)}
+.or .eyb.p{background:linear-gradient(#ffb04a,#ff8a1f);color:#fff}
+.or h1{color:#7a3300;text-shadow:none}
+.or h1 em{color:#f07a12}
+.or .ttl p,.or .cons,.or .card .r span,.or .code,.or .done p,.or .dd div small,.or .mkday{color:#8a5a36}
+.or label.l{color:#7a3300}
+.or label.l i{color:#e5559a}
+.or input[type=text],.or input[type=tel]{background:#fff;border-color:#f5b77a;color:#4a2408}
+.or input::placeholder{color:#c9a07e}
+.or input:focus,.or .mk.sel input{border-color:#f07a12;color:#4a2408}
+.or .mk .chev{stroke:#f07a12}.or .mk .x{color:#8a5a36}
+.or .dd{background:#fff;border-color:#f5b77a}
+.or .dd div{color:#4a2408;border-bottom-color:#fde0c2}
+.or .dd div.hi{background:#ffe7cc}
+.or .sig{background:#fff;border-color:#f5b77a}
+.or .pb{border-color:#f5b77a;background:#fff;color:#4a2408}
+.or .pb svg{stroke:#f07a12}
+.or .thumb{border-color:#f07a12;background:#fff}
+.or .thumb b{color:#4a2408}.or .thumb span{color:#8a5a36}
+.or .thumb button{color:#d8600a}
+.or .cons a{color:#d8600a}
+.or .card{background:#fff;border-color:#f5b77a}
+.or .card .r{border-bottom-color:#fde0c2}
+.or .card .r b{color:#4a2408}
+.or .code b{color:#f07a12}
+.or .okc{border-color:#f07a12;box-shadow:0 0 24px rgba(240,122,18,.35)}
+.or .okc svg{stroke:#f07a12}
+.or .done h2{color:#7a3300;text-shadow:none}
+.or .foot{color:#a07454}
+.or .btn{color:#fff;background:linear-gradient(#ffb04a,#f5891e 55%,#e8700a);box-shadow:0 6px 18px rgba(240,122,18,.35)}
+.or .btn2{border-color:#f07a12;color:#d8600a}
+.or .alert{color:#8a1f1f;background:#ffe3e3}.or .alert b{color:#8a1f1f}
+.or .load{background:rgba(255,233,210,.8);color:#4a2408}
 @media (prefers-reduced-motion:reduce){.load i{animation:none}}
 </style>
 </head>
@@ -319,7 +332,7 @@ function fmt(iso){try{return new Date(iso).toLocaleString('th-TH',{timeZone:'Asi
 function showDone(d,already){
   $('frm').style.display='none'; hideAlert(); $('sub').style.display='none';
   $('dT').textContent = already ? 'คุณลงทะเบียนแล้ว' : 'ลงทะเบียนสำเร็จ';
-  $('dP').innerHTML = (already?'บัญชี LINE นี้ลงทะเบียนไว้แล้ว':T.done)+'<br><b style="color:#ffc56b">ตลาดต้องชม · ตลาดมีแสง</b>';
+  $('dP').innerHTML = (already?'บัญชี LINE นี้ลงทะเบียนไว้แล้ว':T.done)+'<br><b class="dk">ตลาดต้องชม · ตลาดมีแสง</b>';
   $('dM').textContent = d.market_name||'-'; $('dN').textContent = (d.first_name||'')+' '+(d.last_name||''); $('dPh').textContent = d.phone||'-'; $('dAt').textContent = fmt(d.created_at); $('dC').textContent = d.ref_code;
   if(!d.phone) $('dPh').parentNode.style.display='none';
   $('done').style.display='block'; if(inLiff) $('close').hidden=false; window.scrollTo(0,0);

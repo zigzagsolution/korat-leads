@@ -1675,7 +1675,7 @@ function dailyCard(s){
   const cv={},cp={}; ans.forEach(r=>{const mx={};Object.values(dd(r)).forEach(x=>x.a.forEach(k=>{const c=ACT[k][2],m=aPeople(x,k);cv[c]=(cv[c]||0)+m;mx[c]=Math.max(mx[c]||0,m);}));Object.entries(mx).forEach(([c,m])=>cp[c]=(cp[c]||0)+m);});
   const cats=Object.keys(CATN).map(c=>[c,CATN[c],cp[c]||0,cv[c]||0]).sort((a,b)=>b[3]-a[3]), mx=Math.max(1,...cats.map(x=>x[3]));
   h+=`<div class="vact" style="margin-top:14px"><div class="grp2">แยกตามประเภทกิจกรรม<span>คนที่ไป · ครั้ง</span></div>${cats.map(([c,t,p,v])=>`<div class="va ${v?'':'z'}"><span class="t">${esc(t)}</span><span class="b"><i style="width:${(v/mx*100).toFixed(0)}%;background:${CATC[c]}"></i></span><span class="c">${nf(p)} คน</span><b>${nf(v)}</b></div>`).join('')}<div class="va tot"><span class="t">รวม (ครั้ง)</span><span class="b"></span><span class="c"></span><b>${nf(Vtot)}</b></div></div>`;
-  h+=`<div class="leg">เวิร์กช็อปทุกรายการรวม ${nf(cv.workshop||0)} ครั้ง (กำหนดไว้ไม่เกิน 4,000) · ประเภทที่เป็น 0 = ยังไม่ถึงวันจัด</div>`;
+  h+=`<div class="leg">เวิร์กช็อปทุกรายการรวม ${nf(cv.workshop||0)} ครั้ง · ประเภทที่เป็น 0 = ยังไม่ถึงวันจัด</div>`;
   return `<div class="qc wide">${h}</div>`;
 }
 function datesCard(s){

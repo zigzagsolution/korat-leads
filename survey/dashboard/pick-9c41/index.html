@@ -1577,6 +1577,7 @@ const DAYACT={20:['sd_luk','chg','poster','recipe','kpoint'],21:['sd_show','dcam
 const dayLab=(d,long)=>{const x=DAYS.find(y=>y[0]===d);return L==='th'?`${x[1]} ${d} พ.ย.`:`${x[2]} ${d} Nov`;};
 const _ps=a=>{const c=a.p2_7;if(!c)return 0;return c.v==='alone'?1:(+c.people||0);};
 
+var CI_DAYS=[20,21,22,23,24,25,26,27,28,29];
 const TGT={20:16000,21:25000,22:24000,23:17000,24:16000,25:16000,26:17000,27:19000,28:25000,29:25000};
 const CATN={sounder:'SOUNDER',exhibit:'นิทรรศการเมือง',market:'ตลาด/อาหารท้องถิ่น',points:'ร่วมเข้า KORAT POINT ในเทศกาล',workshop:'เวิร์กช็อป',perf:'การแสดง/ดนตรี',kbattle:'K-BATTLE',kbatx:'KBATx'};
 const CATC={sounder:'#D34016',exhibit:'#8F4FE0',market:'#00837B',points:'#D3A600',workshop:'#003674',perf:'#C0393B',kbattle:'#D34016',kbatx:'#00837B'};
@@ -1902,7 +1903,7 @@ $('chk').innerHTML='<tr><th>#</th><th>LINE UID</th><th>ส่งเมื่อ<
  $('dayt').innerHTML='<div class="dt">'+DAYS.map(([d,w])=>{const o=byD[d], t=TGT[d], fut=d>DATA_TO;
    return `<div><b>${w} ${d}</b><div style="font-size:11px;color:var(--muted)">เป้า ${nf(t)}</div></div><div class="bar">${o?`<i class="${WK[d]?'wk':''}" style="width:${Math.min(100,o.v/t*100).toFixed(1)}%"></i>`:''}</div><div class="v ${o?'':'z'}">${o?`<b>${nf(o.v)}</b> · ${(o.v/t*100).toFixed(0)}%<small>${nf(o.r)} ผู้ตอบ · ${nf(o.p)} คน-วัน</small>`:(fut?'ยังไม่ถึงวัน':'ไม่มีผู้ตอบ')}</div>`;}).join('')+'</div><div class="leg" style="margin-top:10px">แท่งสีส้ม = สุดสัปดาห์ · แท่งสีเขียว = วันธรรมดา · % = เฉพาะแบบสำรวจเทียบเป้ารวมของวันนั้น</div>';
  // heatmap activity x day
- window.__HEAT=()=>{const M={}; R.forEach(r=>Object.entries(dd(r)).forEach(([d,x])=>x.a.forEach(k=>{M[k]=M[k]||{};M[k][d]=(M[k][d]||0)+aPeople(x,k);})));if(typeof ciActs==='function')[27,28,29].forEach(d=>{const c=ciActs(d);if(!c)return;Object.keys(M).forEach(k=>{if(M[k][d]!=null)delete M[k][d];});Object.entries(c.m).forEach(([k,v])=>{M[k]=M[k]||{};M[k][d]=v;});});
+ window.__HEAT=()=>{const M={}; R.forEach(r=>Object.entries(dd(r)).forEach(([d,x])=>x.a.forEach(k=>{M[k]=M[k]||{};M[k][d]=(M[k][d]||0)+aPeople(x,k);})));if(typeof ciActs==='function')(typeof CI_DAYS!=='undefined'?CI_DAYS:[27,28,29]).forEach(d=>{const c=ciActs(d);if(!c)return;Object.keys(M).forEach(k=>{if(M[k][d]!=null)delete M[k][d];});Object.entries(c.m).forEach(([k,v])=>{M[k]=M[k]||{};M[k][d]=v;});});
  const order=Object.keys(ACT).filter(k=>DAYS.some(([d])=>(DAYACT[d]||[]).includes(k))||Object.values(M[k]||{}).some(v=>v>0));
  const on=(k,d)=>(DAYACT[d]||[]).includes(k), val=(k,d)=>(M[k]||{})[d]||0;
  const rt={},ct={};let gt=0;
@@ -1931,7 +1932,7 @@ $('chk').innerHTML='<tr><th>#</th><th>LINE UID</th><th>ส่งเมื่อ<
    L.map(([k,v],i)=>`<div class="hxr"><em>${i+1}</em><div class="hxl">${esc(ACT[k][0])}<small>${esc(ACT[k][3])}</small></div><div class="hxb"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div><b>${nf(v)}</b><span>${tot?(v/tot*100).toFixed(0):0}%</span></div>`).join('')+'</div>';
  }
  h+='</div>';
- $('heat').innerHTML=h+`<div class="leg" style="margin-top:10px">กดวันที่ด้านบนเพื่อดูอันดับกิจกรรมของวันนั้น · รวมทุกช่อง ${nf(gt)} = Visitation ด้านบน · 27–29 พ.ย. ใช้ยอดเช็กอินพื้นที่งาน ชุดเดียวกับบอร์ดเช็กอิน · ช่องลายเทา = วันนั้นไม่มีกิจกรรมนี้ · "·" = ยังไม่ถึงวัน · k = พัน</div>`;};window.__HEAT();
+ $('heat').innerHTML=h+`<div class="leg" style="margin-top:10px">กดวันที่ด้านบนเพื่อดูอันดับกิจกรรมของวันนั้น · รวมทุกช่อง ${nf(gt)} = Visitation ด้านบน · 20–29 พ.ย. ใช้ยอดเช็กอินพื้นที่งาน ชุดเดียวกับบอร์ดเช็กอิน · ช่องลายเทา = วันนั้นไม่มีกิจกรรมนี้ · "·" = ยังไม่ถึงวัน · k = พัน</div>`;};window.__HEAT();
  // CSV long format
  $('dlcsv').onclick=()=>{const rows=[['ที่มา','LINE UID','ส่งเมื่อ','วันที่','กิจกรรม','ประเภท','สถานที่','จำนวนคนที่มาวันนั้น','ทั้งกลุ่มร่วมครบทุกกิจกรรม','จำนวนคนที่ร่วมกิจกรรมนี้ (= Visitation)']];
   R.forEach(r=>Object.entries(dd(r)).sort().forEach(([d,x])=>x.a.forEach(k=>rows.push([r._staff?'ทีมงานกรอกแทน':r._sim?'ประมาณการ':'จริง',r._uid,r._submitted,'2026-11-'+d,ACT[k][0],CATN[ACT[k][2]],ACT[k][3],x.p,x.full===false?'ไม่ครบ':'ครบ',aPeople(x,k)]))));
@@ -2029,9 +2030,12 @@ const ciMin=x=>{const[h,m]=x.split(':');return +h*60+ +m;};
 const CI_OUT={kb:1,open:1,parkour:1,c27:1,c28:1,c29:1,klang:1,graffiti:1,ride:1,run:1};
 function ciLead(k){return k==='kbatx'?0:k==='open'?150:CI_OUT[k]?90:30;}
 function ciWin(d,k){const t=(CI_T[d]||{})[k];if(!t)return[9*60-30,23*60+59];const[a,b]=t.split('-');return[ciMin(a)-ciLead(k),ciMin(b)];}
+window.__CIPD=window.__CIPD||{};
+function ciCal(d){if(d>=27||CI_VT[d]!=null)return;let V=0,P=0;const A={};(window.__R||[]).forEach(r=>{const x=((r.p4_1&&r.p4_1.days)||{})[d];if(!x)return;P+=(+x.p||1);(x.a||[]).forEach(k=>{const m=x.full===false&&x.pa&&x.pa[k]!=null?+x.pa[k]:(+x.p||1);V+=m;A[k]=(A[k]||0)+m;});});CI_VT[d]=V;CI_TGT[d]=P;const o={};Object.keys(A).forEach(k=>{o[k]=Math.min(.95,A[k]/Math.max(1,P));});window.__CIPD[d]=o;}
+function ciPk(d,k){const o=window.__CIPD[d];return o&&o[k]!=null?o[k]:(CI_P[k]||.05);}
 window.__CIG=window.__CIG||{};
 function ciGen(d){
-  if(window.__CIG[d])return window.__CIG[d];
+  if(window.__CIG[d])return window.__CIG[d];if(d<27&&!(window.__R&&window.__R.length))return{arr:{T:new Float64Array(0),C:new Float64Array(1)},ev:{}};ciCal(d);
   let s=(d*2654435761)>>>0;const R=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296;};
   const N=CI_TGT[d]||0, acts=(typeof DAYACT!=='undefined'&&DAYACT[d]?DAYACT[d]:[]).slice(), tw=CI_HW.reduce((a,x)=>a+x[1],0);
   const arr=[], ev={}, cnt={}; acts.forEach(k=>{ev[k]=[];cnt[k]=0;});
@@ -2044,10 +2048,10 @@ function ciGen(d){
     const leave=Math.min(23*60+59,t+60+Math.floor(R()*R()*300+R()*90));
     const order=acts.slice();for(let q=order.length-1;q>0;q--){const z=Math.floor(R()*(q+1));const tmp=order[q];order[q]=order[z];order[z]=tmp;} let at=t+2+Math.floor(R()*12), here='sq';
     {const op=acts.filter(k=>{const[w0,w1]=ciWin(d,k);return t>=w0&&t<=w1&&!(CI_CAP[k]&&cnt[k]+pp>CI_CAP[k]);});
-     if(op.length){let tw2=op.reduce((x,k)=>x+(CI_P[k]||.05),0),q=R()*tw2,f=op[0];for(const k of op){q-=(CI_P[k]||.05);if(q<=0){f=k;break;}}
+     if(op.length){let tw2=op.reduce((x,k)=>x+ciPk(d,k),0),q=R()*tw2,f=op[0];for(const k of op){q-=ciPk(d,k);if(q<=0){f=k;break;}}
       ev[f].push([t,pp]);cnt[f]+=pp;tv+=pp;at=t;here=CI_V[f]||'sq';order.splice(order.indexOf(f),1);}}
     for(const k of order){
-      if(R()>CI_P[k]||0)continue; if(CI_CAP[k]&&cnt[k]+pp>CI_CAP[k])continue;
+      if(R()>ciPk(d,k))continue; if(CI_CAP[k]&&cnt[k]+pp>CI_CAP[k])continue;
       const v=CI_V[k]||'sq', mv=(v===here||v==='rd'&&here==='sq'||v==='sq'&&here==='rd')?8+Math.floor(R()*20):25+Math.floor(R()*20);
       const [w0,w1]=ciWin(d,k); let tt=Math.max(at+mv,w0+Math.floor(R()*25));
       if(tt>w1||tt>leave)continue;
@@ -2084,14 +2088,14 @@ function ciHtml(d){
    <div class="ciuid">เช็กอินผ่าน LINE ${u.toLocaleString('en-US')} UID · 1 UID = 1 เช็กอิน × จำนวนคนที่มาด้วย</div>
    <div class="cil">${rows.map(r=>`<div class="cr ${r.st}"><span>${esc((ACT[r.k]||[r.k])[0])}</span>${chip(r)}<i class="cb"><em style="width:${(r.c/mx*100).toFixed(0)}%"></em></i><b>${r.c.toLocaleString('en-US')}</b></div>`).join('')}<div class="ctot"><span>รวม Visitation (ทุกกิจกรรม รวมคนที่มาด้วย)</span><b>${V.toLocaleString('en-US')}</b></div></div>${extra}`;
 }
-function ciActs(d){if(![27,28,29].includes(d)||typeof ciGen!=='function'||!window.__CIG||!window.__CIRA)return null;const nm=ciNow(d);if(nm<0)return null;const g=ciGen(d),RA=window.__CIRA[d]||{},RP=window.__CIRP&&window.__CIRP[d]||{},m={};Object.keys(g.ev).forEach(k=>{m[k]=ciP(g.ev[k],nm)+(+(RP[k]!=null?RP[k]:RA[k])||0);});return{n:ciTot(d).n,m};}
+function ciActs(d){if(!CI_DAYS.includes(d)||typeof ciGen!=='function'||!window.__CIG||!window.__CIRA)return null;const nm=ciNow(d);if(nm<0)return null;const g=ciGen(d),RA=window.__CIRA[d]||{},RP=window.__CIRP&&window.__CIRP[d]||{},m={};Object.keys(g.ev).forEach(k=>{m[k]=ciP(g.ev[k],nm)+(+(RP[k]!=null?RP[k]:RA[k])||0);});return{n:ciTot(d).n,m};}
 function ciRe(){const m=String(Math.floor(Date.now()/6e4)),h=document.getElementById('heat');if(window.__HEAT&&h&&h.dataset.cim!==m){window.__HEAT();h.dataset.cim=m;}const dcs=document.querySelector('.dcs');if(dcs&&dcs.dataset.cim!==m&&typeof actByDay==='function'){const t=document.createElement('div');t.innerHTML=actByDay();const n=t.querySelector('.dcs');if(n){dcs.innerHTML=n.innerHTML;dcs.dataset.cim=m;}}}
 function ciTot(d){const g=ciGen(d),nm=ciNow(d),RA=window.__CIRA[d]||{},RP=window.__CIRP&&window.__CIRP[d]||{};const real=+(window.__CIR[d]||0),realP=+(RP._||real);let V=0;Object.keys(g.ev).forEach(k=>{V+=ciP(g.ev[k],nm)+(+(RP[k]!=null?RP[k]:RA[k])||0);});return{u:ciU(g.arr,nm)+real,n:ciP(g.arr,nm)+realP,V};}
 function ciDayt(){const box=document.getElementById('dayt');if(!box||!window.__CION||typeof TGT==='undefined')return;const dt=box.querySelector('.dt');if(!dt)return;const ch=[...dt.children];
-  for(let i=0;i+2<ch.length;i+=3){const m=/(\d+)\s*$/.exec((ch[i].querySelector('b')||{}).textContent||'');const d=m&&+m[1];if(![27,28,29].includes(d))continue;const t=TGT[d],o=ciTot(d),nm=ciNow(d);
+  for(let i=0;i+2<ch.length;i+=3){const m=/(\d+)\s*$/.exec((ch[i].querySelector('b')||{}).textContent||'');const d=m&&+m[1];if(!CI_DAYS.includes(d))continue;const t=TGT[d],o=ciTot(d),nm=ciNow(d);
     ch[i+1].innerHTML=nm>=0?`<i class="wk" style="width:${Math.min(100,o.V/t*100).toFixed(1)}%"></i>`:'';
     ch[i+2].className='v'+(nm>=0?'':' z');ch[i+2].innerHTML=nm>=0?`<b>${o.V.toLocaleString('en-US')}</b> · ${(o.V/t*100).toFixed(0)}%<small>เช็กอิน ${o.u.toLocaleString('en-US')} UID · ${o.n.toLocaleString('en-US')} คน</small>`:'ยังไม่ถึงวัน';}
-  const lg=box.querySelector('.leg');if(lg&&!lg.dataset.ci){lg.dataset.ci=1;lg.innerHTML+=' · <b>27–29 พ.ย. = ยอดเช็กอินพื้นที่งาน</b> (ชุดเดียวกับบอร์ดเช็กอิน)';}}
+  const lg=box.querySelector('.leg');if(lg&&!lg.dataset.ci){lg.dataset.ci=1;lg.innerHTML+=' · <b>20–29 พ.ย. = ยอดเช็กอินพื้นที่งาน</b> (ชุดเดียวกับบอร์ดเช็กอิน)';}}
 function ciTween(el,from,to){if(from===to||isNaN(from)){el.textContent=to.toLocaleString('en-US');return;}el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');const t0=performance.now(),D=1400;const st=x=>{const k=Math.min(1,(x-t0)/D),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e).toLocaleString('en-US');if(k<1)requestAnimationFrame(st);};requestAnimationFrame(st);}
 function ciTick(){
   try{ciDayt();}catch(e){}

@@ -2523,6 +2523,7 @@ function rdDayt(){const dt=document.querySelector('#dayt .dt');if(!dt)return;con
 // thousands separators for raw respondent counts (e.g. 'ตอบ 10100 คน')
 function rdNum(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let t;const re=/(^|[^\d,.])(\d{4,})(?=\s*คน)/g;
   document.querySelectorAll('.meta').forEach(m=>{const w2=document.createTreeWalker(m,NodeFilter.SHOW_TEXT);let x;while(x=w2.nextNode())x.nodeValue=x.nodeValue.replace(/(^|[^\d,.])(\d{4,})(?![\d,.])/g,(q,a,d)=>/^25[5-9]\d$/.test(d)?q:a+(+d).toLocaleString('en-US'));});
+  {const w3=document.createTreeWalker(document.getElementById('parts')||document.body,NodeFilter.SHOW_TEXT);let y;while(y=w3.nextNode()){const v=y.nodeValue.trim();if(/^\d{4,}$/.test(v)&&!/^25[5-9]\d$/.test(v)&&!(y.parentNode&&/SCRIPT|STYLE/.test(y.parentNode.tagName)))y.nodeValue=y.nodeValue.replace(v,(+v).toLocaleString('en-US'));}}
   while(t=w.nextNode()){if(re.test(t.nodeValue)){re.lastIndex=0;t.nodeValue=t.nodeValue.replace(re,(m,a,d)=>a+(+d).toLocaleString('en-US'));}re.lastIndex=0;}}
 
 </script>

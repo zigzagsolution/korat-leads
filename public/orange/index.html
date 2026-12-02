@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1636">
-<title>ลงทะเบียน · ตลาดต้องชม ตลาดมีแสง</title>
+<title>ลงทะเบียน · ตลาดต้องชม</title>
 <link rel="stylesheet" href="/fonts/fonts.css">
 <script>if(location.pathname.indexOf('/orange')===0){document.documentElement.className='or';document.querySelector('meta[name=theme-color]').content='#fff3e6'}</script>
 <style>
@@ -177,11 +177,11 @@ html.or{background:#ffe9d2}
 (function(){
 const FORM = location.pathname.indexOf('/orange') === 0 ? 'orange' : 'coupon';
 const T = {
-  coupon:{eyb:'ตลาดต้องชม · ตลาดมีแสง',ec:'',h:'ลงทะเบียน<em>รับคูปอง</em>',title:'ลงทะเบียนรับคูปอง',use:'ชื่อ เบอร์โทร และลายเซ็น',purp:'ยืนยันสิทธิ์รับคูปอง',done:'ขอบคุณที่ร่วมเที่ยว',photo:false},
+  coupon:{eyb:'ตลาดต้องชม',ec:'',h:'ลงทะเบียน<em>รับคูปอง</em>',title:'ลงทะเบียนรับคูปอง',use:'ชื่อ เบอร์โทร และลายเซ็น',purp:'ยืนยันสิทธิ์รับคูปอง',done:'ขอบคุณที่ร่วมเที่ยว',photo:false},
   orange:{eyb:'พิเศษ! เฉพาะตลาดต้องชม',ec:'p',h:'ลงทะเบียน<em>รับส้มแม่สิน</em>',title:'ลงทะเบียนรับส้มแม่สิน',use:'ชื่อ เบอร์โทร ลายเซ็น และรูปถ่าย',purp:'ยืนยันสิทธิ์รับส้มแม่สิน',done:'ลงทะเบียนรับส้มแม่สินเรียบร้อย',photo:true}
 }[FORM];
 const $ = (id)=>document.getElementById(id);
-document.title = T.title + ' · ตลาดต้องชม ตลาดมีแสง';
+document.title = T.title + ' · ตลาดต้องชม';
 $('eyb').textContent = T.eyb; if (T.ec) $('eyb').classList.add(T.ec);
 $('h1').innerHTML = T.h;
 $('csT').innerHTML = 'ข้าพเจ้ายินยอมให้เก็บ'+T.use+' เพื่อใช้'+T.purp+'ในโครงการนี้เท่านั้น <a href="/privacy.html" target="_blank">อ่านนโยบายความเป็นส่วนตัว</a>';
@@ -332,7 +332,7 @@ function fmt(iso){try{return new Date(iso).toLocaleString('th-TH',{timeZone:'Asi
 function showDone(d,already){
   $('frm').style.display='none'; hideAlert(); $('sub').style.display='none';
   $('dT').textContent = already ? 'คุณลงทะเบียนแล้ว' : 'ลงทะเบียนสำเร็จ';
-  $('dP').innerHTML = (already?'บัญชี LINE นี้ลงทะเบียนไว้แล้ว':T.done)+'<br><b class="dk">ตลาดต้องชม · ตลาดมีแสง</b>';
+  $('dP').innerHTML = (already?'บัญชี LINE นี้ลงทะเบียนไว้แล้ว':T.done)+'<br><b class="dk">ตลาดต้องชม</b>';
   $('dM').textContent = d.market_name||'-'; $('dN').textContent = (d.first_name||'')+' '+(d.last_name||''); $('dPh').textContent = d.phone||'-'; $('dAt').textContent = fmt(d.created_at); $('dC').textContent = d.ref_code;
   if(!d.phone) $('dPh').parentNode.style.display='none';
   $('done').style.display='block'; if(inLiff) $('close').hidden=false; window.scrollTo(0,0);

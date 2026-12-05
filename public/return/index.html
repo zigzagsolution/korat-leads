@@ -168,10 +168,13 @@ input.auto{background:rgba(255,179,71,.12)!important;border-color:rgba(255,179,7
     <div class="f" data-f="name"><label class="l" for="nm">ชื่อ-นามสกุล หรือชื่อร้าน <i>*</i></label><input id="nm" type="text" maxlength="100" placeholder="เช่น ร้านป้าแดง ขนมไทย" autocomplete="organization"><div class="msg">กรุณากรอกชื่อ-นามสกุล หรือชื่อร้าน</div></div>
     <div class="f" data-f="phone"><label class="l" for="ph">เบอร์โทรศัพท์ <i>*</i></label><input id="ph" type="tel" inputmode="numeric" maxlength="12" placeholder="08X-XXX-XXXX" autocomplete="tel"><div class="msg">กรุณากรอกเบอร์โทร 9-10 หลัก ขึ้นต้นด้วย 0</div></div>
     <div class="two2">
-      <div class="f" data-f="coupon_count"><label class="l" for="cn">จำนวนคูปองที่คืน <i>*</i></label><div class="unit"><input id="cn" type="text" inputmode="numeric" maxlength="6" placeholder="0"><span>ใบ</span></div><div class="hint">ใบละ <span id="cv">50</span> บาท</div><div class="msg">กรุณากรอกจำนวนคูปอง</div></div>
+      <div class="f" data-f="coupon_count"><label class="l" for="cn">จำนวนคูปองที่คืน <i>*</i></label><div class="unit"><input id="cn" type="text" inputmode="numeric" maxlength="6" placeholder="0"><span>ใบ</span></div><div class="hint">ใบละ <span id="cval">50</span> บาท</div><div class="msg">กรุณากรอกจำนวนคูปอง</div></div>
       <div class="f"><label class="l" for="am">จำนวนเงิน <small>(คิดให้อัตโนมัติ)</small></label><div class="unit"><input id="am" class="auto" type="text" readonly tabindex="-1" value="0"><span>บาท</span></div></div>
     </div>
-    <label class="cons" data-f="consent"><input type="checkbox" id="cs" checked><span>ข้าพเจ้ายินยอมให้เก็บชื่อและเบอร์โทร เพื่อใช้ตรวจสอบการคืนคูปองในโครงการนี้เท่านั้น <a href="/privacy.html" target="_blank">อ่านนโยบายความเป็นส่วนตัว</a></span></label>
+    <div class="f" data-f="signature"><label class="l">ลายเซ็น <i>*</i></label>
+      <div class="sig" id="sig"><canvas id="cv"></canvas><div class="pl">ใช้นิ้วเซ็นชื่อในกรอบนี้</div><div class="ln"></div><button type="button" class="clr" id="clr">ล้าง</button></div>
+      <div class="msg">กรุณาเซ็นชื่อ</div></div>
+    <label class="cons" data-f="consent"><input type="checkbox" id="cs" checked><span>ข้าพเจ้ายินยอมให้เก็บชื่อ เบอร์โทร และลายเซ็น เพื่อใช้ตรวจสอบการคืนคูปองในโครงการนี้เท่านั้น <a href="/privacy.html" target="_blank">อ่านนโยบายความเป็นส่วนตัว</a></span></label>
     <button class="btn" id="go" type="submit">ส่งข้อมูลคืนคูปอง</button>
   </form>
 
@@ -227,8 +230,36 @@ function setDay(){ const n=MK.filter(isToday).length; const dt=new Date(TODAY+'T
 async function loadMarkets(){ try{ const d=await (await fetch('/api/markets?all=1')).json(); MK=d.markets||[]; }catch(e){ MK=[]; } if(!mkSel) setDay(); }
 loadMarkets();
 
+// ---------- signature pad ----------
+const cv = $('cv'), sig = $('sig'), ctx = cv.getContext('2d');
+let drawing = false, inked = 0, last = null;
+function sizeCanvas(){
+  const r = sig.getBoundingClientRect(), d = Math.min(window.devicePixelRatio||1, 2.5);
+  const old = inked ? cv.toDataURL() : null;
+  cv.width = Math.round(r.width*d); cv.height = Math.round(r.height*d);
+  ctx.setTransform(d,0,0,d,0,0); ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle='#13265a'; ctx.lineWidth=2.6;
+  if (old){ const im = new Image(); im.onload=()=>{ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(im,0,0,cv.width,cv.height);ctx.restore();}; im.src = old; }
+}
+const pt = (e)=>{const r = cv.getBoundingClientRect(); return {x:e.clientX-r.left,y:e.clientY-r.top};};
+cv.addEventListener('pointerdown',e=>{drawing=true;last=pt(e);cv.setPointerCapture(e.pointerId);ctx.beginPath();ctx.arc(last.x,last.y,1.2,0,7);ctx.fillStyle='#13265a';ctx.fill();e.preventDefault();});
+cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=pt(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();inked+=Math.hypot(p.x-last.x,p.y-last.y);last=p;if(inked>25){sig.classList.add('has');clr('signature');}e.preventDefault();});
+['pointerup','pointercancel','pointerleave'].forEach(t=>cv.addEventListener(t,()=>{drawing=false;}));
+$('clr').onclick = ()=>{ctx.clearRect(0,0,cv.width,cv.height);inked=0;sig.classList.remove('has');};
+window.addEventListener('resize', sizeCanvas); sizeCanvas();
+function sigBlob(){
+  // ตัดพื้นที่ว่างรอบลายเซ็น ย่อให้ไม่เกิน 900px
+  return new Promise(res=>{
+    const w=cv.width,h=cv.height,data=ctx.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=0,y1=0;
+    for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){if(data[(y*w+x)*4+3]>10){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}
+    if(x1<=x0){res(null);return;}
+    const pad=12;x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(w,x1+pad);y1=Math.min(h,y1+pad);
+    const sw=x1-x0,sh=y1-y0,k=Math.min(1,900/sw),o=document.createElement('canvas');o.width=Math.round(sw*k);o.height=Math.round(sh*k);
+    o.getContext('2d').drawImage(cv,x0,y0,sw,sh,0,0,o.width,o.height);o.toBlob(res,'image/png');
+  });
+}
+
 // ---------- ช่องกรอก ----------
-$('cv').textContent=VALUE;
+$("cval").textContent=VALUE;
 const cn=$('cn'), am=$('am'), ph=$('ph');
 cn.addEventListener('input',()=>{ cn.value=cn.value.replace(/\D/g,'').replace(/^0+/,''); am.value=nf((+cn.value||0)*VALUE); clr('coupon_count'); });
 ph.addEventListener('input',()=>{ const d=ph.value.replace(/\D/g,'').slice(0,10); ph.value=d.length>6?d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6):d.length>3?d.slice(0,3)+'-'+d.slice(3):d; clr('phone'); });
@@ -248,16 +279,18 @@ $('frm').addEventListener('submit',async e=>{
   if(!name){err('name');bad=bad||'name';}
   if(!/^0\d{8,9}$/.test(phone)){err('phone');bad=bad||'phone';}
   if(count<1){err('coupon_count');bad=bad||'coupon_count';}
+  if(inked<=25){err('signature');bad=bad||'signature';}
   if(!$('cs').checked){showAlert('ยังไม่ได้ยินยอม','กรุณาติ๊กยินยอมก่อนส่งข้อมูล');return;}
   if(bad){fld(bad).scrollIntoView({behavior:'smooth',block:'center'});return;}
   const fd=new FormData(); fd.append('market_id',mkSel.id); fd.append('name',name); fd.append('phone',phone); fd.append('coupon_count',String(count)); fd.append('consent','1');
   $('go').disabled=true; $('load').classList.add('show');
   try{
+    const sb=await sigBlob(); if(!sb){ err('signature'); throw 0; } fd.append('signature',sb,'signature.png');
     const r=await fetch('/api/register/return',{method:'POST',body:fd}); const d=await r.json().catch(()=>({}));
     if(d.ok) showDone(d);
     else if(d.field){ err(d.field,d.message); showAlert('ข้อมูลยังไม่ครบ',d.message); if(d.field==='market'){ mkClear(); loadMarkets(); } }
     else showAlert('ส่งข้อมูลไม่สำเร็จ',d.message||'กรุณาลองใหม่อีกครั้ง');
-  }catch(x){ showAlert('ส่งข้อมูลไม่สำเร็จ','กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่'); }
+  }catch(x){ if(x!==0) showAlert('ส่งข้อมูลไม่สำเร็จ','กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่'); }
   finally{ $('load').classList.remove('show'); $('go').disabled=false; }
 });
 function fmt(iso){try{return new Date(iso).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'})+' น.';}catch(e){return iso;}}

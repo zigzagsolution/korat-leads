@@ -186,6 +186,17 @@ async function me(req, env, form) {
   return json({ ok: true, registered: !!r, ...(r || {}) });
 }
 
+// เก็บไฟล์ใน R2 (binding FILES) ถ้าไม่มี R2 จะเก็บในตาราง files ของ D1 แทน
+async function putFileTo(env, k, file, type) {
+  if (env.FILES) return env.FILES.put(k, file.stream(), { httpMetadata: { contentType: type } });
+  const buf = await file.arrayBuffer();
+  await env.DB.prepare('INSERT INTO files (key, content_type, size, data) VALUES (?1, ?2, ?3, ?4)').bind(k, type, buf.byteLength, buf).run();
+}
+async function delFilesFrom(env, keys) {
+  if (env.FILES) return env.FILES.delete(keys);
+  return env.DB.prepare(`DELETE FROM files WHERE key IN (${keys.map((_, i) => '?' + (i + 1)).join(',')})`).bind(...keys).run();
+}
+
 // ---------- ร้านค้าคืนคูปอง (ไม่ต้องล็อกอิน) ----------
 async function registerReturn(req, env) {
   let fd;
@@ -201,32 +212,40 @@ async function registerReturn(req, env) {
   if (!marketId) return fail(400, 'invalid', 'กรุณาเลือกตลาด', 'market');
   const market = await env.DB.prepare('SELECT id, name FROM markets WHERE active = 1 AND id = ?1').bind(marketId).first();
   if (!market) return fail(400, 'invalid', 'ไม่พบตลาดนี้ กรุณาเลือกใหม่', 'market');
+  const sig = fd.get('signature');
+  if (!(sig instanceof File) || sig.size < 200) return fail(400, 'invalid', 'กรุณาเซ็นชื่อ', 'signature');
+  if (sig.size > MAX_SIG || (await sniff(sig)) !== 'png') return fail(400, 'invalid', 'ลายเซ็นไม่ถูกต้อง กรุณาเซ็นใหม่', 'signature');
 
   const value = Number(env.COUPON_VALUE || 50);
   const amount = count * value; // คิดที่ server เท่านั้น ไม่รับยอดเงินจากหน้าเว็บ
   const now = new Date().toISOString();
   const id = crypto.randomUUID();
+  const sigKey = `return/sig/${now.slice(0, 7).replace('-', '/')}/${id}.png`;
+  await putFileTo(env, sigKey, sig, 'image/png');
   let code;
   for (let attempt = 0; attempt < 4; attempt++) {
     code = refCode('RT');
     try {
-      await env.DB.prepare(`INSERT INTO reg_return (id, ref_code, name, phone, market_id, market_name, coupon_count, coupon_value, amount, consent_ver, consent_at, created_at)
-        VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12)`)
-        .bind(id, code, name, phone, market.id, market.name, count, value, amount, env.CONSENT_VER || 'v1', now, now).run();
+      await env.DB.prepare(`INSERT INTO reg_return (id, ref_code, name, phone, market_id, market_name, coupon_count, coupon_value, amount, consent_ver, consent_at, created_at, signature_key)
+        VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13)`)
+        .bind(id, code, name, phone, market.id, market.name, count, value, amount, env.CONSENT_VER || 'v1', now, now, sigKey).run();
       break;
     } catch (e) {
       const m = String(e && e.message);
       if (/UNIQUE/i.test(m) && /ref_code/.test(m) && attempt < 3) continue;
+      await delFilesFrom(env, [sigKey]);
       console.error('insert return failed', m);
       return fail(500, 'server', 'ระบบขัดข้อง กรุณาลองใหม่อีกครั้ง');
     }
   }
   return json({ ok: true, ref_code: code, name, phone: maskPhone(phone.padEnd(10, ' ')).trim(), market_name: market.name, coupon_count: count, amount, created_at: now });
 }
-async function exportReturnCsv(env) {
+async function exportReturnCsv(env, url) {
   const { results } = await env.DB.prepare('SELECT * FROM reg_return ORDER BY created_at').all();
-  const cols = ['ref_code', 'market_id', 'market_name', 'name', 'phone', 'coupon_count', 'coupon_value', 'amount', 'status', 'created_at'];
-  const lines = [cols.join(',')].concat(results.map((r) => cols.map((c) => csvCell(r[c])).join(',')));
+  const cols = ['ref_code', 'market_id', 'market_name', 'name', 'phone', 'coupon_count', 'coupon_value', 'amount', 'status', 'created_at', 'signature_key'];
+  const base = url.origin + '/api/admin/file?k=';
+  const lines = [cols.concat(['signature_url']).join(',')].concat(results.map((r) =>
+    cols.map((c) => csvCell(r[c])).concat([csvCell(r.signature_key ? base + encodeURIComponent(r.signature_key) : '')]).join(',')));
   await env.DB.prepare('INSERT INTO audit_log (form, action, actor) VALUES (?1, ?2, ?3)').bind('return', 'export_csv', 'admin').run();
   return new Response('\ufeff' + lines.join('\n'), {
     headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="reg_return-${new Date().toISOString().slice(0, 10)}.csv"`, 'cache-control': 'no-store' },
@@ -299,7 +318,7 @@ async function exportCsv(env, form, url) {
 }
 async function adminFile(env, url) {
   const k = url.searchParams.get('k') || '';
-  if (!/^(coupon|orange)\/(sig|photo)\//.test(k)) return fail(400, 'bad_key', 'bad key');
+  if (!/^(coupon|orange|return)\/(sig|photo)\//.test(k)) return fail(400, 'bad_key', 'bad key');
   let body, type;
   if (env.FILES) {
     const o = await env.FILES.get(k);
@@ -337,7 +356,7 @@ export default {
       if (p.startsWith('/api/admin/')) {
         if (!isAdmin(req, env, url)) return fail(401, 'unauthorized', 'unauthorized');
         if ((m = p.match(/^\/api\/admin\/(coupon|orange)\.csv$/))) return await exportCsv(env, m[1], url);
-        if (p === '/api/admin/return.csv') return await exportReturnCsv(env);
+        if (p === '/api/admin/return.csv') return await exportReturnCsv(env, url);
         if (p === '/api/admin/file') return await adminFile(env, url);
         if (p === '/api/admin/markets' && req.method === 'POST') return await upsertMarkets(req, env);
         if (p === '/api/admin/markets' && req.method === 'GET')

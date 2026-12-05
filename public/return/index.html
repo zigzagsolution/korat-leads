@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1636">
+<title>ร้านค้าคืนคูปอง · ตลาดต้องชม</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+:root{--gold:#e8c27a;--gold2:#f6dca6;--cream:#fdf1e4;--mute:#b9c2de;--pink2:#ff9ccb;--org:#ffb347;--cyan:#4fd6ff;--red:#ff6b6b}
+html{background:#0b1636}
+body{font-family:"Noto Sans Thai",sans-serif;color:var(--cream);min-height:100vh;background:linear-gradient(#0b1636,#0e1c47 55%,#0a1433);word-break:keep-all;overflow-wrap:anywhere}
+.wrap{max-width:480px;margin:0 auto;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.hero{aspect-ratio:1600/901;background:url(/img/kv.jpg) center top/cover;position:relative}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(rgba(11,22,54,.05),rgba(11,22,54,.15) 40%,#0b1636)}
+.bulbs{position:absolute;left:0;right:0;bottom:6px;height:12px;background:radial-gradient(circle,#fff4d6 2.5px,rgba(255,179,71,.55) 4.5px,transparent 7px) 0 0/22px 12px repeat-x;z-index:2}
+.ttl{padding:0 20px;margin-top:-34px;position:relative;z-index:3}
+.eyb{display:inline-block;font-family:Prompt;font-weight:600;font-size:13px;color:#0b1636;background:var(--cyan);padding:2px 12px 4px;border-radius:20px}
+.eyb.p{background:var(--pink2)}
+h1{font-family:Prompt;font-weight:700;font-size:clamp(24px,7.4vw,30px);line-height:1.2;margin-top:6px;color:#fff6e8;text-shadow:0 0 2px #fff,0 0 14px rgba(255,179,71,.7)}
+h1 em{font-style:normal;color:#ffc56b}
+.ttl p{font-size:14px;color:var(--mute);margin-top:4px}
+form{padding:8px 20px 0}
+.f{margin-top:14px}
+label.l{display:block;font-family:Prompt;font-weight:500;font-size:15px;color:var(--gold2);margin-bottom:6px}
+label.l i{font-style:normal;color:var(--pink2)}
+input[type=text],input[type=tel]{width:100%;height:48px;border-radius:12px;background:rgba(255,255,255,.06);border:1.5px solid rgba(232,194,122,.35);padding:0 14px;font:inherit;font-size:17px;color:#fff;outline:none}
+input::placeholder{color:#7d88ad}
+input:focus{border-color:var(--cyan)}
+.err input,.err .sig,.err .pb{border-color:var(--red)!important;background:rgba(255,107,107,.08)}
+.msg{font-size:13px;color:var(--red);margin-top:5px;line-height:1.4;display:none}
+.err .msg{display:block}
+.mk{position:relative}
+.mk input{padding-right:40px}
+.mk .chev{position:absolute;right:12px;top:14px;width:20px;height:20px;stroke:var(--gold);fill:none;stroke-width:2.2;pointer-events:none}
+.mk .x{position:absolute;right:8px;top:8px;width:32px;height:32px;border:0;background:none;color:var(--mute);font-size:18px;display:none}
+.mk.sel .x{display:block}.mk.sel .chev{display:none}
+.mk.sel input{border-color:rgba(79,214,255,.7);color:#fff;font-weight:600}
+.dd{position:absolute;left:0;right:0;top:52px;z-index:8;max-height:260px;overflow:auto;border-radius:12px;background:#13265a;border:1.5px solid rgba(232,194,122,.45);box-shadow:0 12px 30px rgba(0,0,0,.5);display:none}
+.mk.open .dd{display:block}
+.dd div{padding:11px 14px;font-size:16px;color:#fff;border-bottom:1px solid rgba(232,194,122,.12);cursor:pointer}
+.dd div small{display:block;font-size:12.5px;color:var(--mute)}
+.dd div.hi,.dd div:active{background:rgba(255,179,71,.18)}
+.dd .none{color:var(--mute);cursor:default;font-size:14px}
+.mkday{font-size:12.5px;color:#7d88ad;margin-top:5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.two .f{margin-top:0}
+.sig{height:150px;border-radius:12px;background:#fdf6ea;border:1.5px dashed rgba(232,194,122,.7);position:relative;touch-action:none;overflow:hidden}
+.sig canvas{position:absolute;inset:0;width:100%;height:100%}
+.sig .pl{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a59b8a;font-size:15px;pointer-events:none}
+.sig .ln{position:absolute;left:18px;right:18px;bottom:32px;border-bottom:1px solid #d6c9b0;pointer-events:none}
+.sig .clr{position:absolute;right:8px;top:8px;font:600 13px "Noto Sans Thai";color:#0b1636;background:#e9dcc3;padding:4px 12px;border-radius:12px;border:0;display:none;z-index:2}
+.sig.has .pl{display:none}.sig.has .clr{display:block}
+.pbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pb{height:68px;border-radius:12px;border:1.5px solid rgba(232,194,122,.45);background:rgba(255,255,255,.05);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:14px;color:#fff;font-weight:500;cursor:pointer}
+.pb svg{width:24px;height:24px;stroke:var(--org);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pb input{display:none}
+.thumb{display:none;gap:12px;align-items:center;padding:8px;border-radius:12px;background:rgba(255,255,255,.05);border:1.5px solid rgba(79,214,255,.6)}
+.thumb img{width:72px;height:72px;border-radius:9px;object-fit:cover}
+.thumb b{font-size:14px;color:#fff;font-weight:600;display:block}
+.thumb span{font-size:12.5px;color:var(--mute)}
+.thumb button{margin-left:auto;font:600 13px "Noto Sans Thai";color:var(--pink2);background:none;border:0;padding:6px}
+.ph.has .pbtn{display:none}.ph.has .thumb{display:flex}
+.cons{display:flex;gap:10px;margin-top:18px;font-size:13.5px;line-height:1.5;color:var(--mute);cursor:pointer}
+.cons input{flex:none;width:22px;height:22px;margin-top:1px;accent-color:#ffb347}
+.cons a{color:var(--cyan);text-decoration:none;white-space:nowrap}
+.btn{width:100%;margin-top:18px;height:56px;border:0;border-radius:30px;font-family:Prompt;font-weight:700;font-size:19px;color:#0b1636;cursor:pointer;
+ background:linear-gradient(#ffe3a3,#ffb347 55%,#f39a2b);box-shadow:0 0 0 2px rgba(255,255,255,.8),0 0 0 4px rgba(232,194,122,.55),0 0 24px 4px rgba(255,179,71,.4)}
+.btn:disabled{filter:grayscale(.7) brightness(.6);box-shadow:none;cursor:default}
+.btn2{display:flex;width:100%;margin-top:12px;height:50px;border-radius:26px;border:1.5px solid var(--gold);background:none;align-items:center;justify-content:center;font-family:Prompt;font-weight:600;font-size:16px;color:var(--gold2);text-decoration:none}
+.alert{margin:14px 20px 0;border-radius:14px;padding:12px 14px;background:rgba(255,107,107,.12);border:1.5px solid var(--red);font-size:14px;line-height:1.5;color:#ffe0e0;display:none}
+.alert b{display:block;font-family:Prompt;font-weight:600;font-size:16px;color:#fff;margin-bottom:2px}
+.alert.show{display:block}
+.done{display:none;padding:10px 24px 0;text-align:center}
+.okc{width:96px;height:96px;margin:6px auto 0;border-radius:50%;border:3px solid var(--org);display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(255,179,71,.5),0 0 22px -2px var(--org) inset}
+.okc svg{width:50px;height:50px;stroke:#fff6e8;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.done h2{font-family:Prompt;font-weight:700;font-size:28px;margin-top:16px;color:#fff6e8;text-shadow:0 0 14px rgba(255,179,71,.6)}
+.done p{font-size:15px;color:var(--mute);margin-top:6px;line-height:1.5}
+.card{margin-top:20px;border-radius:16px;padding:16px;text-align:left;background:rgba(255,255,255,.05);border:1.5px solid rgba(232,194,122,.4)}
+.card .r{display:flex;justify-content:space-between;gap:12px;font-size:14.5px;padding:7px 0;border-bottom:1px dashed rgba(232,194,122,.2)}
+.card .r:last-of-type{border:0}
+.card .r span{color:var(--mute);flex:none}.card .r b{color:#fff;font-weight:600;text-align:right}
+.code{margin-top:12px;font-family:Prompt;font-weight:600;font-size:13px;color:var(--mute)}
+.code b{display:block;font-size:28px;letter-spacing:3px;color:var(--gold2)}
+.foot{text-align:center;font-size:12px;color:#6d789c;margin-top:14px}
+.load{position:fixed;inset:0;background:rgba(6,13,36,.7);display:none;align-items:center;justify-content:center;z-index:9;font-family:Prompt;font-size:17px;color:#fff}
+.load.show{display:flex}
+.load i{width:36px;height:36px;border-radius:50%;border:3px solid rgba(255,179,71,.3);border-top-color:#ffb347;animation:sp 1s linear infinite;margin-right:12px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.dk{color:#ffc56b}
+.or .dk{color:#d8600a}
+/* ธีมส้มอ่อน: หน้าแลกรับส้มแม่สิน */
+html.or{background:#ffe9d2}
+.or body{color:#4a2408;background:linear-gradient(#fff3e6,#ffe2c4 50%,#ffd3a8)}
+.or .hero:after{background:linear-gradient(rgba(255,243,230,0),rgba(255,243,230,.2) 45%,#fff3e6)}
+.or .eyb.p{background:linear-gradient(#ffb04a,#ff8a1f);color:#fff}
+.or h1{color:#7a3300;text-shadow:none}
+.or h1 em{color:#f07a12}
+.or .ttl p,.or .cons,.or .card .r span,.or .code,.or .done p,.or .dd div small,.or .mkday{color:#8a5a36}
+.or label.l{color:#7a3300}
+.or label.l i{color:#e5559a}
+.or input[type=text],.or input[type=tel]{background:#fff;border-color:#f5b77a;color:#4a2408}
+.or input::placeholder{color:#c9a07e}
+.or input:focus,.or .mk.sel input{border-color:#f07a12;color:#4a2408}
+.or .mk .chev{stroke:#f07a12}.or .mk .x{color:#8a5a36}
+.or .dd{background:#fff;border-color:#f5b77a}
+.or .dd div{color:#4a2408;border-bottom-color:#fde0c2}
+.or .dd div.hi{background:#ffe7cc}
+.or .sig{background:#fff;border-color:#f5b77a}
+.or .pb{border-color:#f5b77a;background:#fff;color:#4a2408}
+.or .pb svg{stroke:#f07a12}
+.or .thumb{border-color:#f07a12;background:#fff}
+.or .thumb b{color:#4a2408}.or .thumb span{color:#8a5a36}
+.or .thumb button{color:#d8600a}
+.or .cons a{color:#d8600a}
+.or .card{background:#fff;border-color:#f5b77a}
+.or .card .r{border-bottom-color:#fde0c2}
+.or .card .r b{color:#4a2408}
+.or .code b{color:#f07a12}
+.or .okc{border-color:#f07a12;box-shadow:0 0 24px rgba(240,122,18,.35)}
+.or .okc svg{stroke:#f07a12}
+.or .done h2{color:#7a3300;text-shadow:none}
+.or .foot{color:#a07454}
+.or .btn{color:#fff;background:linear-gradient(#ffb04a,#f5891e 55%,#e8700a);box-shadow:0 6px 18px rgba(240,122,18,.35)}
+.or .btn2{border-color:#f07a12;color:#d8600a}
+.or .alert{color:#8a1f1f;background:#ffe3e3}.or .alert b{color:#8a1f1f}
+.or .load{background:rgba(255,233,210,.8);color:#4a2408}
+.pol,.perf{display:none}
+.or .done .okc{display:none}
+.or .pol{display:block;width:236px;margin:14px auto 0;background:#fff;padding:10px 10px 6px;border-radius:6px;transform:rotate(-3deg);box-shadow:0 14px 30px rgba(120,50,0,.3);position:relative}
+.or .pol:before{content:"";position:absolute;top:-12px;left:50%;margin-left:-40px;width:80px;height:24px;background:rgba(255,190,110,.8);transform:rotate(4deg)}
+.or .pol img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:2px}
+.or .pol b{display:block;text-align:center;font-family:Prompt;font-weight:700;font-size:19px;color:#f07a12;padding:4px 0 0}
+.or .done h2{margin-top:22px}
+.or .done .card{margin-top:14px;padding:0;border:0;border-radius:20px;box-shadow:0 10px 26px rgba(240,122,18,.25);overflow:hidden}
+.or .done .card .rs{padding:12px 16px 14px}
+.or .perf{display:block;height:0;border-top:2.5px dashed #f5b77a;margin:0 14px;position:relative}
+.or .perf:before,.or .perf:after{content:"";position:absolute;top:-14px;width:26px;height:26px;border-radius:50%;background:#ffe3c6}
+.or .perf:before{left:-28px}.or .perf:after{right:-28px}
+.or .done .code{margin:0;padding:12px 16px 14px;text-align:center}
+@media (prefers-reduced-motion:reduce){.load i{animation:none}}
+</style>
+<style>
+.unit{position:relative}.unit input{padding-right:58px}.unit span{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:15px;pointer-events:none}
+.hint{font-size:12.5px;color:var(--mute);margin-top:6px}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two2 .f{min-width:0}
+input.auto{background:rgba(255,179,71,.12)!important;border-color:rgba(255,179,71,.5)!important;color:var(--gold2)!important;font-weight:700}
+.l small{font-weight:400;color:var(--mute);font-size:12px}
+.dd div .tg{float:right;font-size:12px;font-weight:600;color:#0b1636;background:var(--cyan);border-radius:10px;padding:1px 8px;margin:3px 0 0 8px}
+.dd div .tg.o{background:rgba(232,194,122,.25);color:var(--gold2)}
+.dd .grp{font-size:12.5px;color:var(--mute);background:rgba(255,255,255,.03);padding:7px 14px;cursor:default}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero"><div class="bulbs"></div></div>
+  <div class="ttl"><span class="eyb">ตลาดต้องชม · สำหรับร้านค้า</span><h1>ร้านค้า<em>คืนคูปอง</em></h1><p id="sub">กรอกข้อมูลตอนนำคูปองมาแลกคืน</p></div>
+  <div class="alert" id="alert"><b id="alertT"></b><span id="alertD"></span></div>
+
+  <form id="frm" novalidate>
+    <div class="f" data-f="market"><label class="l" for="mkI">ตลาด <i>*</i></label>
+      <div class="mk" id="mk"><input id="mkI" type="text" autocomplete="off" placeholder="พิมพ์ค้นหาชื่อตลาด / จังหวัด (ทุกวัน)" role="combobox" aria-expanded="false" aria-controls="dd">
+        <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><button type="button" class="x" id="mkX" aria-label="ล้าง">✕</button><div class="dd" id="dd" role="listbox"></div></div>
+      <div class="mkday" id="mkDay"></div><div class="msg">กรุณาเลือกตลาด</div></div>
+    <div class="f" data-f="name"><label class="l" for="nm">ชื่อ-นามสกุล หรือชื่อร้าน <i>*</i></label><input id="nm" type="text" maxlength="100" placeholder="เช่น ร้านป้าแดง ขนมไทย" autocomplete="organization"><div class="msg">กรุณากรอกชื่อ-นามสกุล หรือชื่อร้าน</div></div>
+    <div class="f" data-f="phone"><label class="l" for="ph">เบอร์โทรศัพท์ <i>*</i></label><input id="ph" type="tel" inputmode="numeric" maxlength="12" placeholder="08X-XXX-XXXX" autocomplete="tel"><div class="msg">กรุณากรอกเบอร์โทร 9-10 หลัก ขึ้นต้นด้วย 0</div></div>
+    <div class="two2">
+      <div class="f" data-f="coupon_count"><label class="l" for="cn">จำนวนคูปองที่คืน <i>*</i></label><div class="unit"><input id="cn" type="text" inputmode="numeric" maxlength="6" placeholder="0"><span>ใบ</span></div><div class="hint">ใบละ <span id="cv">50</span> บาท</div><div class="msg">กรุณากรอกจำนวนคูปอง</div></div>
+      <div class="f"><label class="l" for="am">จำนวนเงิน <small>(คิดให้อัตโนมัติ)</small></label><div class="unit"><input id="am" class="auto" type="text" readonly tabindex="-1" value="0"><span>บาท</span></div></div>
+    </div>
+    <label class="cons" data-f="consent"><input type="checkbox" id="cs" checked><span>ข้าพเจ้ายินยอมให้เก็บชื่อและเบอร์โทร เพื่อใช้ตรวจสอบการคืนคูปองในโครงการนี้เท่านั้น <a href="/privacy.html" target="_blank">อ่านนโยบายความเป็นส่วนตัว</a></span></label>
+    <button class="btn" id="go" type="submit">ส่งข้อมูลคืนคูปอง</button>
+  </form>
+
+  <div class="done" id="done">
+    <div class="okc"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h2>ส่งข้อมูลคืนคูปองแล้ว</h2><p>ขอบคุณร้านค้าที่ร่วมโครงการ<br><b class="dk">ตลาดต้องชม</b></p>
+    <div class="card"><div class="r"><span>ตลาด</span><b id="dM"></b></div><div class="r"><span>ชื่อ / ร้าน</span><b id="dN"></b></div><div class="r"><span>เบอร์โทร</span><b id="dPh"></b></div><div class="r"><span>จำนวนคูปอง</span><b id="dC"></b></div><div class="r"><span>จำนวนเงิน</span><b id="dA"></b></div><div class="r"><span>เวลา</span><b id="dAt"></b></div>
+      <div class="code">รหัสอ้างอิง<b id="dR"></b></div></div>
+    <button class="btn2" id="again" type="button">ส่งรายการใหม่</button>
+    <div class="foot">แคปหน้าจอนี้เก็บไว้ แสดงรหัสกับเจ้าหน้าที่ตอนรับเงิน</div>
+  </div>
+</div>
+<div class="load" id="load"><i></i><span>กำลังส่งข้อมูล…</span></div>
+<script>
+(function(){
+const $ = (id)=>document.getElementById(id);
+const VALUE = 50;
+const esc = (s)=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm = (s)=>String(s||'').toLowerCase().replace(/\s+/g,'');
+const nf = (n)=>Number(n).toLocaleString('th-TH');
+const TODAY = new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
+const dShort = (d)=>new Date(d+'T00:00:00+07:00').toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short'});
+const isToday = (m)=>TODAY>=m.event_date && TODAY<=(m.end_date||m.event_date);
+
+// ---------- ตลาด: วันนี้ก่อน · พิมพ์ค้นหาได้ทุกวัน ----------
+let MK=[], mkSel=null, hi=-1;
+const mk=$('mk'), mkI=$('mkI'), dd=$('dd');
+function mkList(){
+  const q = norm(mkSel?'':mkI.value);
+  let L, head='';
+  if(!q){ L = MK.filter(isToday); }
+  else { L = MK.filter(m=>norm(m.name).includes(q)||norm(m.province).includes(q)); L.sort((a,b)=>(isToday(b)-isToday(a))||b.event_date.localeCompare(a.event_date)); head = L.length?'<div class="grp">ผลค้นหาจากทุกวัน</div>':''; }
+  dd.innerHTML = head + (L.length ? L.slice(0,60).map((m,i)=>'<div role="option" data-i="'+MK.indexOf(m)+'" class="'+(i===hi?'hi':'')+'">'+esc(m.name)+(q?'<span class="tg'+(isToday(m)?'':' o')+'">'+(isToday(m)?'วันนี้':esc(dShort(m.event_date)))+'</span>':'')+'<small>จ.'+esc(m.province)+'</small></div>').join('')
+    : '<div class="none">'+(q?'ไม่พบตลาดที่ค้นหา':'วันนี้ไม่มีตลาด · พิมพ์ชื่อเพื่อค้นหาตลาดวันอื่น')+'</div>');
+  return L;
+}
+function mkOpen(){ if(mkSel) return; hi=-1; mkList(); mk.classList.add('open'); mkI.setAttribute('aria-expanded','true'); }
+function mkClose(){ mk.classList.remove('open'); mkI.setAttribute('aria-expanded','false'); }
+function mkPick(m){ mkSel=m; mkI.value=m.name+' · จ.'+m.province; mkI.readOnly=true; mk.classList.add('sel'); mkClose(); clr('market'); $('mkDay').textContent='ตลาดวันที่ '+dShort(m.event_date)+(m.end_date&&m.end_date!==m.event_date?' – '+dShort(m.end_date):''); }
+function mkClear(){ mkSel=null; mkI.value=''; mkI.readOnly=false; mk.classList.remove('sel'); setDay(); mkI.focus(); mkOpen(); }
+mkI.addEventListener('focus',mkOpen); mkI.addEventListener('click',mkOpen);
+mkI.addEventListener('input',()=>{hi=-1;mkList();mk.classList.add('open');});
+mkI.addEventListener('keydown',e=>{ if(mkSel) return; const L=mkList();
+  if(e.key==='ArrowDown'){hi=Math.min(L.length-1,hi+1);mkList();e.preventDefault();}
+  else if(e.key==='ArrowUp'){hi=Math.max(0,hi-1);mkList();e.preventDefault();}
+  else if(e.key==='Enter'){ if(L.length===1||hi>=0) mkPick(L[Math.max(hi,0)]); e.preventDefault(); }
+  else if(e.key==='Escape') mkClose(); });
+dd.addEventListener('pointerdown',e=>{const o=e.target.closest('[data-i]'); if(o){e.preventDefault(); mkPick(MK[+o.dataset.i]);}});
+document.addEventListener('pointerdown',e=>{ if(!mk.contains(e.target)) mkClose(); });
+$('mkX').onclick=mkClear;
+function setDay(){ const n=MK.filter(isToday).length; const dt=new Date(TODAY+'T00:00:00+07:00').toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'long',year:'numeric'});
+  $('mkDay').textContent = (n?'ตลาดที่เปิดวันที่ '+dt+' ('+n+' ตลาด)':'วันที่ '+dt+' ไม่มีตลาด')+' · พิมพ์ค้นหาเพื่อดูตลาดวันอื่น'; }
+async function loadMarkets(){ try{ const d=await (await fetch('/api/markets?all=1')).json(); MK=d.markets||[]; }catch(e){ MK=[]; } if(!mkSel) setDay(); }
+loadMarkets();
+
+// ---------- ช่องกรอก ----------
+$('cv').textContent=VALUE;
+const cn=$('cn'), am=$('am'), ph=$('ph');
+cn.addEventListener('input',()=>{ cn.value=cn.value.replace(/\D/g,'').replace(/^0+/,''); am.value=nf((+cn.value||0)*VALUE); clr('coupon_count'); });
+ph.addEventListener('input',()=>{ const d=ph.value.replace(/\D/g,'').slice(0,10); ph.value=d.length>6?d.slice(0,3)+'-'+d.slice(3,6)+'-'+d.slice(6):d.length>3?d.slice(0,3)+'-'+d.slice(3):d; clr('phone'); });
+$('nm').addEventListener('input',()=>clr('name'));
+$('cs').addEventListener('change',()=>clr('consent'));
+const fld=(n)=>document.querySelector('[data-f="'+n+'"]');
+function err(n,msg){const el=fld(n); if(!el) return; el.classList.add('err'); const m=el.querySelector('.msg'); if(m&&msg) m.textContent=msg;}
+function clr(n){const el=fld(n); if(el) el.classList.remove('err');}
+function showAlert(t,d){$('alertT').textContent=t;$('alertD').textContent=d;$('alert').classList.add('show');window.scrollTo({top:0,behavior:'smooth'});}
+function hideAlert(){$('alert').classList.remove('show');}
+
+$('frm').addEventListener('submit',async e=>{
+  e.preventDefault(); hideAlert();
+  const name=$('nm').value.trim(), phone=ph.value.replace(/\D/g,''), count=+cn.value||0;
+  let bad=null;
+  if(!mkSel){err('market');bad=bad||'market';}
+  if(!name){err('name');bad=bad||'name';}
+  if(!/^0\d{8,9}$/.test(phone)){err('phone');bad=bad||'phone';}
+  if(count<1){err('coupon_count');bad=bad||'coupon_count';}
+  if(!$('cs').checked){showAlert('ยังไม่ได้ยินยอม','กรุณาติ๊กยินยอมก่อนส่งข้อมูล');return;}
+  if(bad){fld(bad).scrollIntoView({behavior:'smooth',block:'center'});return;}
+  const fd=new FormData(); fd.append('market_id',mkSel.id); fd.append('name',name); fd.append('phone',phone); fd.append('coupon_count',String(count)); fd.append('consent','1');
+  $('go').disabled=true; $('load').classList.add('show');
+  try{
+    const r=await fetch('/api/register/return',{method:'POST',body:fd}); const d=await r.json().catch(()=>({}));
+    if(d.ok) showDone(d);
+    else if(d.field){ err(d.field,d.message); showAlert('ข้อมูลยังไม่ครบ',d.message); if(d.field==='market'){ mkClear(); loadMarkets(); } }
+    else showAlert('ส่งข้อมูลไม่สำเร็จ',d.message||'กรุณาลองใหม่อีกครั้ง');
+  }catch(x){ showAlert('ส่งข้อมูลไม่สำเร็จ','กรุณาตรวจสอบอินเทอร์เน็ตแล้วลองใหม่'); }
+  finally{ $('load').classList.remove('show'); $('go').disabled=false; }
+});
+function fmt(iso){try{return new Date(iso).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'})+' น.';}catch(e){return iso;}}
+function showDone(d){
+  $('frm').style.display='none'; $('sub').style.display='none';
+  $('dM').textContent=d.market_name; $('dN').textContent=d.name; $('dPh').textContent=d.phone; $('dC').textContent=nf(d.coupon_count)+' ใบ'; $('dA').textContent=nf(d.amount)+' บาท'; $('dAt').textContent=fmt(d.created_at); $('dR').textContent=d.ref_code;
+  $('done').style.display='block'; window.scrollTo(0,0);
+}
+$('again').onclick=()=>{ location.reload(); };
+})();
+</script>
+</body>
+</html>

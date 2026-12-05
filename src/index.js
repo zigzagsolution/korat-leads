@@ -186,7 +186,59 @@ async function me(req, env, form) {
   return json({ ok: true, registered: !!r, ...(r || {}) });
 }
 
+// ---------- ร้านค้าคืนคูปอง (ไม่ต้องล็อกอิน) ----------
+async function registerReturn(req, env) {
+  let fd;
+  try { fd = await req.formData(); } catch { return fail(400, 'bad_request', 'ส่งข้อมูลไม่สำเร็จ กรุณาลองใหม่'); }
+  const name = cleanName(fd.get('name'));
+  const phone = cleanPhone(fd.get('phone'));
+  const count = Number(String(fd.get('coupon_count') || '').replace(/\D/g, ''));
+  if (!name || name.length > 100) return fail(400, 'invalid', 'กรุณากรอกชื่อ-นามสกุล หรือชื่อร้าน', 'name');
+  if (!/^0\d{8,9}$/.test(phone)) return fail(400, 'invalid', 'กรุณากรอกเบอร์โทร 9-10 หลัก ขึ้นต้นด้วย 0', 'phone');
+  if (!Number.isInteger(count) || count < 1 || count > 100000) return fail(400, 'invalid', 'กรุณากรอกจำนวนคูปอง (อย่างน้อย 1 ใบ)', 'coupon_count');
+  if (fd.get('consent') !== '1') return fail(400, 'invalid', 'กรุณาติ๊กยินยอมก่อนส่งข้อมูล', 'consent');
+  const marketId = String(fd.get('market_id') || '').trim();
+  if (!marketId) return fail(400, 'invalid', 'กรุณาเลือกตลาด', 'market');
+  const market = await env.DB.prepare('SELECT id, name FROM markets WHERE active = 1 AND id = ?1').bind(marketId).first();
+  if (!market) return fail(400, 'invalid', 'ไม่พบตลาดนี้ กรุณาเลือกใหม่', 'market');
+
+  const value = Number(env.COUPON_VALUE || 50);
+  const amount = count * value; // คิดที่ server เท่านั้น ไม่รับยอดเงินจากหน้าเว็บ
+  const now = new Date().toISOString();
+  const id = crypto.randomUUID();
+  let code;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    code = refCode('RT');
+    try {
+      await env.DB.prepare(`INSERT INTO reg_return (id, ref_code, name, phone, market_id, market_name, coupon_count, coupon_value, amount, consent_ver, consent_at, created_at)
+        VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12)`)
+        .bind(id, code, name, phone, market.id, market.name, count, value, amount, env.CONSENT_VER || 'v1', now, now).run();
+      break;
+    } catch (e) {
+      const m = String(e && e.message);
+      if (/UNIQUE/i.test(m) && /ref_code/.test(m) && attempt < 3) continue;
+      console.error('insert return failed', m);
+      return fail(500, 'server', 'ระบบขัดข้อง กรุณาลองใหม่อีกครั้ง');
+    }
+  }
+  return json({ ok: true, ref_code: code, name, phone: maskPhone(phone.padEnd(10, ' ')).trim(), market_name: market.name, coupon_count: count, amount, created_at: now });
+}
+async function exportReturnCsv(env) {
+  const { results } = await env.DB.prepare('SELECT * FROM reg_return ORDER BY created_at').all();
+  const cols = ['ref_code', 'market_id', 'market_name', 'name', 'phone', 'coupon_count', 'coupon_value', 'amount', 'status', 'created_at'];
+  const lines = [cols.join(',')].concat(results.map((r) => cols.map((c) => csvCell(r[c])).join(',')));
+  await env.DB.prepare('INSERT INTO audit_log (form, action, actor) VALUES (?1, ?2, ?3)').bind('return', 'export_csv', 'admin').run();
+  return new Response('\ufeff' + lines.join('\n'), {
+    headers: { 'content-type': 'text/csv; charset=utf-8', 'content-disposition': `attachment; filename="reg_return-${new Date().toISOString().slice(0, 10)}.csv"`, 'cache-control': 'no-store' },
+  });
+}
+
 // ---------- ตลาด ----------
+// ?all=1 : ตลาดทุกวัน (เฉพาะ id ชื่อ จังหวัด วันที่) สำหรับฟอร์มคืนคูปอง
+async function marketsAll(env) {
+  const { results } = await env.DB.prepare('SELECT id, name, province, event_date, end_date FROM markets WHERE active = 1 ORDER BY event_date, province, name').all();
+  return json({ ok: true, date: todayTH(), markets: results });
+}
 async function marketsToday(env) {
   const date = todayTH();
   const { results } = await env.DB.prepare(MARKET_TODAY_SQL + ' ORDER BY province, name').bind(date).all();
@@ -278,12 +330,14 @@ export default {
           requireLine: env.REQUIRE_LINE === '1',
           consentVer: env.CONSENT_VER || 'v1',
         });
-      if (p === '/api/markets' && req.method === 'GET') return await marketsToday(env);
+      if (p === '/api/markets' && req.method === 'GET') return url.searchParams.get('all') === '1' ? await marketsAll(env) : await marketsToday(env);
+      if (p === '/api/register/return' && req.method === 'POST') return await registerReturn(req, env);
       if ((m = p.match(/^\/api\/register\/(coupon|orange)$/)) && req.method === 'POST') return await register(req, env, m[1]);
       if ((m = p.match(/^\/api\/register\/(coupon|orange)\/me$/)) && req.method === 'POST') return await me(req, env, m[1]);
       if (p.startsWith('/api/admin/')) {
         if (!isAdmin(req, env, url)) return fail(401, 'unauthorized', 'unauthorized');
         if ((m = p.match(/^\/api\/admin\/(coupon|orange)\.csv$/))) return await exportCsv(env, m[1], url);
+        if (p === '/api/admin/return.csv') return await exportReturnCsv(env);
         if (p === '/api/admin/file') return await adminFile(env, url);
         if (p === '/api/admin/markets' && req.method === 'POST') return await upsertMarkets(req, env);
         if (p === '/api/admin/markets' && req.method === 'GET')

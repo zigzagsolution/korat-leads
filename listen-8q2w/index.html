@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Social listening · อวดเมืองโคราช</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#f4f3fa;--sf:#fff;--ink:#0d1f3d;--mu:#5d6a85;--ln:#e3e5ec;--navy:#003674;--or:#D34016;--lime:#D3FF34;--teal:#00837B;--soft:#f1f3f8;--d:'Prompt',sans-serif;--b:'IBM Plex Sans Thai',system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--b)}
+[hidden]{display:none!important}
+header{background:var(--navy);color:#fff}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+header .wrap{padding-block:18px 20px}
+.tag{color:var(--lime);font-weight:600;font-size:13px}
+h1{font:600 24px/1.25 var(--d);margin:2px 0 4px}
+.sub{color:#c8d2ea;font-size:13px}
+.bar{position:sticky;top:0;z-index:5;background:var(--sf);border-bottom:1px solid var(--ln);box-shadow:0 2px 8px rgba(13,31,61,.05)}
+.bar .wrap{padding-block:10px;display:grid;gap:8px}
+.q{display:flex;gap:8px}
+.q input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--ln);border-radius:12px;background:var(--soft)}
+.q input:focus{outline:2px solid var(--navy);border-color:var(--navy)}
+.q button{font:600 15px var(--b);border:0;border-radius:12px;padding:0 16px;background:var(--navy);color:#fff;min-height:44px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.chip{flex:none;font:500 13.5px var(--b);border:1.5px solid var(--ln);background:var(--sf);color:var(--ink);border-radius:999px;padding:6px 12px;min-height:36px;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--or);border-color:var(--or);color:#fff}
+.chip small{opacity:.75;margin-left:4px}
+.row2{display:flex;gap:6px}
+.row2 select{flex:1;min-width:0;font:inherit;font-size:14px;padding:8px 10px;border:1.5px solid var(--ln);border-radius:10px;background:var(--sf);min-height:40px}
+main .wrap{padding-block:16px 40px}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.k{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
+.k b{display:block;font:700 26px/1.1 var(--d);font-variant-numeric:tabular-nums}
+.k span{font-size:12.5px;color:var(--mu)}
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:12px;margin-top:12px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:14px 16px;min-width:0}
+.card h2{font:600 16px var(--d);margin:0 0 10px}
+.days{display:flex;align-items:flex-end;gap:1px;height:120px}
+.days div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-width:0}
+.days i{display:block;background:var(--teal);border-radius:3px 3px 0 0;min-height:2px}
+.dax{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mu);margin-top:4px}
+.hb{display:grid;grid-template-columns:minmax(0,1fr) 90px 40px;gap:8px;align-items:center;font-size:13.5px;padding:4px 0}
+.hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb i{display:block;height:10px;border-radius:5px;background:var(--soft);overflow:hidden}.hb i em{display:block;height:100%;background:var(--or);border-radius:5px}
+.hb b{text-align:right;font-variant-numeric:tabular-nums}
+.list{display:grid;gap:10px;margin-top:12px}
+.post{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:12px 14px}
+.ph{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mu);flex-wrap:wrap}
+.pf{font-weight:700;font-size:11.5px;border-radius:6px;padding:1px 7px;color:#fff}
+.ph b{color:var(--ink)}
+.post p{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px}
+.post mark{background:#fff1a8;padding:0 1px}
+.pm{display:flex;gap:12px;font-size:12.5px;color:var(--mu);flex-wrap:wrap;align-items:center}
+.pm a{margin-left:auto;color:var(--navy);font-weight:600;text-decoration:none;padding:6px 0}
+.pm details{flex-basis:100%;order:9}.pm summary{cursor:pointer;color:var(--navy);font-weight:600;padding:4px 0}.pm q{display:block;quotes:none;background:var(--soft);border-radius:10px;padding:6px 10px;margin-top:6px;color:var(--ink);font-size:13.5px;overflow-wrap:anywhere}
+.more{display:block;margin:14px auto 0;font:600 14px var(--b);border:1.5px solid var(--navy);color:var(--navy);background:none;border-radius:12px;padding:10px 18px}
+.empty{background:var(--sf);border:1.5px dashed #c9cfdb;border-radius:16px;padding:28px 16px;text-align:center;color:var(--mu);margin-top:12px}
+.note{font-size:12.5px;color:var(--mu);margin-top:16px}
+#gate{position:fixed;inset:0;z-index:99;background:var(--bg);display:grid;place-items:center;padding:16px}
+.gbox{width:100%;max-width:380px;background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:24px}
+.gbox .gk{font-size:13px;font-weight:700;color:var(--or)}.gbox h2{margin:4px 0 6px;font:600 21px var(--d)}.gbox p{margin:0 0 14px;color:var(--mu);font-size:14px}
+#gpin{width:100%;font-size:22px;letter-spacing:6px;text-align:center;padding:12px;border-radius:12px;border:1.5px solid var(--ln);background:var(--soft)}
+#ggo{width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;background:var(--navy);color:#fff;font:600 16px var(--b)}
+#gmsg{margin-top:10px;font-size:14px;min-height:20px}#gmsg.err{color:#c93c3c}
+@media(max-width:760px){.row2{display:grid;grid-template-columns:1fr 1fr}.kpi{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}h1{font-size:20px}.k b{font-size:22px}}
+</style></head><body>
+<div id="gate"><div class="gbox"><div class="gk">Social listening</div><h2>เทศกาลอวดเมือง โคราช 2569</h2><p>สำหรับทีมงาน กรุณาใส่รหัสเข้าดู</p>
+<input id="gpin" type="password" inputmode="numeric" autocomplete="off" placeholder="รหัส" aria-label="รหัสเข้าดู"><button id="ggo">เข้าดู</button><div id="gmsg" role="status"></div></div></div>
+<div id="app" hidden>
+<header><div class="wrap"><div class="tag">SOCIAL LISTENING</div><h1>คนพูดถึง อวดเมืองโคราช บนโซเชียล</h1><div class="sub" id="upd"></div></div></header>
+<div class="bar"><div class="wrap">
+<form class="q" id="qf"><input id="q" type="search" placeholder="พิมพ์คำที่อยากหา เช่น ร้าน ที่จอดรถ คอนเสิร์ต" aria-label="ค้นคำ"><button>ค้น</button></form>
+<div class="chips" id="kw"></div>
+<div class="row2"><select id="cp" aria-label="ขอบเขต"><option value="1">ตรงแคมเปญ</option><option value="0">รวมโคราชทั่วไป</option></select><select id="pf" aria-label="แพลตฟอร์ม"></select><select id="rg" aria-label="ช่วงเวลา"><option value="0">ทุกช่วงเวลา</option><option value="7">7 วันล่าสุด</option><option value="30">30 วันล่าสุด</option><option value="90">90 วันล่าสุด</option></select><select id="so" aria-label="เรียง"><option value="new">ใหม่สุดก่อน</option><option value="eng">คนมีส่วนร่วมมากสุด</option></select></div>
+</div></div>
+<main><div class="wrap">
+<div class="kpi"><div class="k"><b id="kN">0</b><span>โพสต์/ข่าวที่พบ</span></div><div class="k"><b id="kE">0</b><span>ไลก์+คอมเมนต์+แชร์ รวม</span></div><div class="k"><b id="kV">0</b><span>ยอดวิว (คลิป)</span></div><div class="k"><b id="kA">0</b><span>เพจ/บัญชีที่พูดถึง</span></div></div>
+<div class="grid"><div class="card"><h2>จำนวนโพสต์รายวัน <small style="font:400 12px var(--b);color:var(--mu)">60 วันล่าสุด</small></h2><div class="days" id="days"></div><div class="dax" id="dax"></div></div>
+<div class="card"><h2>แยกตามแพลตฟอร์ม</h2><div id="plat"></div><h2 style="margin-top:14px">เพจ/บัญชีที่พูดถึงบ่อย</h2><div id="auth"></div></div></div>
+<div id="empty" class="empty" hidden></div>
+<div class="list" id="list"></div><button class="more" id="more" hidden>ดูเพิ่ม</button>
+<p class="note">"ตรงแคมเปญ" = โพสต์ที่มีคำ อวดเมือง, K-BATTLE หรือ TCEB/ทีเส็บ · "โคราชทั่วไป" = เจอจากคำค้นเดียวกันแต่พูดถึงโคราชโดยไม่เอ่ยชื่อแคมเปญ<br>ข้อมูลจริงทั้งหมด กวาดจากโพสต์และข่าวที่เปิดสาธารณะ เก็บเฉพาะข้อความ ลิงก์ ชื่อเพจ/บัญชีผู้โพสต์ ยอดมีส่วนร่วม และข้อความคอมเมนต์ (ไม่เก็บชื่อคนคอมเมนต์) ไม่มีข้อมูลสมมติ · ตัวเลขเป็นค่า ณ วันที่กวาด</p>
+</div></main></div>
+<script>
+const API='https://korat.mididigitalevent.workers.dev/api/survey/rows';
+const $=id=>document.getElementById(id);
+const PF={facebook:['Facebook','#1877F2'],tiktok:['TikTok','#111'],instagram:['Instagram','#C13584'],youtube:['YouTube','#E62117'],news:['ข่าว/เว็บ','#00837B'],x:['X','#333']};
+const nf=n=>(n||0).toLocaleString('th-TH');
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let D={items:[],keywords:[]},kw='',shown=30;
+const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
+async function gate(pin){$('gmsg').className='';$('gmsg').textContent='กำลังตรวจรหัส…';$('ggo').disabled=true;
+ try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin})});
+  if(r.status===401)throw new Error('รหัสไม่ถูกต้อง');if(r.status===429)throw new Error('ใส่รหัสผิดหลายครั้ง กรุณารอ 10 นาที');if(!r.ok)throw new Error('ตรวจรหัสไม่สำเร็จ ลองใหม่อีกครั้ง');
+  ss.set('slpin',pin);await start();}
+ catch(e){$('gmsg').className='err';$('gmsg').textContent=e.message==='Failed to fetch'?'เชื่อมต่อระบบไม่ได้ ลองใหม่อีกครั้ง':e.message;$('ggo').disabled=false;}}
+$('ggo').onclick=()=>gate($('gpin').value.trim());$('gpin').onkeydown=e=>{if(e.key==='Enter')gate($('gpin').value.trim());};
+async function start(){const r=await fetch('data.json?v='+Date.now());D=await r.json();$('gate').hidden=true;$('app').hidden=false;
+ $('upd').textContent=D.updated?'กวาดล่าสุด '+new Date(D.updated).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'})+' · '+nf(D.items.length)+' รายการ':'ยังไม่ได้กวาดข้อมูล';
+ const ps=[...new Set(D.items.map(i=>i.platform))];$('pf').innerHTML='<option value="">ทุกแพลตฟอร์ม</option>'+ps.map(p=>`<option value="${p}">${(PF[p]||[p])[0]}</option>`).join('');
+ const q0=new URLSearchParams(location.search).get('q');if(q0){$('q').value=q0;}
+ draw();}
+const norm=s=>String(s||'').toLowerCase();
+function chips(){const cp=$('cp').value==='1',base=D.items.filter(i=>!cp||i.camp);const all=[['','ทั้งหมด',base.length]].concat(D.keywords.filter(k=>!cp||k!=='โคราชทั่วไป').map(k=>[k,k,base.filter(i=>(i.kw||[]).includes(k)).length]));
+ $('kw').innerHTML=all.map(([v,l,n])=>`<button class="chip${kw===v?' on':''}" data-k="${esc(v)}">${esc(l)}<small>${nf(n)}</small></button>`).join('');
+ $('kw').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{kw=b.dataset.k;shown=30;draw();});}
+function filt(){const q=norm($('q').value.trim()),p=$('pf').value,cp=$('cp').value==='1',rg=+$('rg').value,now=Date.now();
+ const terms=q?q.split(/\s+/):[];
+ let a=D.items.filter(i=>(!cp||i.camp||kw==='โคราชทั่วไป')&&(!kw||(i.kw||[]).includes(kw))&&(!p||i.platform===p)&&(!rg||(i.date&&now-new Date(i.date)<=rg*864e5))&&terms.every(t=>norm(i.text+' '+(i.author||'')+' '+(i.cmts||[]).join(' ')).includes(t)));
+ const eng=i=>(i.likes||0)+(i.comments||0)+(i.shares||0);
+ a.sort($('so').value==='eng'?(x,y)=>eng(y)-eng(x):(x,y)=>String(y.date||'').localeCompare(String(x.date||'')));return [a,terms];}
+function hl(t,terms){let s=esc(t);const ks=terms.concat(kw?[kw]:[]).filter(Boolean).map(k=>esc(k).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));if(ks.length)s=s.replace(new RegExp('('+ks.join('|')+')','gi'),'<mark>$1</mark>');return s;}
+function draw(){chips();const [a,terms]=filt();
+ $('kN').textContent=nf(a.length);$('kE').textContent=nf(a.reduce((s,i)=>s+(i.likes||0)+(i.comments||0)+(i.shares||0),0));$('kV').textContent=nf(a.reduce((s,i)=>s+(i.views||0),0));$('kA').textContent=nf(new Set(a.map(i=>i.platform+'|'+i.author)).size);
+ // days (last 60 days with data)
+ const by={};a.forEach(i=>{if(i.date){const d=i.date.slice(0,10);by[d]=(by[d]||0)+1;}});const ds=Object.keys(by).sort();
+ if(ds.length){const e=new Date(ds[ds.length-1]),s=new Date(Math.max(new Date(ds[0]),e-59*864e5));const arr=[];for(let d=new Date(s);d<=e;d.setDate(d.getDate()+1)){const k=d.toISOString().slice(0,10);arr.push([k,by[k]||0]);}
+  const m=Math.max(...arr.map(x=>x[1]));$('days').innerHTML=arr.map(([k,n])=>`<div title="${k}: ${n}"><i style="height:${n/m*100}%"></i></div>`).join('');
+  const f=k=>new Date(k).toLocaleDateString('th-TH',{day:'numeric',month:'short'});$('dax').innerHTML=`<span>${f(arr[0][0])}</span><span>${f(arr[arr.length-1][0])}</span>`;}
+ else{$('days').innerHTML='';$('dax').innerHTML='';}
+ const bars=(o,lab)=>{const e=Object.entries(o).sort((x,y)=>y[1]-x[1]).slice(0,6),m=e.length?e[0][1]:1;return e.map(([k,n])=>`<div class="hb"><span>${lab(k)}</span><i><em style="width:${n/m*100}%"></em></i><b>${nf(n)}</b></div>`).join('')||'<span class="note">-</span>';};
+ const bp={},ba={};a.forEach(i=>{bp[i.platform]=(bp[i.platform]||0)+1;if(i.author){const k=i.author+' · '+(PF[i.platform]||[i.platform])[0];ba[k]=(ba[k]||0)+1;}});
+ $('plat').innerHTML=bars(bp,k=>(PF[k]||[k])[0]);$('auth').innerHTML=bars(ba,k=>esc(k));
+ $('empty').hidden=!!a.length;$('empty').textContent=D.items.length?'ไม่พบโพสต์ที่ตรงกับคำนี้ ลองคำอื่นหรือกด "ทั้งหมด"':'ยังไม่มีข้อมูล รอกวาดโพสต์รอบแรก';
+ $('list').innerHTML=a.slice(0,shown).map(i=>{const p=PF[i.platform]||[i.platform,'#555'];const t=String(i.text||'');const tt=t.length>400?t.slice(0,400)+'…':t;
+  return `<article class="post"><div class="ph"><span class="pf" style="background:${p[1]}">${p[0]}</span><b>${esc(i.author||'-')}</b><span>${i.date?new Date(i.date).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}):''}</span></div><p>${hl(tt,terms)}</p><div class="pm">${i.likes!=null?'<span>❤ '+nf(i.likes)+'</span>':''}${i.comments!=null?'<span>💬 '+nf(i.comments)+'</span>':''}${i.shares!=null?'<span>↗ '+nf(i.shares)+'</span>':''}${i.views?'<span>▶ '+nf(i.views)+'</span>':''}${i.cmts&&i.cmts.length?`<details><summary>คอมเมนต์ ${i.cmts.length}</summary>${i.cmts.map(c=>`<q>${hl(c,terms)}</q>`).join('')}</details>`:''}${i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener">เปิดโพสต์ ›</a>`:''}</div></article>`;}).join('');
+ $('more').hidden=a.length<=shown;}
+$('more').onclick=()=>{shown+=30;draw();};$('qf').onsubmit=e=>{e.preventDefault();shown=30;draw();};$('q').oninput=()=>{shown=30;draw();};['cp','pf','rg','so'].forEach(id=>$(id).onchange=()=>{shown=30;draw();});
+const sp=ss.get('slpin');if(sp)gate(sp);
+</script></body></html>

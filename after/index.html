@@ -77,6 +77,12 @@ main{padding:16px 16px 120px}
 .prize.err .pmsg{display:block}
 .pmsg{display:none;color:#e5484d;font-size:14px;margin-top:8px}
 @media(max-width:420px){.pf{grid-template-columns:1fr}}
+.q.feat{border:2px solid var(--or);background:linear-gradient(180deg,#fff4ec,#fff 60%);padding-top:0;overflow:hidden}
+.ribbon{display:flex;gap:10px;align-items:center;margin:0 -16px 14px;padding:12px 16px;background:#1d3a7c;color:#fff}
+.ribbon b{font-size:26px;line-height:1}
+.ribbon strong{display:block;font-family:'Prompt',sans-serif;font-size:17px;color:#ffd24a}
+.ribbon span{font-size:13.5px;color:#dfe6f0}
+.q.feat textarea{min-height:140px;border-color:#f3b89e;background:#fff}
 .scale-l{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);margin-top:6px}
 textarea{width:100%;min-height:110px;padding:12px;border:1.5px solid var(--line);border-radius:12px;font:inherit;resize:vertical}
 textarea:focus,.other:focus{outline:none;border-color:var(--or)}
@@ -143,7 +149,7 @@ var STEPS=[
   {id:'pride',t:'งานอวดเมืองทำให้คุณภูมิใจในเมืองโคราชมากขึ้นแค่ไหน',k:'scale',lo:'ไม่เลย',hi:'มากที่สุด'},
   {id:'own',t:'คุณรู้สึกว่างานนี้เป็น "งานของคนในพื้นที่" มากแค่ไหน',k:'scale',lo:'ไม่เลย',hi:'มากที่สุด'},
   {id:'fix',t:'ถ้าจัดอีก ควรปรับเรื่องไหน',k:'many',max:3,o:[['act','กิจกรรม / ศิลปินให้น่าสนใจขึ้น'],['pr','ประชาสัมพันธ์ล่วงหน้าให้ชัดขึ้น'],['park','ที่จอดรถ / การเดินทาง'],['map','ป้ายบอกทาง / แผนที่จุดจัดงาน'],['food','ร้านอาหาร / ร้านค้าให้มากขึ้น'],['local','ให้คนในพื้นที่ร่วมออกแบบ / ร่วมแสดงมากขึ้น'],['date','วันเวลาจัดงาน (ไม่ชนงานอื่น)'],['clean','ความสะอาด / ห้องน้ำ / ความปลอดภัย'],['oth','อื่นๆ',1]]},
-  {id:'story',t:'มีเรื่องอะไรของโคราช ที่อยากให้คนทั้งประเทศรู้จัก แต่ยังไม่เคยถูกนำเสนอ',k:'text',opt:1,ph:'เช่น ของกิน สถานที่ ประวัติศาสตร์ ผู้คน หรือเรื่องเล่าของเมือง'}
+  {id:'story',t:'ร่วมส่งเรื่องของโคราช ที่อยากให้คนทั้งประเทศรู้จัก แต่ยังไม่เคยถูกนำเสนอ',k:'text',opt:1,feat:1,ph:'เล่าให้เห็นภาพ เช่น ร้านลับที่คนนอกไม่รู้ สถานที่ที่ควรมีคนไปเห็น ตำนาน ผู้คน หรือความทรงจำของเมือง'}
  ]}
 ];
 var KIND={one:'เลือก 1 ข้อ',many:'เลือกได้หลายข้อ',scale:'ให้คะแนน 5 (มากที่สุด) ถึง 1 (น้อยที่สุด)',text:'พิมพ์ตอบ'};
@@ -165,7 +171,7 @@ function optList(q){
   return q.o;
 }
 function renderQ(q,n){
-  var h='<section class="card q" id="q_'+q.id+'"><h3>'+n+'. '+esc(q.t)+'</h3><p class="hint"><em>'+KIND[q.k]+(q.max?' (ไม่เกิน '+q.max+' ข้อ)':'')+'</em>'+(q.opt?' · ไม่บังคับ':'')+'</p>';
+  var h='<section class="card q'+(q.feat?' feat':'')+'" id="q_'+q.id+'">'+(q.feat?'<div class="ribbon"><b>🏆</b><div><strong>รางวัลเรื่องเล่าดีเด่น</strong><span>เรื่องที่ทีมงานคัดเลือก รับเสื้ออวดเมืองโคราช</span></div></div>':'')+'<h3>'+n+'. '+esc(q.t)+'</h3><p class="hint"><em>'+KIND[q.k]+(q.max?' (ไม่เกิน '+q.max+' ข้อ)':'')+'</em>'+(q.opt?' · ไม่บังคับ':'')+'</p>';
   if(q.k==='one'||q.k==='many'){
     var ty=q.k==='one'?'radio':'checkbox',cur=A[q.id];
     h+='<div class="opts'+(q.two?' two':'')+'">';
@@ -188,7 +194,7 @@ var PF=[['fn','ชื่อ',''],['ln','นามสกุล',''],['tel','เ�
 var SIZES=['S','M','L','XL','2XL','3XL'];
 function pOk(k){var v=(P[k]||'').trim();if(k==='tel')return /^0\d{8,9}$/.test(v.replace(/\D/g,''));if(k==='zip')return /^\d{5}$/.test(v);return v.length>0}
 function renderPrize(){
-  var h='<section class="card prize" id="prize"><div class="gift"><b>🎁</b><div><h3>รับเสื้ออวดเมืองโคราช</h3><p class="hint" style="margin:0"><em>ไม่บังคับ</em> · ทีมงานจะคัดเลือกคนที่เล่าเรื่องโคราชได้ดีที่สุด จากข้อ "เรื่องของโคราชที่อยากให้คนทั้งประเทศรู้จัก"</p></div></div>'+
+  var h='<section class="card prize" id="prize"><div class="gift"><b>🎁</b><div><h3>รับเสื้ออวดเมืองโคราช</h3><p class="hint" style="margin:0"><em>ไม่บังคับ</em> · ทีมงานคัดเลือกเรื่องเล่าดีเด่นจากข้อด้านบน กรอกที่อยู่ไว้ เผื่อเรื่องของคุณได้รับเลือก</p></div></div>'+
    '<div class="yn"><label class="'+(P.join==='y'?'on':'')+'"><input type="radio" name="pjoin" value="y"'+(P.join==='y'?' checked':'')+'>ร่วมกิจกรรม</label><label class="'+(P.join==='n'?'on':'')+'"><input type="radio" name="pjoin" value="n"'+(P.join==='n'?' checked':'')+'>ไม่ร่วม ขอบคุณ</label></div>';
   if(P.join==='y'){
     h+='<p style="margin:12px 0 0;font-size:14.5px">กรอกชื่อและที่อยู่สำหรับส่งเสื้อ หากคุณได้รับรางวัล</p><div class="pf">';

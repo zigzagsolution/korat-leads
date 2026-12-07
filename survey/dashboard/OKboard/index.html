@@ -2591,10 +2591,10 @@ const CACHE={};
 const SOLOTXT=[['นับรวมคนในกลุ่มที่ค้างที่พักเดียวกับผู้ตอบ','นับเฉพาะผู้ตอบ'],['นับรวมคนที่มาด้วย','นับเฉพาะผู้ตอบ'],['รวมคนที่มาด้วย','เฉพาะผู้ตอบ'],['นับทุกคนที่มา','นับเฉพาะผู้ตอบ'],['คนทั้งกลุ่ม','ผู้ตอบ'],['รวมทั้งกลุ่ม','ของผู้ตอบ'],['รวมคนในกลุ่ม','เฉพาะผู้ตอบ']];
 // NUENG 8 Dec: one mode for the whole page (no per-card tabs). Cards that can't be counted for the group show a designed "คิดไม่ได้" panel.
 const NXI=`<svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#fff"/><circle cx="24" cy="23" r="7" fill="#003674"/><path d="M11 46c0-8 6-13 13-13s13 5 13 13" fill="#003674"/><circle cx="43" cy="25" r="6" fill="none" stroke="#9AA8C2" stroke-width="2.4" stroke-dasharray="3 3"/><path d="M33 47c0-7 4.5-11 10-11s10 4 10 11" fill="none" stroke="#9AA8C2" stroke-width="2.4" stroke-dasharray="3 3"/><circle cx="49" cy="15" r="8" fill="#D34016"/><path d="M45.5 15h7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>`;
-function nxCard(id,m){const C=CACHE[id], q=C&&C.r&&C.r.find(n=>n.nodeType===1&&n.querySelector&&(n.matches('.qc')||n.querySelector('.qc')));const qc=q&&(q.matches('.qc')?q:q.querySelector('.qc'));
+function nxCard(id,m,why){const C=CACHE[id], q=C&&C.r&&C.r.find(n=>n.nodeType===1&&n.querySelector&&(n.matches('.qc')||n.querySelector('.qc')));const qc=q&&(q.matches('.qc')?q:q.querySelector('.qc'));
   const qn=qc&&qc.querySelector('.qn')?qc.querySelector('.qn').textContent:'', h=qc&&qc.querySelector('h3')?qc.querySelector('h3').textContent:'';
   const t='ไม่สามารถแสดงค่าได้', w=m==='k'?'ข้อนี้เทียบยอด 200,000 ไม่ได้':'ข้อนี้คิดรวมคนที่มาด้วยไม่ได้';
-  return `<div class="qc nx"><div class="qn">${esc(qn)}</div><h3>${esc(h)}</h3><div class="nxb">${NXI}<div><b>${t}</b><span>${w} เพราะเป็นความเห็นหรือข้อมูลส่วนตัวของผู้ตอบ คนที่มาด้วยอาจไม่ได้คิดเหมือนกัน</span><small>ดูตัวเลขข้อนี้ได้ที่ “ผู้ตอบแบบสอบถาม”</small></div></div></div>`;}
+  return `<div class="qc nx"><div class="qn">${esc(qn)}</div><h3>${esc(h)}</h3><div class="nxb">${NXI}<div><b>${t}</b><span>${why||w+' เพราะเป็นความเห็นหรือข้อมูลส่วนตัวของผู้ตอบ คนที่มาด้วยอาจไม่ได้คิดเหมือนกัน'}</span><small>ดูตัวเลขข้อนี้ได้ที่ “${why?'รวมคนที่มาด้วย':'ผู้ตอบแบบสอบถาม'}”</small></div></div></div>`;}
 function show(box,m){const id=box.dataset.sid, base=box.dataset.base||'r';if(box.dataset.m===m)return;
   if(!CACHE[id])CACHE[id]={[base]:[...box.childNodes]};
   const C=CACHE[id];
@@ -2604,17 +2604,20 @@ function show(box,m){const id=box.dataset.sid, base=box.dataset.base||'r';if(box
     else if(base==='g'){h=m==='r'?withMode('s',()=>card(S_(id))):card(S_(id));if(m==='r')SOLOTXT.forEach(([a,b])=>{h=h.split(a).join(b);});}
     else h=withMode(m,()=>card(S_(id)));
     if(!box.dataset.fixed&&m!=='r'&&base!=='g'&&id!=='p2_7')h=h.split('จากผู้ตอบแบบสำรวจทั้งหมด').join(LBL[m]);
-    const t=document.createElement('div');t.innerHTML=h;if(m==='k'&&!box.dataset.fixed)kScale(t,base==='g'||id==='p2_7');C[m]=[...t.childNodes];}
+    let t=document.createElement('div');t.innerHTML=h;if(m==='k'&&!box.dataset.fixed){kScale(t,base==='g'||id==='p2_7');
+      const mx=Math.max(0,...[...t.textContent.matchAll(/≈\s*([\d,]+)/g)].map(x=>+x[1].replace(/,/g,'')));
+      if(mx>T200){t=document.createElement('div');t.innerHTML=nxCard(id,'k','ค่าในข้อนี้เกิน 200,000 เพราะ 1 คนตอบได้หลายวันหรือหลายกิจกรรม แท็บนี้ตั้งให้คนที่มารวม 200,000 คน จึงไม่มีค่าแสดง');}}
+    C[m]=[...t.childNodes];}
   box.replaceChildren(...C[m]);box.dataset.m=m;
   try{rdNum();}catch(e){}}
 const BOXES=[...document.querySelectorAll('#parts .bq')];
 BOXES.forEach(b=>{b.dataset.m=b.dataset.base||'r';});
 BOXES.filter(b=>b.dataset.m!=='r').forEach(b=>show(b,'r')); // page opens on "ผู้ตอบแบบสอบถาม" for every card
 const nF=BOXES.filter(b=>b.dataset.fixed).length, nOK=BOXES.length-nF;
-const MODES=[['r','ผู้ตอบแบบสอบถาม',nf(ORIG.length)+' คน','จริง'],['g','รวมคนที่มาด้วย',nf(exp().length)+' คน',''],['k','เทียบยอด 200,000','Visitation','ประมาณ']];
+const MODES=[['r','ผู้ตอบแบบสอบถาม',nf(ORIG.length)+' คน','จริง'],['g','รวมคนที่มาด้วย',nf(exp().length)+' คน',''],['k','เทียบยอด 200,000','คน','ประมาณ']];
 const MNOTE={r:`ทุกข้อนับเฉพาะคนที่ตอบเอง ${nf(ORIG.length)} คน · ตัวเลขจริงจากแบบสอบถาม`,
   g:`นับคนที่มาด้วยตามข้อ 2.7 รวม ${nf(exp().length)} คน (ให้คนที่มาด้วยตอบเหมือนผู้ตอบ) · คิดได้ ${nOK} ข้อ · อีก ${nF} ข้อเป็นความเห็นส่วนตัว คิดไม่ได้`,
-  k:`สัดส่วนจาก “รวมคนที่มาด้วย” × 200,000 Visitation (เป้า TOR) · ตัวเลข ≈ เป็นการประมาณขยายผล ไม่ใช่การนับจริง · คิดได้ ${nOK} ข้อ`};
+  k:`ให้คนที่มารวม 200,000 คน (ขยายจากสัดส่วน “รวมคนที่มาด้วย” · ประมาณ ไม่ใช่การนับจริง) · ค่าไหนเกิน 200,000 หรือคิดไม่ได้ จะไม่แสดง`};
 const g=document.createElement('div');g.className='bmode';g.id='bglob';
 g.innerHTML=`<div class="bms" role="tablist">${MODES.map(([k,t,n,b])=>`<button type="button" role="tab" data-m="${k}" aria-selected="${k==='r'}" class="${k==='r'?'on':''}"><span>${t}${b?`<em class="${k==='r'?'ok':''}">${b}</em>`:''}</span><b>${n}</b></button>`).join('')}</div>`;
 const gh=document.createElement('div');gh.className='bmh';gh.textContent='ดูทั้งหน้าแบบ (กดเลือก ทุกข้อในหน้าเปลี่ยนตาม)';
@@ -2626,7 +2629,7 @@ const old=document.querySelector('.bglob');if(old)old.remove();
 let RUN=0;
 const HT=document.getElementById('htitle'), HT0=HT?HT.innerHTML:'';
 const sub=t=>`<div style="font-size:.42em;font-weight:600;margin-top:6px;opacity:.92">${t}</div>`, lime=t=>`<span style="color:#D3FF34">${t}</span>`;
-function setHead(m){if(!HT)return;HT.innerHTML=m==='g'?`ผู้ตอบ + คนที่มาด้วย ${lime(nf(exp().length))} คน`+sub(`ผู้ตอบ ${nf(ORIG.length)} คน + คนที่มาด้วยตามข้อ 2.7 (ให้คนที่มาด้วยตอบเหมือนผู้ตอบ)`):m==='k'?`เทียบยอด ${lime('200,000')} Visitation`+sub('ประมาณขยายผลจากสัดส่วน “รวมคนที่มาด้วย” ตามเป้า TOR ไม่ใช่การนับจริง'):HT0;}
+function setHead(m){if(!HT)return;HT.innerHTML=m==='g'?`ผู้ตอบ + คนที่มาด้วย ${lime(nf(exp().length))} คน`+sub(`ผู้ตอบ ${nf(ORIG.length)} คน + คนที่มาด้วยตามข้อ 2.7 (ให้คนที่มาด้วยตอบเหมือนผู้ตอบ)`):m==='k'?`เทียบยอด ${lime('200,000')} คน`+sub('ให้คนที่มารวม 200,000 คน ขยายจากสัดส่วน “รวมคนที่มาด้วย” · ประมาณ ไม่ใช่การนับจริง'):HT0;}
 g.addEventListener('click',e=>{const b=e.target.closest('.bms button');if(!b)return;const m=b.dataset.m, msg=gn, my=++RUN;
   g.querySelectorAll('.bms button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);});
   document.body.dataset.bm=m;window.__BM=m;
@@ -2668,19 +2671,24 @@ function topRun(fn){if(TIN||window.__TOPM!=='r')return fn();TIN=1;try{return wit
 const TSOLO=SOLOTXT.concat([['ผู้ตอบ + คนที่มาด้วยตามข้อ 2.7','ผู้ตอบเท่านั้น']]);
 const TOPS=['visblock','econsec','grpsec','dailysec'];
 const topMsg=m=>m==='r'?`<b>แท็บผู้ตอบแบบสอบถาม</b> ตัวเลขจากแบบสอบถามนับเฉพาะผู้ตอบ ${nf(ORIG.length)} คน ไม่นับคนที่มาด้วย · ยอดจาก QR เช็กอิน โรงแรม และสลิป KORAT POINT เป็นข้อมูลจริงจากแหล่งอื่น เหมือนกันทุกแท็บ`
-  :m==='k'?`<b>แท็บเทียบยอด 200,000</b> ตัวเลขคน Visitation และค่าใช้จ่ายจากแบบสอบถาม ขยาย × ${KF().toFixed(2)} ให้คนที่มาทั้งหมด ≈ 200,000 คน (ประมาณ ไม่ใช่การนับจริง) · จำนวนผู้ตอบ และยอดจาก QR เช็กอิน โรงแรม สลิป เป็นข้อมูลจริง ไม่ขยาย`:'';
+  :m==='k'?`<b>แท็บเทียบยอด 200,000 คน</b> ให้คนที่มารวม 200,000 คน (ขยาย × ${KF().toFixed(2)} · ประมาณ ไม่ใช่การนับจริง) · ยอดจากโรงแรม และแผนลงทุน เป็นข้อมูลจริง ไม่ขยาย`:'';
 function topDecor(){const m=window.__TOPM||'g';TOPS.forEach(id=>{const sec=document.getElementById(id);if(!sec)return;
   if(m==='r'){const w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode()){if(t.parentElement&&t.parentElement.closest('.topm,script,style'))continue;let v=t.nodeValue;const v0=v;TSOLO.forEach(([a,b2])=>{v=v.split(a).join(b2);});if(v!==v0)t.nodeValue=v;}}
   let bn=sec.querySelector(':scope>.topm');const tx=topMsg(m);
   if(!tx){if(bn)bn.remove();return;}
   if(!bn){bn=document.createElement('div');const h=sec.querySelector(':scope>h2');if(h)h.after(bn);else sec.prepend(bn);}
-  bn.className='topm '+m;bn.innerHTML=tx;});}
+  bn.className='topm '+m;bn.innerHTML=tx;});
+  ['visblock','grpsec','dailysec'].forEach(id=>{const sec=document.getElementById(id);if(!sec)return;let p=sec.querySelector(':scope>.nxs');
+    if(m!=='k'){sec.classList.remove('kx');if(p)p.remove();return;}
+    sec.classList.add('kx');if(!p){p=document.createElement('div');p.className='nxs';const bn=sec.querySelector(':scope>.topm');(bn||sec.querySelector(':scope>h2')||sec.firstChild).after(p);}
+    p.innerHTML=`<div class="nxb">${NXI}<div><b>ไม่สามารถแสดงค่าได้</b><span>ส่วนนี้นับเป็น Visitation (1 คนมาได้หลายวัน ร่วมได้หลายกิจกรรม) ยอดจะเกิน 200,000 คน แท็บนี้จึงไม่มีค่าแสดง</span><small>ดูส่วนนี้ได้ที่ “ผู้ตอบแบบสอบถาม” หรือ “รวมคนที่มาด้วย”</small></div></div>`;});}
 function setTop(m){window.__TOPM=m;window.__TOPK=m==='k'?KF():1;window.__TOPNEW=1;
   try{topRun(()=>{topA();topB();});}catch(e){console.log('top',e);}finally{window.__TOPNEW=0;}
   const h=window.__HEAT;if(h&&!h.__w){const w=()=>topRun(h);w.__w=1;window.__HEAT=w;}
   try{topFix();}catch(e){}try{if(window.__CION&&typeof ciDayt==='function')ciDayt();}catch(e){}
   topDecor();}
 {const st2=document.createElement('style');st2.textContent=`.topm{margin:6px 0 14px;padding:9px 12px;border-radius:10px;font-size:12.5px;line-height:1.55}
+.vis.kx>*:not(h2):not(.topm):not(.nxs){display:none!important}.nxs{background:repeating-linear-gradient(135deg,#F6F8FC 0 12px,#F1F4FA 12px 24px);border:1.5px dashed #C9D2E3;border-radius:16px;padding:10px}
 .topm.r{background:#EAF6EF;border-left:3px solid #11703F;color:#123d27}.topm.k{background:#FFF4EE;border-left:3px solid #D34016;color:#4a2a1c}.topm b{color:#0b1a33}`;document.head.append(st2);}
 setTop('r');
 window.__BQ={exp,solo,withMode,show,kScale};

@@ -2171,7 +2171,7 @@ $('chk').innerHTML='<tr><th>#</th><th>LINE UID</th><th>ส่งเมื่อ<
  <div class="tlev"><span>จำนวนผู้ตอบแบบสำรวจรายวัน 20–29 พ.ย. 2569 (เวลาไทย)</span></div>`;})();
 
 function topA(){
- const KK=window.__TOPK||1, P=Math.round(R.reduce((a,r)=>a+peopleR(r),0)*KK), PD=Math.round(R.reduce((a,r)=>a+pdR(r),0)*KK), V=Math.round(R.reduce((a,r)=>a+visitR(r),0)*KK);
+ const KK=window.__TOPK||1, P=window.__TOPM==='r'?N:Math.round(R.reduce((a,r)=>a+peopleR(r),0)*KK),/* NUENG 8 Dec: respondents tab = 1 person per respondent (was 0.99) */ PD=Math.round(R.reduce((a,r)=>a+pdR(r),0)*KK), V=Math.round(R.reduce((a,r)=>a+visitR(r),0)*KK);
  const m1=P/N, m2=PD/P, m3=V/PD;
  const tile=(bg,k,v,u,x,s)=>`<div class="pp" style="background:${bg}">${x?`<div class="op">×</div><span class="x">${x}</span>`:'<span class="x">จุดเริ่มต้น</span>'}<div class="k">${k}</div><div class="n">${nf(v)}<small> ${u}</small></div><div class="s">${s}</div></div>`;
  visBlock({lead:'สามตัวเลขแยกกันชัด แต่คูณต่อกันได้พอดี: ผู้ตอบ 1 คน (1 LINE UID) พาคนในกลุ่มมา, คนแต่ละคนมาได้หลายวัน, และแต่ละวันร่วมได้หลายกิจกรรม · นับจากที่ติ๊กกิจกรรมรายวันในข้อ 4.1',
@@ -2625,7 +2625,7 @@ const BOXES=[...document.querySelectorAll('#parts .bq')];
 BOXES.forEach(b=>{b.dataset.m=b.dataset.base||'r';});
 BOXES.filter(b=>b.dataset.m!=='r').forEach(b=>show(b,'r')); // page opens on "ผู้ตอบแบบสอบถาม" for every card
 const nF=BOXES.filter(b=>b.dataset.fixed).length, nOK=BOXES.length-nF;
-const MODES=[['r','ผู้ตอบแบบสอบถาม',nf(ORIG.length)+' คน','จริง'],['g','รวมคนที่มาด้วย',nf(exp().length)+' คน',''],['k','เทียบยอด 200,000','คน','ประมาณ']];
+const MODES=[['r','ผู้ตอบแบบสอบถาม',nf(ORIG.length)+' คน','จริง'],['g','รวมคนที่มาด้วย',nf(exp().length)+' คน',''],['k','เทียบยอด','200,000 คน','ประมาณ']];
 const MNOTE={r:`ทุกข้อนับเฉพาะคนที่ตอบเอง ${nf(ORIG.length)} คน · ตัวเลขจริงจากแบบสอบถาม`,
   g:`นับคนที่มาด้วยตามข้อ 2.7 รวม ${nf(exp().length)} คน (ให้คนที่มาด้วยตอบเหมือนผู้ตอบ) · คิดได้ ${nOK} ข้อ · อีก ${nF} ข้อเป็นความเห็นส่วนตัว คิดไม่ได้`,
   k:`ให้คนที่มารวม 200,000 คน (ขยายจากสัดส่วน “รวมคนที่มาด้วย” · ประมาณ ไม่ใช่การนับจริง) · ค่าไหนเกิน 200,000 หรือคิดไม่ได้ จะไม่แสดง`};

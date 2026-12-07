@@ -61,6 +61,25 @@ main{padding:16px 16px 120px}
 .scale label{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:56px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;font-family:'Prompt',sans-serif;font-size:20px;font-weight:600;color:#45526a}
 .scale input{position:absolute;opacity:0;pointer-events:none}
 .scale label.on{background:var(--or);border-color:var(--or);color:#fff}
+.prize{border:2px solid var(--or);background:linear-gradient(180deg,#fff7f2,#fff)}
+.prize h3{margin:0 0 4px;font-size:19px}
+.prize .gift{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.prize .gift b{flex:0 0 52px;height:52px;border-radius:14px;background:var(--navy,#101c2c);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.yn label{display:flex;align-items:center;justify-content:center;min-height:52px;border:1.5px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;font-weight:600;text-align:center;padding:4px 8px}
+.yn input{position:absolute;opacity:0;pointer-events:none}
+.yn label.on{background:var(--or);border-color:var(--or);color:#fff}
+.pf{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.pf .w{grid-column:1/-1}
+.pf label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.pf input,.pf select{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;font:inherit;background:#fff;min-height:48px}
+.pf .bad input,.pf .bad select{border-color:#e5484d}
+.pf small{color:var(--mut);font-size:12.5px}
+.prize .rules{font-size:13.5px;color:var(--mut);margin:12px 0 0;padding-left:18px}
+.prize .rules li{margin:2px 0}
+.prize.err .pmsg{display:block}
+.pmsg{display:none;color:#e5484d;font-size:14px;margin-top:8px}
+@media(max-width:420px){.pf{grid-template-columns:1fr}}
 .scale-l{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);margin-top:6px}
 textarea{width:100%;min-height:110px;padding:12px;border:1.5px solid var(--line);border-radius:12px;font:inherit;resize:vertical}
 textarea:focus,.other:focus{outline:none;border-color:var(--or)}
@@ -98,11 +117,11 @@ if(TEST)document.getElementById('testbar').hidden=false;
 var SRC=(Q.get('src')||'').slice(0,40);
 
 // ---------- questions (NUENG's 4-step outline, 2026-12-07) ----------
-var CH_KNOW=[
- ['fb','Facebook อวดเมืองโคราช'],['ig','Instagram / TikTok อวดเมืองโคราช'],['line','LINE KORAT POINT'],
- ['news','เพจข่าว / สื่อท้องถิ่นโคราช'],['media','ข่าวทีวี / เว็บข่าว'],['kol','อินฟลูเอนเซอร์ / KOL'],
- ['ooh','ป้ายโฆษณา / จอ LED ในเมือง'],['oohout','ป้ายนอกจังหวัด / สนามบิน / BTS'],['flyer','ใบปลิว / รถแห่ประชาสัมพันธ์'],
- ['wom','เพื่อน / ครอบครัวบอก'],['pass','เห็นเองตอนผ่านพื้นที่จัดงาน'],['oth','อื่นๆ']];
+var CH_KNOW=[ // keys + wording = survey v3 p3_1 (for cross-check); lnews, pass are new this round
+ ['web','เว็บไซต์งาน'],['fb','Facebook อวดเมืองโคราช'],['ig','Instagram อวดเมืองโคราช'],['tt','TikTok อวดเมืองโคราช'],['yt','YouTube'],['line','LINE KORAT POINT'],
+ ['banner','Banner / โฆษณาออนไลน์'],['news','ข่าวออนไลน์ / Podcast'],['lnews','เพจข่าว / สื่อท้องถิ่นโคราช'],['live','Live Streaming'],['influencer','อินฟลูเอนเซอร์ / ครีเอเตอร์'],
+ ['tv','โทรทัศน์ (TVC / ข่าว)'],['radio','วิทยุ'],['paper','หนังสือพิมพ์'],['billboard','ป้ายโฆษณา / Billboard / Transit Media'],['caravan','รถแห่ / Caravan'],['flyer','ใบปลิว / โปสเตอร์'],
+ ['wom','บอกเล่า / เพื่อนแนะนำ'],['agency','บริษัทนำเที่ยว'],['pass','เห็นเองตอนผ่านพื้นที่จัดงาน'],['oth','อื่นๆ',1]];
 var STEPS=[
  {n:'ข้อมูลผู้ตอบ',d:'ทุกคนตอบ · 3 ข้อ',qs:[
   {id:'home',t:'คุณอาศัยอยู่ที่ไหน',k:'one',o:[['city','อำเภอเมืองนครราชสีมา'],['korat','อำเภออื่นในจังหวัดนครราชสีมา'],['isan','จังหวัดอื่นในภาคอีสาน'],['bkk','กรุงเทพฯ และปริมณฑล'],['th','จังหวัดอื่นในภาคอื่น'],['abroad','ต่างประเทศ']]},
@@ -114,12 +133,12 @@ var STEPS=[
   {id:'ch',t:'คุณทราบเรื่องงานจากช่องทางไหน',k:'many',o:CH_KNOW,show:function(A){return A.know&&A.know!=='no'}},
   {id:'chtop',t:'ช่องทางไหนทำให้คุณอยากไปงานมากที่สุด',k:'one',dyn:'ch',extra:[['none','ไม่มีช่องทางไหนทำให้อยากไป']],show:function(A){return A.know&&A.know!=='no'&&(A.ch||[]).length}},
   {id:'und',t:'คุณเข้าใจแนวคิดของงานอวดเมืองโคราชมากแค่ไหน',k:'scale',lo:'ไม่เข้าใจเลย',hi:'เข้าใจมาก'},
-  {id:'msg',t:'คุณคิดว่างานนี้ต้องการสื่อเรื่องอะไรมากที่สุด',k:'one',o:[['pride','อวดของดีและอัตลักษณ์ของโคราชให้คนรู้จัก'],['city','ชวนคนมาเที่ยว / ใช้โคราชเป็นเมืองจัดงานและเทศกาล'],['econ','กระตุ้นรายได้ร้านค้าและเศรษฐกิจในเมือง'],['street','วัฒนธรรมสตรีท ดนตรี และคนรุ่นใหม่ (K-BATTLE)'],['loy','งานรื่นเริงช่วงลอยกระทงทั่วไป'],['dk','ไม่แน่ใจ']]}
+  {id:'msg',t:'คุณคิดว่างานนี้ต้องการสื่อเรื่องอะไรมากที่สุด',k:'one',o:[['pride','อวดของดีและอัตลักษณ์ของโคราชให้คนรู้จัก'],['city','ชวนคนมาเที่ยว / ใช้โคราชเป็นเมืองจัดงานและเทศกาล'],['econ','กระตุ้นรายได้ร้านค้าและเศรษฐกิจในเมือง'],['street','วัฒนธรรมสตรีท ดนตรี และคนรุ่นใหม่ (K-BATTLE)'],['tour','แนะนำสถานที่ท่องเที่ยวรอบเมืองโคราชแบบเจาะลึก'],['loy','งานรื่นเริงช่วงลอยกระทงทั่วไป'],['dk','ไม่แน่ใจ']]}
  ]},
  {n:'ประสบการณ์ในงาน',d:'สำหรับคนที่ได้ไปงาน',show:function(A){return A.know==='went'},qs:[
   {id:'join',t:'คุณมีส่วนร่วมกับงานแบบไหนบ้าง',k:'many',o:[['walk','เดินชมงาน / ถ่ายรูป'],['show','ชมคอนเสิร์ต / การแสดง'],['act','ร่วมกิจกรรม K-BATTLE / เวิร์กช็อป'],['eat','กินดื่ม / ซื้อของจากร้านในงาน'],['kp','สแกน QR เช็กอิน / สะสมแต้ม KORAT POINT'],['vend','เป็นร้านค้า / ผู้ออกร้านในงาน'],['crew','เป็นทีมงาน / อาสาสมัคร / ผู้แสดง'],['oth','อื่นๆ',1]]},
   {id:'codesign',t:'คุณเห็นด้วยแค่ไหนว่า "คนในพื้นที่ได้มีส่วนร่วมออกแบบงานนี้"',k:'scale',lo:'ไม่เห็นด้วยเลย',hi:'เห็นด้วยมาก'},
-  {id:'spend',t:'ตลอดเทศกาล คุณใช้จ่ายในงานและย่านที่จัดงานรวมประมาณเท่าไร (ต่อคน)',k:'one',two:1,o:[['0','ไม่ได้ใช้จ่าย'],['200','ไม่เกิน 200 บาท'],['500','201–500 บาท'],['1000','501–1,000 บาท'],['2000','1,001–2,000 บาท'],['5000','2,001–5,000 บาท'],['5001','มากกว่า 5,000 บาท']]},
+  {id:'spend',t:'ตลอดเทศกาล คุณใช้จ่ายในงานและย่านที่จัดงานรวมประมาณเท่าไร (ต่อคน)',k:'one',two:1,o:[['0','ไม่ได้ใช้จ่าย'],['100-400','100–400 บาท'],['500-900','500–900 บาท'],['1,000-1,400','1,000–1,400 บาท'],['1,500-1,900','1,500–1,900 บาท'],['2,000-3,000','2,000–3,000 บาท'],['>3000','มากกว่า 3,000 บาท']]},
   {id:'sales',t:'ยอดขายของร้านคุณช่วงงาน เทียบกับช่วงปกติ',k:'one',two:1,o:[['down','ลดลง'],['same','พอๆ เดิม'],['20','เพิ่มขึ้น 1–20%'],['50','เพิ่มขึ้น 21–50%'],['100','เพิ่มขึ้น 51–100%'],['x2','มากกว่า 2 เท่า']],show:function(A){return A.job==='shop'||(A.join||[]).indexOf('vend')>-1}},
   {id:'best',t:'คุณประทับใจอะไรในงานมากที่สุด',k:'one',o:[['vibe','บรรยากาศ / การตกแต่งเมือง'],['show','คอนเสิร์ต / การแสดง'],['kb','กิจกรรม K-BATTLE'],['food','อาหารและร้านค้าท้องถิ่น'],['know','ได้รู้จักของดีโคราชมากขึ้น'],['org','การจัดการพื้นที่ / การเดินทางสะดวก'],['oth','อื่นๆ',1]]}
  ]},
@@ -133,13 +152,13 @@ var STEPS=[
   {id:'story',t:'มีเรื่องอะไรของโคราช ที่อยากให้คนทั้งประเทศรู้จัก แต่ยังไม่เคยถูกนำเสนอ',k:'text',opt:1,ph:'เช่น ของกิน สถานที่ ประวัติศาสตร์ ผู้คน หรือเรื่องเล่าของเมือง'}
  ]}
 ];
-var KIND={one:'เลือก 1 ข้อ',many:'เลือกได้หลายข้อ',scale:'ให้คะแนน 1–5',text:'พิมพ์ตอบ'};
+var KIND={one:'เลือก 1 ข้อ',many:'เลือกได้หลายข้อ',scale:'ให้คะแนน 5 (มากที่สุด) ถึง 1 (น้อยที่สุด)',text:'พิมพ์ตอบ'};
 
 // ---------- state ----------
-var S={A:{},i:-1,sid:'',sent:false};
+var S={A:{},P:{},i:-1,sid:'',sent:false};
 try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.A)S=o;}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-var A=S.A;
+var A=S.A;if(!S.P)S.P={};var P=S.P;
 function vis(x){return !x.show||x.show(A)}
 function steps(){return STEPS.filter(vis)}
 function qsOf(st){return st.qs.filter(vis)}
@@ -164,12 +183,47 @@ function renderQ(q,n){
     var hasOther=optList(q).some(function(o){return o[2]});
     if(hasOther){var showO=q.k==='one'?cur==='oth':(cur||[]).indexOf('oth')>-1;h+='<input class="other" data-o="'+q.id+'" placeholder="โปรดระบุ" maxlength="200" value="'+esc(A[q.id+'_oth']||'')+'"'+(showO?'':' hidden')+'>';}
   }else if(q.k==='scale'){
-    h+='<div class="scale">';for(var v=1;v<=5;v++)h+='<label class="'+(A[q.id]===v?'on':'')+'"><input type="radio" name="'+q.id+'" value="'+v+'"'+(A[q.id]===v?' checked':'')+'>'+v+'</label>';
-    h+='</div><div class="scale-l"><span>1 = '+esc(q.lo)+'</span><span>5 = '+esc(q.hi)+'</span></div>';
+    h+='<div class="scale">';for(var v=5;v>=1;v--)h+='<label class="'+(A[q.id]===v?'on':'')+'"><input type="radio" name="'+q.id+'" value="'+v+'"'+(A[q.id]===v?' checked':'')+'>'+v+'</label>';
+    h+='</div><div class="scale-l"><span>5 = '+esc(q.hi)+'</span><span>1 = '+esc(q.lo)+'</span></div>';
   }else{
     h+='<textarea data-t="'+q.id+'" maxlength="1000" placeholder="'+esc(q.ph||'')+'">'+esc(A[q.id]||'')+'</textarea>';
   }
   return h+'<div class="emsg">กรุณาตอบข้อนี้</div></section>';
+}
+var PF=[['fn','ชื่อ',''],['ln','นามสกุล',''],['tel','เบอร์โทร','tel'],['size','ไซซ์เสื้อ','size'],['addr','บ้านเลขที่ / หมู่ / ซอย / ถนน','w'],['sub','ตำบล / แขวง',''],['dist','อำเภอ / เขต',''],['prov','จังหวัด',''],['zip','รหัสไปรษณีย์','zip']];
+var SIZES=['S','M','L','XL','2XL','3XL'];
+function pOk(k){var v=(P[k]||'').trim();if(k==='tel')return /^0\d{8,9}$/.test(v.replace(/\D/g,''));if(k==='zip')return /^\d{5}$/.test(v);return v.length>0}
+function renderPrize(){
+  var h='<section class="card prize" id="prize"><div class="gift"><b>🎁</b><div><h3>ร่วมลุ้นรับเสื้ออวดเมืองโคราช</h3><p class="hint" style="margin:0"><em>ไม่บังคับ</em> · ตอบแบบสอบถามครบแล้วร่วมลุ้นได้เลย</p></div></div>'+
+   '<div class="yn"><label class="'+(P.join==='y'?'on':'')+'"><input type="radio" name="pjoin" value="y"'+(P.join==='y'?' checked':'')+'>ร่วมลุ้น</label><label class="'+(P.join==='n'?'on':'')+'"><input type="radio" name="pjoin" value="n"'+(P.join==='n'?' checked':'')+'>ไม่ร่วม ขอบคุณ</label></div>';
+  if(P.join==='y'){
+    h+='<p style="margin:12px 0 0;font-size:14.5px">กรอกชื่อและที่อยู่สำหรับส่งเสื้อ หากคุณได้รับรางวัล</p><div class="pf">';
+    PF.forEach(function(f){
+      var k=f[0],cls=(f[2]==='w'?'w':'')+(P._chk&&!pOk(k)?' bad':'');
+      h+='<div class="'+cls+'"><label for="p_'+k+'">'+f[1]+'</label>';
+      if(f[2]==='size'){h+='<select id="p_'+k+'" data-p="'+k+'"><option value="">เลือกไซซ์</option>'+SIZES.map(function(z){return '<option'+(P.size===z?' selected':'')+'>'+z+'</option>'}).join('')+'</select>'}
+      else h+='<input id="p_'+k+'" data-p="'+k+'" value="'+esc(P[k]||'')+'" maxlength="'+(f[2]==='w'?160:60)+'"'+(f[2]==='tel'?' type="tel" inputmode="numeric" autocomplete="tel" placeholder="08x-xxx-xxxx"':f[2]==='zip'?' inputmode="numeric" maxlength="5" autocomplete="postal-code"':'')+'>';
+      h+='</div>';
+    });
+    h+='</div>'+
+     '<label class="consent'+(P._chk&&!P.ok?' bad':'')+'" style="'+(P._chk&&!P.ok?'border-color:#e5484d':'')+'"><input type="checkbox" id="pok"'+(P.ok?' checked':'')+'><span>ยินยอมให้ใช้ชื่อ เบอร์โทร และที่อยู่นี้ เพื่อจับรางวัล ติดต่อ และจัดส่งของรางวัลเท่านั้น</span></label>'+
+     '<ul class="rules"><li>ชื่อและที่อยู่เก็บแยกจากคำตอบแบบสอบถาม ไม่นำไปผูกกับคำตอบของคุณ</li><li>1 คน ร่วมลุ้นได้ 1 ครั้ง ทีมงานจะโทรแจ้งผู้ได้รับรางวัลก่อนจัดส่ง</li><li>ลบข้อมูลทั้งหมดเมื่อส่งของรางวัลเสร็จ ไม่ใช้เพื่อการขายหรือส่งต่อผู้อื่น</li></ul>'+
+     '<div class="pmsg">กรุณากรอกช่องที่เป็นกรอบแดงให้ครบ และติ๊กยินยอม</div>';
+  }
+  return h+'</section>';
+}
+function bindPrize(){
+  main.querySelectorAll('input[name=pjoin]').forEach(function(el){el.onchange=function(){P.join=el.value;save();var y=window.scrollY;render();window.scrollTo(0,y)}});
+  main.querySelectorAll('[data-p]').forEach(function(el){var ev=el.tagName==='SELECT'?'onchange':'oninput';el[ev]=function(){P[el.dataset.p]=el.value.slice(0,160);save();var w=el.parentNode;if(P._chk){w.classList.toggle('bad',!pOk(el.dataset.p));clearErr()}}});
+  var c=$('pok');if(c)c.onchange=function(){P.ok=c.checked;save();if(P._chk){c.parentNode.style.borderColor=c.checked?'':'#e5484d';clearErr()}};
+}
+function allPrizeOk(){return !!P.ok&&PF.every(function(f){return pOk(f[0])})}
+function clearErr(){var e=$('prize');if(e&&allPrizeOk())e.classList.remove('err')}
+function prizeValid(){
+  if(P.join!=='y')return true;
+  P._chk=1;save();var ok=allPrizeOk();
+  if(!ok){var y=window.scrollY;render();window.scrollTo(0,y);$('prize').classList.add('err');$('prize').scrollIntoView({behavior:'smooth',block:'start'})}
+  return ok;
 }
 function count(){var c=0;steps().forEach(function(s){c+=qsOf(s).length});return c}
 function render(){
@@ -180,7 +234,7 @@ function render(){
     main.innerHTML='<section class="card intro"><h2 style="margin:0 0 6px;font-size:20px">ขอเวลา 3–4 นาที</h2>'+
      '<div class="meta"><span class="chip">4 ขั้น</span><span class="chip">ส่วนใหญ่เป็นการกดเลือก</span><span class="chip">ไม่ต้องเข้าสู่ระบบ</span></div>'+
      '<p>ไม่ว่าคุณจะได้ไปงานหรือไม่ได้ไป คำตอบของคุณช่วยให้การจัดเทศกาลของเมืองครั้งต่อไปดีขึ้น</p>'+
-     '<p style="font-size:14px;color:var(--mut)">ข้อมูลที่ได้ใช้เพื่อประเมินผลและวางแผนพัฒนาเทศกาลเท่านั้น สรุปเป็นภาพรวม ไม่เปิดเผยรายบุคคล และไม่ถามชื่อหรือเบอร์โทร ตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA) ท่านเลือกไม่ตอบข้อใดก็ได้</p>'+
+     '<p style="font-size:14px;color:var(--mut)">ข้อมูลที่ได้ใช้เพื่อประเมินผลและวางแผนพัฒนาเทศกาลเท่านั้น สรุปเป็นภาพรวม ไม่เปิดเผยรายบุคคล ไม่ต้องใส่ชื่อหรือเบอร์โทร (ยกเว้นผู้ที่เลือกร่วมลุ้นของรางวัลตอนท้าย ซึ่งเก็บแยกจากคำตอบ) ตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA) ท่านเลือกไม่ตอบข้อใดก็ได้</p>'+
      '<label class="consent"><input type="checkbox" id="ok"'+(A._ok?' checked':'')+'><span>ข้าพเจ้ายินยอมให้เก็บและใช้ข้อมูลตามวัตถุประสงค์ข้างต้น</span></label></section>';
     next.disabled=!A._ok;
     $('ok').onchange=function(){A._ok=this.checked;next.disabled=!A._ok;save()};
@@ -193,12 +247,13 @@ function render(){
   $('pbar').style.width=Math.round(before/tot*100)+'%';
   var h='<div class="stephd"><span class="stepno">'+(S.i+1)+'</span><h2>'+esc(st.n)+'<small>'+esc(st.d)+'</small></h2></div>';
   qsOf(st).forEach(function(q,k){h+=renderQ(q,before+k+1)});
+  var last=S.i===ss.length-1;if(last)h+=renderPrize();
   main.innerHTML=h;
   back.hidden=false;next.disabled=false;next.textContent=S.i===ss.length-1?'ส่งคำตอบ':'ถัดไป';
-  bind(st);
+  bind(st);if(last)bindPrize();
 }
 function bind(st){
-  main.querySelectorAll('input[type=radio],input[type=checkbox]').forEach(function(el){
+  main.querySelectorAll('section.q input[type=radio],section.q input[type=checkbox]').forEach(function(el){
     el.onchange=function(){
       var q=find(el.name);if(!q)return;
       if(q.k==='scale'){A[q.id]=+el.value}
@@ -226,25 +281,35 @@ function clean(){ // keep only answers to questions that were shown
   var out={};steps().forEach(function(s){qsOf(s).forEach(function(q){if(A[q.id]!==undefined){out[q.id]=A[q.id];if(A[q.id+'_oth'])out[q.id+'_oth']=A[q.id+'_oth']}})});
   out.path=A.know;if(SRC)out.src=SRC;return out;
 }
+function rid(){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)}
+function post(form,sid,answers){
+  return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sid:sid,uid:'',form:form,lang:'th',test:TEST,answers:answers})})
+   .then(function(r){if(!r.ok)throw new Error('http '+r.status)});
+}
 function submit(){
   next.disabled=true;next.textContent='กำลังส่ง…';
-  if(!S.sid)S.sid=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);save();
-  var body=JSON.stringify({sid:S.sid,uid:'',form:FORM,lang:'th',test:TEST,answers:clean()});
-  fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:body}).then(function(r){
-    if(!r.ok)throw new Error('http '+r.status);S.sent=true;save();render();window.scrollTo(0,0);
+  if(!S.sid)S.sid=rid();save();
+  var p=S.mainSent?Promise.resolve():post(FORM,S.sid,clean()).then(function(){S.mainSent=true;save()});
+  p.then(function(){
+    if(P.join!=='y'||S.prizeSent)return;
+    // prize entry: separate record with its own id, never linked to the answers
+    var e={};PF.forEach(function(f){e[f[0]]=(P[f[0]]||'').trim()});e.tel=e.tel.replace(/\D/g,'');e.consent=true;
+    return post(FORM+'-prize',rid(),e).then(function(){S.prizeSent=true});
+  }).then(function(){
+    S.joined=P.join==='y';S.P={};P=S.P;S.sent=true;save();render();window.scrollTo(0,0);
   }).catch(function(){next.disabled=false;next.textContent='ส่งอีกครั้ง';alertBox()});
 }
 function alertBox(){var d=document.createElement('section');d.className='card';d.style.borderColor='#e5484d';d.innerHTML='ส่งไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ตแล้วกด "ส่งอีกครั้ง" (คำตอบยังอยู่ครบ)';main.appendChild(d);d.scrollIntoView({behavior:'smooth'})}
 function renderDone(){
   $('prog').hidden=true;$('nav').hidden=true;
-  main.innerHTML='<section class="card done"><div class="ok">✓</div><h2>ขอบคุณมากครับ/ค่ะ</h2><p>ได้รับคำตอบของคุณแล้ว คำตอบนี้จะช่วยให้เทศกาลของโคราชครั้งต่อไปดีขึ้น</p></section>'+
+  main.innerHTML='<section class="card done"><div class="ok">✓</div><h2>ขอบคุณมากครับ/ค่ะ</h2><p>ได้รับคำตอบของคุณแล้ว คำตอบนี้จะช่วยให้เทศกาลของโคราชครั้งต่อไปดีขึ้น</p>'+(S.joined?'<p style="background:#fff7f2;border-radius:12px;padding:10px 12px">🎁 ชื่อของคุณอยู่ในรายชื่อร่วมลุ้นรับเสื้อแล้ว ทีมงานจะโทรแจ้งหากคุณได้รับรางวัล</p>':'')+'</section>'+
    '<p class="foot">อวดเมืองโคราช · City Expo Korat</p>';
 }
 next.onclick=function(){
   var ss=steps();
   if(S.i<0){if(!A._ok)return;S.i=0;save();render();window.scrollTo(0,0);return}
   if(!validate(ss[S.i]))return;
-  if(S.i===ss.length-1){submit();return}
+  if(S.i===ss.length-1){if(!prizeValid())return;submit();return}
   S.i++;save();render();window.scrollTo(0,0);
 };
 back.onclick=function(){S.i--;save();render();window.scrollTo(0,0)};

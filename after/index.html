@@ -77,12 +77,17 @@ main{padding:16px 16px 120px}
 .prize.err .pmsg{display:block}
 .pmsg{display:none;color:#e5484d;font-size:14px;margin-top:8px}
 @media(max-width:420px){.pf{grid-template-columns:1fr}}
-.q.feat{border:2px solid var(--or);background:linear-gradient(180deg,#fff4ec,#fff 60%);padding-top:0;overflow:hidden}
+.feat{border:2px solid var(--or);background:linear-gradient(180deg,#fff4ec,#fff 60%);padding-top:0;overflow:hidden}
 .ribbon{display:flex;gap:10px;align-items:center;margin:0 -16px 14px;padding:12px 16px;background:#1d3a7c;color:#fff}
 .ribbon b{font-size:26px;line-height:1}
 .ribbon strong{display:block;font-family:'Prompt',sans-serif;font-size:17px;color:#ffd24a}
 .ribbon span{font-size:13.5px;color:#dfe6f0}
-.q.feat textarea{min-height:140px;border-color:#f3b89e;background:#fff}
+.story-in{margin-top:14px}
+.story-in .slab{display:block;font-weight:600;margin-bottom:6px}
+.story-in .req{color:#e5484d}.story-in .opt{color:var(--mut);font-weight:400;font-size:14px}
+.story-in.err textarea{border-color:#e5484d}
+.story-in.err .emsg{display:block}
+.feat textarea{min-height:140px;border-color:#f3b89e;background:#fff}
 .scale-l{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);margin-top:6px}
 textarea{width:100%;min-height:110px;padding:12px;border:1.5px solid var(--line);border-radius:12px;font:inherit;resize:vertical}
 textarea:focus,.other:focus{outline:none;border-color:var(--or)}
@@ -193,11 +198,17 @@ function renderQ(q,n){
 var PF=[['fn','ชื่อ',''],['ln','นามสกุล',''],['tel','เบอร์โทร','tel'],['size','ไซซ์เสื้อ','size'],['addr','บ้านเลขที่ / หมู่ / ซอย / ถนน','w'],['sub','ตำบล / แขวง',''],['dist','อำเภอ / เขต',''],['prov','จังหวัด',''],['zip','รหัสไปรษณีย์','zip']];
 var SIZES=['S','M','L','XL','2XL','3XL'];
 function pOk(k){var v=(P[k]||'').trim();if(k==='tel')return /^0\d{8,9}$/.test(v.replace(/\D/g,''));if(k==='zip')return /^\d{5}$/.test(v);return v.length>0}
-function renderPrize(){
-  var h='<section class="card prize" id="prize"><div class="gift"><b>🎁</b><div><h3>รับเสื้ออวดเมืองโคราช</h3><p class="hint" style="margin:0"><em>ไม่บังคับ</em> · ทีมงานคัดเลือกเรื่องเล่าดีเด่นจากข้อด้านบน กรอกที่อยู่ไว้ เผื่อเรื่องของคุณได้รับเลือก</p></div></div>'+
-   '<div class="yn"><label class="'+(P.join==='y'?'on':'')+'"><input type="radio" name="pjoin" value="y"'+(P.join==='y'?' checked':'')+'>ร่วมกิจกรรม</label><label class="'+(P.join==='n'?'on':'')+'"><input type="radio" name="pjoin" value="n"'+(P.join==='n'?' checked':'')+'>ไม่ร่วม ขอบคุณ</label></div>';
+function renderPrize(n){
+  var sq=find('story'),sv=A.story||'';
+  var h='<section class="card prize feat" id="prize"><div class="ribbon"><b>🏆</b><div><strong>รางวัลเรื่องเล่าดีเด่น</strong><span>เรื่องที่ทีมงานคัดเลือก รับเสื้ออวดเมืองโคราช</span></div></div>'+
+   '<h3>'+n+'. อยากร่วมสนุก ส่งเรื่องเล่าของโคราชไหม</h3><p class="hint"><em>เลือก 1 ข้อ</em> · ไม่บังคับ</p>'+
+   '<div class="yn"><label class="'+(P.join==='y'?'on':'')+'"><input type="radio" name="pjoin" value="y"'+(P.join==='y'?' checked':'')+'>ร่วมสนุก</label><label class="'+(P.join==='n'?'on':'')+'"><input type="radio" name="pjoin" value="n"'+(P.join==='n'?' checked':'')+'>ไม่ร่วม ขอบคุณ</label></div>';
+  if(P.join){
+    h+='<div class="q story-in" id="q_story"><label class="slab" for="st_ta">'+esc(sq.t)+(P.join==='y'?' <span class="req">*</span>':' <span class="opt">(ไม่บังคับ)</span>')+'</label>'+
+      '<textarea id="st_ta" data-t="story" maxlength="1000" placeholder="'+esc(sq.ph)+'">'+esc(sv)+'</textarea><div class="emsg">กรุณาเขียนเรื่องเล่าเพื่อร่วมสนุก</div></div>';
+  }
   if(P.join==='y'){
-    h+='<p style="margin:12px 0 0;font-size:14.5px">กรอกชื่อและที่อยู่สำหรับส่งเสื้อ หากคุณได้รับรางวัล</p><div class="pf">';
+    h+='<p style="margin:14px 0 0;font-size:14.5px;font-weight:600">ที่อยู่สำหรับส่งเสื้อ หากเรื่องของคุณได้รับเลือก</p><div class="pf">';
     PF.forEach(function(f){
       var k=f[0],cls=(f[2]==='w'?'w':'')+(P._chk&&!pOk(k)?' bad':'');
       h+='<div class="'+cls+'"><label for="p_'+k+'">'+f[1]+'</label>';
@@ -246,8 +257,9 @@ function render(){
   var tot=count();$('pnum').textContent='ข้อ '+(before+1)+'–'+(before+qsOf(st).length)+' จาก '+tot;
   $('pbar').style.width=Math.round(before/tot*100)+'%';
   var h='<div class="stephd"><span class="stepno">'+(S.i+1)+'</span><h2>'+esc(st.n)+'<small>'+esc(st.d)+'</small></h2></div>';
-  qsOf(st).forEach(function(q,k){h+=renderQ(q,before+k+1)});
-  var last=S.i===ss.length-1;if(last)h+=renderPrize();
+  var last=S.i===ss.length-1,sn=0;
+  qsOf(st).forEach(function(q,k){if(q.id==='story'){sn=before+k+1;return}h+=renderQ(q,before+k+1)});
+  if(last)h+=renderPrize(sn);
   main.innerHTML=h;
   back.hidden=false;next.disabled=false;next.textContent=S.i===ss.length-1?'ส่งคำตอบ':'ถัดไป';
   bind(st);if(last)bindPrize();
@@ -272,7 +284,7 @@ function find(id){for(var i=0;i<STEPS.length;i++)for(var j=0;j<STEPS[i].qs.lengt
 function answered(q){var v=A[q.id];if(q.opt)return true;if(q.k==='many')return v&&v.length>0;if(q.k==='text')return v&&v.trim();return v!==undefined&&v!==''}
 function validate(st){
   var bad=null;
-  qsOf(st).forEach(function(q){var el=$('q_'+q.id),ok=answered(q);el.classList.toggle('err',!ok);if(!ok&&!bad)bad=el});
+  qsOf(st).forEach(function(q){var el=$('q_'+q.id),ok=answered(q);if(!el)return;el.classList.toggle('err',!ok);if(!ok&&!bad)bad=el});
   if(bad){bad.scrollIntoView({behavior:'smooth',block:'start'});return false}
   return true;
 }

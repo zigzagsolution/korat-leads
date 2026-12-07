@@ -2184,12 +2184,14 @@ function topA(){
   main:V,note:'ยอดรวม = ทุกแหล่งบวกกัน'});
  // daily vs target
  const byD={}; R.forEach(r=>Object.entries(dd(r)).forEach(([d,x])=>{const o=byD[d]||(byD[d]={v:0,p:0,r:0});o.v+=x.a.reduce((b,k)=>b+aPeople(x,k),0);o.p+=(+x.p||1);o.r++;}));
- Object.values(byD).forEach(o=>{o.v=Math.round(o.v*KK);o.p=Math.round(o.p*KK);});
+ Object.values(byD).forEach(o=>{o.v=Math.round(o.v*KK);o.v0=o.v;o.p=Math.round(o.p*KK);});
  const WK={20:1,21:1,22:1,27:1,28:1,29:1};
+ /* NUENG 8 Dec: survey 4.1 per day, scaled by one ratio so all days add up to the tab's Visitation total */
+ window.__DAYR=()=>{const DK=DAYS.map(([d])=>d).filter(d=>byD[d]&&d<=DATA_TO), S=DK.reduce((a,d)=>a+byD[d].v0,0), T=dTarget(), f=T&&S?T/S:1;let acc=0;DK.forEach((d,j)=>{const o=byD[d];o.v=j===DK.length-1&&T&&S?T-acc:Math.round(o.v0*f);acc+=o.v;});
  $('dayt').innerHTML='<div class="dt">'+DAYS.map(([d,w])=>{const o=byD[d], t=TGT[d], fut=d>DATA_TO;
-   return `<div><b>${w} ${d}</b></div><div class="bar">${o?`<i class="${WK[d]?'wk':''}" style="width:${Math.min(100,o.v/t*100).toFixed(1)}%"></i>`:''}</div><div class="v ${o?'':'z'}">${o?`<b>${nf(o.v)}</b><small>${nf(o.r)} ผู้ตอบ · ${nf(o.p)} คน-วัน</small>`:(fut?'ยังไม่ถึงวัน':'ไม่มีผู้ตอบ')}</div>`;}).join('')+'</div><div class="leg" style="margin-top:10px">แท่งสีส้ม = สุดสัปดาห์ · แท่งสีเขียว = วันธรรมดา · % = เฉพาะแบบสำรวจเทียบเป้ารวมของวันนั้น</div>';
+   return `<div><b>${w} ${d}</b></div><div class="bar">${o?`<i class="${WK[d]?'wk':''}" style="width:${Math.min(100,o.v/t*100).toFixed(1)}%"></i>`:''}</div><div class="v ${o?'':'z'}">${o?`<b>${nf(o.v)}</b><small>${nf(o.r)} ผู้ตอบ · ${nf(o.p)} คน-วัน</small>`:(fut?'ยังไม่ถึงวัน':'ไม่มีผู้ตอบ')}</div>`;}).join('')+'</div><div class="leg" style="margin-top:10px">แท่งสีส้ม = สุดสัปดาห์ · แท่งสีเขียว = วันธรรมดา · % = เฉพาะแบบสำรวจเทียบเป้ารวมของวันนั้น</div>';};window.__DAYR();
  // heatmap activity x day
- window.__HEAT=()=>{const M={}; R.forEach(r=>Object.entries(dd(r)).forEach(([d,x])=>x.a.forEach(k=>{M[k]=M[k]||{};M[k][d]=(M[k][d]||0)+aPeople(x,k);})));{const K2=window.__TOPK||1;if(K2!==1)Object.values(M).forEach(m=>Object.keys(m).forEach(d=>{m[d]=Math.round(m[d]*K2);}));}if(typeof ciActs==='function')(typeof CI_DAYS!=='undefined'?CI_DAYS:[27,28,29]).forEach(d=>{const c=ciActs(d);if(!c)return;Object.keys(M).forEach(k=>{if(M[k][d]!=null)delete M[k][d];});Object.entries(c.m).forEach(([k,v])=>{M[k]=M[k]||{};M[k][d]=v;});});
+ window.__HEAT=()=>{const M={}; R.forEach(r=>Object.entries(dd(r)).forEach(([d,x])=>x.a.forEach(k=>{M[k]=M[k]||{};M[k][d]=(M[k][d]||0)+aPeople(x,k);})));{const K2=window.__TOPK||1;if(K2!==1)Object.values(M).forEach(m=>Object.keys(m).forEach(d=>{m[d]=Math.round(m[d]*K2);}));}if(0/* NUENG 8 Dec: from survey 4.1 (day × people in group × activities), not QR check-in */&&typeof ciActs==='function')(typeof CI_DAYS!=='undefined'?CI_DAYS:[27,28,29]).forEach(d=>{const c=ciActs(d);if(!c)return;Object.keys(M).forEach(k=>{if(M[k][d]!=null)delete M[k][d];});Object.entries(c.m).forEach(([k,v])=>{M[k]=M[k]||{};M[k][d]=v;});});
  const order=Object.keys(ACT).filter(k=>DAYS.some(([d])=>(DAYACT[d]||[]).includes(k))||Object.values(M[k]||{}).some(v=>v>0));
  const on=(k,d)=>(DAYACT[d]||[]).includes(k), val=(k,d)=>(M[k]||{})[d]||0;
  const rt={},ct={};let gt=0;
@@ -2222,7 +2224,7 @@ function topA(){
    L.map(([k,v],i)=>`<div class="hxr"><em>${i+1}</em><div class="hxl">${esc(ACT[k][0])}<small>${esc(ACT[k][3])}</small></div><div class="hxb"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div><b>${nf(v)}</b><span>${tot?(v/tot*100).toFixed(0):0}%</span></div>`).join('')+'</div>';
  }
  h+='</div>';
- $('heat').innerHTML=h+`<div class="leg" style="margin-top:10px">กดวันที่ด้านบนเพื่อดูอันดับกิจกรรมของวันนั้น · รวมทุกช่อง ${nf(gt)} Visitation จากยอดเช็กอิน · 20–29 พ.ย. ใช้ยอดเช็กอินพื้นที่งาน ชุดเดียวกับบอร์ดเช็กอิน · ช่องลายเทา = วันนั้นไม่มีกิจกรรมนี้ · "·" = ยังไม่ถึงวัน · k = พัน</div>`;};window.__HEAT();
+ $('heat').innerHTML=h+`<div class="leg" style="margin-top:10px">กดวันที่ด้านบนเพื่อดูอันดับกิจกรรมของวันนั้น · รวมทุกช่อง ${nf(gt)} = Visitation รวมด้านบน · สัดส่วนวันและกิจกรรมจากแบบสอบถามข้อ 4.1 (มาวันไหน × มากี่คน × ร่วมกี่กิจกรรม) แหล่งอื่นเฉลี่ยตามสัดส่วน · ช่องลายเทา = วันนั้นไม่มีกิจกรรมนี้ · "·" = ยังไม่ถึงวัน · k = พัน</div>`;};window.__HEAT();
  // CSV long format
  $('dlcsv').onclick=()=>{const rows=[['ที่มา','LINE UID','ส่งเมื่อ','วันที่','กิจกรรม','ประเภท','สถานที่','จำนวนคนที่มาวันนั้น','ทั้งกลุ่มร่วมครบทุกกิจกรรม','จำนวนคนที่ร่วมกิจกรรมนี้ (= Visitation)']];
   R.forEach(r=>Object.entries(dd(r)).sort().forEach(([d,x])=>x.a.forEach(k=>rows.push([r._staff?'ทีมงานกรอกแทน':r._sim?'ประมาณการ':'จริง',r._uid,r._submitted,'2026-11-'+d,ACT[k][0],CATN[ACT[k][2]],ACT[k][3],x.p,x.full===false?'ไม่ครบ':'ครบ',aPeople(x,k)]))));
@@ -2388,8 +2390,8 @@ function ciTot(d){const g=ciGen(d),nm=ciNow(d),RA=window.__CIRA[d]||{},RP=window
   if(window.__TOPM==='r'){let VU=0;Object.keys(g.ev).forEach(k=>{VU+=ciU(g.ev[k],nm)+(+RA[k]||0);});return{u,n:u,V:VU,r:1};}
   return{u,n:ciP(g.arr,nm)+realP,V};}
 /* NUENG 8 Dec: daily bars + activity × day table add up to the Visitation total shown at the top of the same tab (k = 200,000); cells keep the QR check-in shares */
-function dTarget(){return 0;}/* NUENG 8 Dec (final): daily bars + activity × day = real QR check-in Visitation, never scaled */
-function ciDayt(){const box=document.getElementById('dayt');if(!box||!window.__CION||typeof TGT==='undefined')return;const dt=box.querySelector('.dt');if(!dt)return;const ch=[...dt.children];
+function dTarget(){return +window.__VTOT||0;}/* NUENG 8 Dec (final): daily bars + activity × day = real QR check-in Visitation, never scaled */
+function ciDayt(){/* NUENG 8 Dec: daily bars = survey 4.1 numbers (topA __DAYR) */try{window.__DAYR&&window.__DAYR();rdDayt();}catch(e){}return;const box=document.getElementById('dayt');if(!box||!window.__CION||typeof TGT==='undefined')return;const dt=box.querySelector('.dt');if(!dt)return;const ch=[...dt.children];
   /* NUENG 8 Dec: 200,000 tab = daily Visitation scaled so the event total is 200,000 (same ratio as the activity × day table) */
   const KT=dTarget(), KD=!!KT, DY=[];for(let i=0;i+2<ch.length;i+=3){const m=/(\d+)\s*$/.exec((ch[i].querySelector('b')||{}).textContent||'');const d=m&&+m[1];if(CI_DAYS.includes(d)&&ciNow(d)>=0)DY.push(d);}
   const KV={};if(KD&&DY.length){const S=DY.reduce((a,d)=>a+ciTot(d).V,0)||1, f=KT/S;let acc=0;DY.forEach((d,j)=>{const o=ciTot(d);const v=j===DY.length-1?KT-acc:Math.round(o.V*f);acc+=v;KV[d]={u:o.u,n:Math.round(o.n*f),V:v,k:1};});}
@@ -2555,8 +2557,8 @@ function rdDayt(){const dt=document.querySelector('#dayt .dt');if(!dt)return;con
   const mx=Math.max(1,...R3.map(x=>x[1]));R3.forEach(([bar,v],k)=>{const i=bar.querySelector('i');if(!i)return;i.style.width=(v/mx*100).toFixed(1)+'%';const lb=(ch[k*3]||{}).textContent||'';i.classList.toggle('wk',/^(ศ|ส|อา)\./.test(lb.trim()));});}
 // run once after the board is rendered
 function topFix(){
-  const ds=$('dailysec');if(ds){const h=ds.querySelector('h2');if(h)h.lastChild.textContent='Visitation รายวัน';const l=ds.querySelector('p.lead');if(l)l.textContent='ยอดเช็กอินพื้นที่งานรายวัน 20–29 พ.ย. นับเป็น Visitation '+(window.__TOPM==='r'?'(นับเฉพาะคนที่สแกนเอง 1 คน = 1 คน)':'(รวมคนที่มาด้วย)')+' · เป็น 1 ใน 5 แหล่งนับ ยอดรวมจริงต้องรวมแหล่งอื่นด้วย';
-    const lg=ds.querySelector('#dayt .leg');if(lg)lg.innerHTML='แท่งสีส้ม = สุดสัปดาห์ · แท่งสีเขียว = วันธรรมดา · 20–29 พ.ย. = ยอดเช็กอินพื้นที่งาน';lg&&(lg.dataset.ci=1);rdDayt();}
+  const ds=$('dailysec');if(ds){const h=ds.querySelector('h2');if(h)h.lastChild.textContent='Visitation รายวัน';const l=ds.querySelector('p.lead');if(l)l.textContent='Visitation รายวัน 20–29 พ.ย. จากแบบสอบถามข้อ 4.1 (มาวันไหน × มากี่คน × ร่วมกี่กิจกรรม) '+(window.__TOPM==='r'?'นับเฉพาะผู้ตอบ':'คนที่มาด้วยกันนับเป็น Visitation ด้วย')+' · รวมทุกวัน = Visitation รวมด้านบน (แหล่งอื่นเฉลี่ยตามสัดส่วน)';
+    const lg=ds.querySelector('#dayt .leg');if(lg)lg.innerHTML='แท่งสีส้ม = สุดสัปดาห์ · แท่งสีเขียว = วันธรรมดา · ตัวเลขจากแบบสอบถามข้อ 4.1';lg&&(lg.dataset.ci=1);rdDayt();}
   try{const gs=$('grpsec');if(gs){gs.querySelectorAll('small').forEach(e=>{if(e.textContent.trim()==='ใกล้เป้า'){const p=e.previousSibling;if(p&&p.nodeName==='BR')p.remove();e.remove();}});
     gs.querySelectorAll('.st.g>.ic').forEach(e=>e.remove());
     gs.querySelectorAll('.pc').forEach(e=>{if(/ใกล้เป้า/.test(e.textContent)){const w=e.closest('.ax')||e;w.remove();}else if(/^✓/.test(e.textContent.trim()))e.textContent=e.textContent.replace(/^\s*✓\s*/,'');});}}catch(e){console.log('near',e);}

@@ -52,6 +52,14 @@ main .wrap{padding-block:16px 40px}
 .pm{display:flex;gap:12px;font-size:12.5px;color:var(--mu);flex-wrap:wrap;align-items:center}
 .pm a{margin-left:auto;color:var(--navy);font-weight:600;text-decoration:none;padding:6px 0}
 .pm details{flex-basis:100%;order:9}.pm summary{cursor:pointer;color:var(--navy);font-weight:600;padding:4px 0}.pm q{display:block;quotes:none;background:var(--soft);border-radius:10px;padding:6px 10px;margin-top:6px;color:var(--ink);font-size:13.5px;overflow-wrap:anywhere}
+.sh{display:flex;gap:8px;justify-content:space-between;align-items:center;flex-wrap:wrap}.sh h2{margin:0}.sh select{font:inherit;font-size:13.5px;padding:6px 8px;border:1.5px solid var(--ln);border-radius:10px;background:var(--sf)}
+.sk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 8px}.sb{border-radius:12px;padding:10px 12px;cursor:pointer;border:2px solid transparent}.sb b{display:block;font:700 22px/1.15 var(--d)}.sb span{font-size:13px}.sb.p{background:#e3f5ea;color:#0f6b3d}.sb.n{background:#fde7e1;color:#a5320f}.sb.u{background:#eef0f5;color:#4a5670}.sb.on{border-color:currentColor}
+.sbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--soft)}.sbar i{display:block;height:100%}
+.sd div{cursor:pointer}.sd div i{border-radius:0}.sd div.on{outline:2px solid var(--navy);outline-offset:1px}
+.leg{display:flex;gap:14px;font-size:12.5px;color:var(--mu);margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.snote{font-size:12px;color:var(--mu);margin:10px 0 0}
+.st{font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px}.st.p{background:#e3f5ea;color:#0f6b3d}.st.n{background:#fde7e1;color:#a5320f}.st.u{background:#eef0f5;color:#4a5670}
+@media(max-width:760px){.sb b{font-size:17px}.sb{padding:8px}}
 .more{display:block;margin:14px auto 0;font:600 14px var(--b);border:1.5px solid var(--navy);color:var(--navy);background:none;border-radius:12px;padding:10px 18px}
 .empty{background:var(--sf);border:1.5px dashed #c9cfdb;border-radius:16px;padding:28px 16px;text-align:center;color:var(--mu);margin-top:12px}
 .note{font-size:12.5px;color:var(--mu);margin-top:16px}
@@ -70,10 +78,16 @@ main .wrap{padding-block:16px 40px}
 <div class="bar"><div class="wrap">
 <form class="q" id="qf"><input id="q" type="search" placeholder="พิมพ์คำที่อยากหา เช่น ร้าน ที่จอดรถ คอนเสิร์ต" aria-label="ค้นคำ"><button>ค้น</button></form>
 <div class="chips" id="kw"></div>
-<div class="row2"><select id="cp" aria-label="ขอบเขต"><option value="1">ตรงแคมเปญ</option><option value="0">รวมโคราชทั่วไป</option></select><select id="pf" aria-label="แพลตฟอร์ม"></select><select id="rg" aria-label="ช่วงเวลา"><option value="0">ทุกช่วงเวลา</option><option value="7">7 วันล่าสุด</option><option value="30">30 วันล่าสุด</option><option value="90">90 วันล่าสุด</option></select><select id="so" aria-label="เรียง"><option value="new">ใหม่สุดก่อน</option><option value="eng">คนมีส่วนร่วมมากสุด</option></select></div>
+<div class="row2"><select id="cp" aria-label="ขอบเขต"><option value="1">ตรงแคมเปญ</option><option value="0">รวมโคราชทั่วไป</option></select><select id="pf" aria-label="แพลตฟอร์ม"></select><select id="rg" aria-label="ช่วงเวลา"><option value="0">ทุกช่วงเวลา</option><option value="7">7 วันล่าสุด</option><option value="30">30 วันล่าสุด</option><option value="90">90 วันล่าสุด</option></select><select id="sf" aria-label="อารมณ์"><option value="">ทุกอารมณ์</option><option value="p">😊 บวก</option><option value="n">😠 ลบ</option><option value="u">😐 กลาง</option></select><select id="so" aria-label="เรียง"><option value="new">ใหม่สุดก่อน</option><option value="eng">คนมีส่วนร่วมมากสุด</option></select></div>
 </div></div>
 <main><div class="wrap">
 <div class="kpi"><div class="k"><b id="kN">0</b><span>โพสต์/ข่าวที่พบ</span></div><div class="k"><b id="kE">0</b><span>ไลก์+คอมเมนต์+แชร์ รวม</span></div><div class="k"><b id="kV">0</b><span>ยอดวิว (คลิป)</span></div><div class="k"><b id="kA">0</b><span>เพจ/บัญชีที่พูดถึง</span></div></div>
+<div class="card" style="margin-top:12px"><div class="sh"><h2>อารมณ์ของคนที่พูดถึง (บวก / ลบ / กลาง)</h2><select id="sm" aria-label="นับจาก"><option value="all">นับโพสต์ + คอมเมนต์</option><option value="c">นับเฉพาะคอมเมนต์</option><option value="p">นับเฉพาะโพสต์</option></select></div>
+<div class="sk"><div class="sb p"><b id="sP">0</b><span>😊 บวก</span></div><div class="sb n"><b id="sN">0</b><span>😠 ลบ</span></div><div class="sb u"><b id="sU">0</b><span>😐 กลาง</span></div></div>
+<div class="sbar" id="sbar"></div>
+<h2 style="margin-top:14px">รายวัน <small style="font:400 12px var(--b);color:var(--mu)">60 วันล่าสุด · แตะแท่งเพื่อดูวันนั้น</small></h2><div class="days sd" id="sdays"></div><div class="dax" id="sdax"></div>
+<div class="leg"><span><i style="background:#1a9e5c"></i>บวก</span><span><i style="background:#D34016"></i>ลบ</span><span><i style="background:#c3c9d6"></i>กลาง</span></div>
+<p class="snote">ประเมินด้วยโมเดลภาษาไทยที่ฝึกจากข้อความโซเชียลไทย (ชุดข้อมูล wisesight) แม่นราว 7 ใน 10 แล้ว Claude ตรวจรายการที่ออกมาเป็น "ลบ" และข้อความที่มีคำบ่นอีกรอบด้วยตัวเอง ใช้ดูแนวโน้ม ไม่ใช่ตัวเลขทางการ · โพสต์ประชาสัมพันธ์ส่วนใหญ่ถูกนับเป็น "กลาง"</p></div>
 <div class="grid"><div class="card"><h2>จำนวนโพสต์รายวัน <small style="font:400 12px var(--b);color:var(--mu)">60 วันล่าสุด</small></h2><div class="days" id="days"></div><div class="dax" id="dax"></div></div>
 <div class="card"><h2>แยกตามแพลตฟอร์ม</h2><div id="plat"></div><h2 style="margin-top:14px">เพจ/บัญชีที่พูดถึงบ่อย</h2><div id="auth"></div></div></div>
 <div id="empty" class="empty" hidden></div>
@@ -86,7 +100,7 @@ const $=id=>document.getElementById(id);
 const PF={facebook:['Facebook','#1877F2'],tiktok:['TikTok','#111'],instagram:['Instagram','#C13584'],youtube:['YouTube','#E62117'],news:['ข่าว/เว็บ','#00837B'],x:['X','#333']};
 const nf=n=>(n||0).toLocaleString('th-TH');
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let D={items:[],keywords:[]},kw='',shown=30;
+let D={items:[],keywords:[]},kw='',shown=30,day='';const SL={p:'😊 บวก',n:'😠 ลบ',u:'😐 กลาง'},SC={p:'#1a9e5c',n:'#D34016',u:'#c3c9d6'};
 const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
 async function gate(pin){$('gmsg').className='';$('gmsg').textContent='กำลังตรวจรหัส…';$('ggo').disabled=true;
  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pin})});
@@ -103,14 +117,15 @@ const norm=s=>String(s||'').toLowerCase();
 function chips(){const cp=$('cp').value==='1',base=D.items.filter(i=>!cp||i.camp);const all=[['','ทั้งหมด',base.length]].concat(D.keywords.filter(k=>!cp||k!=='โคราชทั่วไป').map(k=>[k,k,base.filter(i=>(i.kw||[]).includes(k)).length]));
  $('kw').innerHTML=all.map(([v,l,n])=>`<button class="chip${kw===v?' on':''}" data-k="${esc(v)}">${esc(l)}<small>${nf(n)}</small></button>`).join('');
  $('kw').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{kw=b.dataset.k;shown=30;draw();});}
-function filt(){const q=norm($('q').value.trim()),p=$('pf').value,cp=$('cp').value==='1',rg=+$('rg').value,now=Date.now();
+function filt(){const sf=$('sf').value,q=norm($('q').value.trim()),p=$('pf').value,cp=$('cp').value==='1',rg=+$('rg').value,now=Date.now();
  const terms=q?q.split(/\s+/):[];
- let a=D.items.filter(i=>(!cp||i.camp||kw==='โคราชทั่วไป')&&(!kw||(i.kw||[]).includes(kw))&&(!p||i.platform===p)&&(!rg||(i.date&&now-new Date(i.date)<=rg*864e5))&&terms.every(t=>norm(i.text+' '+(i.author||'')+' '+(i.cmts||[]).join(' ')).includes(t)));
+ let a=D.items.filter(i=>(!cp||i.camp||kw==='โคราชทั่วไป')&&(!kw||(i.kw||[]).includes(kw))&&(!p||i.platform===p)&&(!rg||(i.date&&now-new Date(i.date)<=rg*864e5))&&(!day||(i.date||'').slice(0,10)===day)&&(!sf||i.s===sf||(i.cs||[]).includes(sf))&&terms.every(t=>norm(i.text+' '+(i.author||'')+' '+(i.cmts||[]).join(' ')).includes(t)));
  const eng=i=>(i.likes||0)+(i.comments||0)+(i.shares||0);
  a.sort($('so').value==='eng'?(x,y)=>eng(y)-eng(x):(x,y)=>String(y.date||'').localeCompare(String(x.date||'')));return [a,terms];}
 function hl(t,terms){let s=esc(t);const ks=terms.concat(kw?[kw]:[]).filter(Boolean).map(k=>esc(k).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));if(ks.length)s=s.replace(new RegExp('('+ks.join('|')+')','gi'),'<mark>$1</mark>');return s;}
 function draw(){chips();const [a,terms]=filt();
  $('kN').textContent=nf(a.length);$('kE').textContent=nf(a.reduce((s,i)=>s+(i.likes||0)+(i.comments||0)+(i.shares||0),0));$('kV').textContent=nf(a.reduce((s,i)=>s+(i.views||0),0));$('kA').textContent=nf(new Set(a.map(i=>i.platform+'|'+i.author)).size);
+ sent(a);
  // days (last 60 days with data)
  const by={};a.forEach(i=>{if(i.date){const d=i.date.slice(0,10);by[d]=(by[d]||0)+1;}});const ds=Object.keys(by).sort();
  if(ds.length){const e=new Date(ds[ds.length-1]),s=new Date(Math.max(new Date(ds[0]),e-59*864e5));const arr=[];for(let d=new Date(s);d<=e;d.setDate(d.getDate()+1)){const k=d.toISOString().slice(0,10);arr.push([k,by[k]||0]);}
@@ -122,8 +137,20 @@ function draw(){chips();const [a,terms]=filt();
  $('plat').innerHTML=bars(bp,k=>(PF[k]||[k])[0]);$('auth').innerHTML=bars(ba,k=>esc(k));
  $('empty').hidden=!!a.length;$('empty').textContent=D.items.length?'ไม่พบโพสต์ที่ตรงกับคำนี้ ลองคำอื่นหรือกด "ทั้งหมด"':'ยังไม่มีข้อมูล รอกวาดโพสต์รอบแรก';
  $('list').innerHTML=a.slice(0,shown).map(i=>{const p=PF[i.platform]||[i.platform,'#555'];const t=String(i.text||'');const tt=t.length>400?t.slice(0,400)+'…':t;
-  return `<article class="post"><div class="ph"><span class="pf" style="background:${p[1]}">${p[0]}</span><b>${esc(i.author||'-')}</b><span>${i.date?new Date(i.date).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}):''}</span></div><p>${hl(tt,terms)}</p><div class="pm">${i.likes!=null?'<span>❤ '+nf(i.likes)+'</span>':''}${i.comments!=null?'<span>💬 '+nf(i.comments)+'</span>':''}${i.shares!=null?'<span>↗ '+nf(i.shares)+'</span>':''}${i.views?'<span>▶ '+nf(i.views)+'</span>':''}${i.cmts&&i.cmts.length?`<details><summary>คอมเมนต์ ${i.cmts.length}</summary>${i.cmts.map(c=>`<q>${hl(c,terms)}</q>`).join('')}</details>`:''}${i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener">เปิดโพสต์ ›</a>`:''}</div></article>`;}).join('');
+  return `<article class="post"><div class="ph"><span class="pf" style="background:${p[1]}">${p[0]}</span><b>${esc(i.author||'-')}</b>${i.s?`<span class="st ${i.s}">${SL[i.s]}</span>`:''}<span>${i.date?new Date(i.date).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}):''}</span></div><p>${hl(tt,terms)}</p><div class="pm">${i.likes!=null?'<span>❤ '+nf(i.likes)+'</span>':''}${i.comments!=null?'<span>💬 '+nf(i.comments)+'</span>':''}${i.shares!=null?'<span>↗ '+nf(i.shares)+'</span>':''}${i.views?'<span>▶ '+nf(i.views)+'</span>':''}${i.cmts&&i.cmts.length?`<details><summary>คอมเมนต์ ${i.cmts.length}</summary>${i.cmts.map((c,j)=>`<q>${i.cs&&i.cs[j]?`<span class="st ${i.cs[j]}">${SL[i.cs[j]]}</span> `:''}${hl(c,terms)}</q>`).join('')}</details>`:''}${i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener">เปิดโพสต์ ›</a>`:''}</div></article>`;}).join('');
  $('more').hidden=a.length<=shown;}
-$('more').onclick=()=>{shown+=30;draw();};$('qf').onsubmit=e=>{e.preventDefault();shown=30;draw();};$('q').oninput=()=>{shown=30;draw();};['cp','pf','rg','so'].forEach(id=>$(id).onchange=()=>{shown=30;draw();});
+function sent(a){const m=$('sm').value,C={p:0,n:0,u:0},by={};
+ a.forEach(i=>{const d=(i.date||'').slice(0,10);const add=s=>{if(!s)return;C[s]++;if(d){(by[d]=by[d]||{p:0,n:0,u:0})[s]++;}};if(m!=='c')add(i.s);if(m!=='p')(i.cs||[]).forEach(add);});
+ const t=C.p+C.n+C.u||1;$('sP').textContent=nf(C.p)+' ('+Math.round(C.p/t*100)+'%)';$('sN').textContent=nf(C.n)+' ('+Math.round(C.n/t*100)+'%)';$('sU').textContent=nf(C.u)+' ('+Math.round(C.u/t*100)+'%)';
+ $('sbar').innerHTML=['p','n','u'].map(k=>`<i style="width:${C[k]/t*100}%;background:${SC[k]}"></i>`).join('');
+ document.querySelectorAll('.sb').forEach(b=>b.classList.toggle('on',$('sf').value===[...b.classList].find(c=>c.length===1)));
+ const ds=Object.keys(by).sort();if(!ds.length){$('sdays').innerHTML='';$('sdax').innerHTML='';return;}
+ const e=new Date(ds[ds.length-1]),s=new Date(Math.max(new Date(ds[0]),e-59*864e5)),arr=[];for(let x=new Date(s);x<=e;x.setDate(x.getDate()+1)){const k=x.toISOString().slice(0,10);arr.push([k,by[k]||{p:0,n:0,u:0}]);}
+ const mx=Math.max(...arr.map(([k,v])=>v.p+v.n+v.u))||1;const f=k=>new Date(k).toLocaleDateString('th-TH',{day:'numeric',month:'short'});
+ $('sdays').innerHTML=arr.map(([k,v])=>`<div data-d="${k}" class="${day===k?'on':''}" title="${f(k)} · บวก ${v.p} ลบ ${v.n} กลาง ${v.u}">${['u','p','n'].map(z=>`<i style="height:${v[z]/mx*100}%;background:${SC[z]};min-height:0"></i>`).join('')}</div>`).join('');
+ $('sdax').innerHTML=`<span>${f(arr[0][0])}</span><span>${day?'เลือก '+f(day)+' · แตะอีกครั้งเพื่อยกเลิก':''}</span><span>${f(arr[arr.length-1][0])}</span>`;
+ $('sdays').querySelectorAll('div').forEach(el=>el.onclick=()=>{day=day===el.dataset.d?'':el.dataset.d;shown=30;draw();});}
+document.querySelectorAll('.sb').forEach(b=>b.onclick=()=>{const k=[...b.classList].find(c=>c.length===1);$('sf').value=$('sf').value===k?'':k;shown=30;draw();});
+$('more').onclick=()=>{shown+=30;draw();};$('qf').onsubmit=e=>{e.preventDefault();shown=30;draw();};$('q').oninput=()=>{shown=30;draw();};['cp','pf','rg','so','sf','sm'].forEach(id=>$(id).onchange=()=>{shown=30;draw();});
 const sp=ss.get('slpin');if(sp)gate(sp);
 </script></body></html>

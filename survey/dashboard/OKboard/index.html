@@ -882,7 +882,7 @@ const sp=ss.get('svpin');if(sp)load(sp,false);
 })();
 </script>
 <script type="text/plain" id="boardjs">
-const R=window.__R;
+const R=window.__R;window.__TOPK=1;window.__TOPM='g';
 
 window.__RDCSS=`
 /* compact ranked list */
@@ -1515,9 +1515,9 @@ function spendSummary(){
 }
 function econFill(){const el=document.getElementById('econ');if(!el)return;
   const per=r=>SPEND.reduce((a,[id])=>a+(r[id]&&MID[r[id].v]||0),0), ok=r=>r.p1_2&&r.p1_2.v, base=R.filter(ok), VT=window.__VTOT||0, f=n=>Math.round(n).toLocaleString('en-US');
-  const M=n=>n>=1e6?(n/1e6).toFixed(1)+' ล้าน':f(n);
+  const M=n=>n>=1e6?(n/1e6).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+' ล้าน':f(n);
   const G=[['คนในโคราช',r=>r.p1_2.v==='korat','#003674','<path d="M4 20V10l8-6 8 6v10z"/><path d="M10 20v-5h4v5"/>'],['คนนอกโคราช (คนไทยจังหวัดอื่น)',r=>r.p1_2.v!=='korat'&&r.p1_2.v!=='abroad','#D34016','<path d="M3 16h18M5 16l1.5-5h11l1.5 5v3H5z"/><circle cx="8" cy="19" r="1.5"/><circle cx="16" cy="19" r="1.5"/>'],['ชาวต่างชาติ',r=>r.p1_2.v==='abroad','#00837B','<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3.2 3 13.8 0 17M12 3.5c-3 3.2-3 13.8 0 17"/>']]
-   .map(([t,fn,c,ic])=>{const rs=base.filter(fn), v=rs.reduce((x,r)=>x+gP_(r),0), e=rs.reduce((x,r)=>x+per(r)*gP_(r),0);return {t,c,ic,n:rs.length,v,pp:v?e/v:0,e};}).sort((a,b)=>b.e-a.e);
+   .map(([t,fn,c,ic])=>{const KK=window.__TOPK||1, rs=base.filter(fn), v=Math.round(rs.reduce((x,r)=>x+gP_(r),0)*KK), e=rs.reduce((x,r)=>x+per(r)*gP_(r),0)*KK;return {t,c,ic,n:rs.length,v,pp:v?e/v:0,e};}).sort((a,b)=>b.e-a.e);
   const tot=G.reduce((a,g)=>a+g.e,0);
   let h=`<div class="grp2">มูลค่าเศรษฐกิจตอนนี้ แยก 3 กลุ่ม</div><div class="meta" style="margin:2px 0 10px">ใช้จ่ายเฉลี่ยต่อคนต่อทริป × จำนวนคน (ผู้ตอบ + คนที่มาด้วยตามข้อ 2.7) รวม ${f(G.reduce((a,g)=>a+g.v,0))} คน</div>`;
   h+=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">${G.map(g=>`<div style="border:1.5px solid ${g.c};border-radius:16px;padding:14px 16px;background:#fff">
@@ -2159,8 +2159,8 @@ $('chk').innerHTML='<tr><th>#</th><th>LINE UID</th><th>ส่งเมื่อ<
  <div class="dbars">${DD.map(d=>`<div><b>${byD[d]}</b><i style="height:${(byD[d]/mx*100).toFixed(1)}%"></i><span>${wd(d)} ${d}</span></div>`).join('')}</div>
  <div class="tlev"><span>จำนวนผู้ตอบแบบสำรวจรายวัน 20–29 พ.ย. 2569 (เวลาไทย)</span></div>`;})();
 
-(function(){
- const P=R.reduce((a,r)=>a+peopleR(r),0), PD=R.reduce((a,r)=>a+pdR(r),0), V=R.reduce((a,r)=>a+visitR(r),0);
+function topA(){
+ const KK=window.__TOPK||1, P=Math.round(R.reduce((a,r)=>a+peopleR(r),0)*KK), PD=Math.round(R.reduce((a,r)=>a+pdR(r),0)*KK), V=Math.round(R.reduce((a,r)=>a+visitR(r),0)*KK);
  const m1=P/N, m2=PD/P, m3=V/PD;
  const tile=(bg,k,v,u,x,s)=>`<div class="pp" style="background:${bg}">${x?`<div class="op">×</div><span class="x">${x}</span>`:'<span class="x">จุดเริ่มต้น</span>'}<div class="k">${k}</div><div class="n">${nf(v)}<small> ${u}</small></div><div class="s">${s}</div></div>`;
  visBlock({lead:'สามตัวเลขแยกกันชัด แต่คูณต่อกันได้พอดี: ผู้ตอบ 1 คน (1 LINE UID) พาคนในกลุ่มมา, คนแต่ละคนมาได้หลายวัน, และแต่ละวันร่วมได้หลายกิจกรรม · นับจากที่ติ๊กกิจกรรมรายวันในข้อ 4.1',
@@ -2173,11 +2173,12 @@ $('chk').innerHTML='<tr><th>#</th><th>LINE UID</th><th>ส่งเมื่อ<
   main:V,note:'ยอดรวม = ทุกแหล่งบวกกัน'});
  // daily vs target
  const byD={}; R.forEach(r=>Object.entries(dd(r)).forEach(([d,x])=>{const o=byD[d]||(byD[d]={v:0,p:0,r:0});o.v+=x.a.reduce((b,k)=>b+aPeople(x,k),0);o.p+=(+x.p||1);o.r++;}));
+ Object.values(byD).forEach(o=>{o.v=Math.round(o.v*KK);o.p=Math.round(o.p*KK);});
  const WK={20:1,21:1,22:1,27:1,28:1,29:1};
  $('dayt').innerHTML='<div class="dt">'+DAYS.map(([d,w])=>{const o=byD[d], t=TGT[d], fut=d>DATA_TO;
    return `<div><b>${w} ${d}</b></div><div class="bar">${o?`<i class="${WK[d]?'wk':''}" style="width:${Math.min(100,o.v/t*100).toFixed(1)}%"></i>`:''}</div><div class="v ${o?'':'z'}">${o?`<b>${nf(o.v)}</b><small>${nf(o.r)} ผู้ตอบ · ${nf(o.p)} คน-วัน</small>`:(fut?'ยังไม่ถึงวัน':'ไม่มีผู้ตอบ')}</div>`;}).join('')+'</div><div class="leg" style="margin-top:10px">แท่งสีส้ม = สุดสัปดาห์ · แท่งสีเขียว = วันธรรมดา · % = เฉพาะแบบสำรวจเทียบเป้ารวมของวันนั้น</div>';
  // heatmap activity x day
- window.__HEAT=()=>{const M={}; R.forEach(r=>Object.entries(dd(r)).forEach(([d,x])=>x.a.forEach(k=>{M[k]=M[k]||{};M[k][d]=(M[k][d]||0)+aPeople(x,k);})));if(typeof ciActs==='function')(typeof CI_DAYS!=='undefined'?CI_DAYS:[27,28,29]).forEach(d=>{const c=ciActs(d);if(!c)return;Object.keys(M).forEach(k=>{if(M[k][d]!=null)delete M[k][d];});Object.entries(c.m).forEach(([k,v])=>{M[k]=M[k]||{};M[k][d]=v;});});
+ window.__HEAT=()=>{const M={}; R.forEach(r=>Object.entries(dd(r)).forEach(([d,x])=>x.a.forEach(k=>{M[k]=M[k]||{};M[k][d]=(M[k][d]||0)+aPeople(x,k);})));{const K2=window.__TOPK||1;if(K2!==1)Object.values(M).forEach(m=>Object.keys(m).forEach(d=>{m[d]=Math.round(m[d]*K2);}));}if(typeof ciActs==='function')(typeof CI_DAYS!=='undefined'?CI_DAYS:[27,28,29]).forEach(d=>{const c=ciActs(d);if(!c)return;Object.keys(M).forEach(k=>{if(M[k][d]!=null)delete M[k][d];});Object.entries(c.m).forEach(([k,v])=>{M[k]=M[k]||{};M[k][d]=v;});});
  const order=Object.keys(ACT).filter(k=>DAYS.some(([d])=>(DAYACT[d]||[]).includes(k))||Object.values(M[k]||{}).some(v=>v>0));
  const on=(k,d)=>(DAYACT[d]||[]).includes(k), val=(k,d)=>(M[k]||{})[d]||0;
  const rt={},ct={};let gt=0;
@@ -2212,12 +2213,14 @@ $('chk').innerHTML='<tr><th>#</th><th>LINE UID</th><th>ส่งเมื่อ<
   R.forEach(r=>Object.entries(dd(r)).sort().forEach(([d,x])=>x.a.forEach(k=>rows.push([r._staff?'ทีมงานกรอกแทน':r._sim?'ประมาณการ':'จริง',r._uid,r._submitted,'2026-11-'+d,ACT[k][0],CATN[ACT[k][2]],ACT[k][3],x.p,x.full===false?'ไม่ครบ':'ครบ',aPeople(x,k)]))));
   const csv='﻿'+rows.map(a=>a.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
   const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})), a=document.createElement('a'); a.href=u; a.download='visitation-รายกิจกรรม.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),2000);};
-})();
+}
+topA();
 
 
-(function(){
- const tot=R.reduce((a,r)=>a+visitR(r),0), G={}; GRP.forEach(g=>G[g[0]]={n:0,p:0,v:0,pl:{live:0,tour:0,inv:0}});
+function topB(){
+ const KK=window.__TOPK||1, tot=Math.round(R.reduce((a,r)=>a+visitR(r),0)*KK), G={}; GRP.forEach(g=>G[g[0]]={n:0,p:0,v:0,pl:{live:0,tour:0,inv:0}});
  R.forEach(r=>{const g=G[orig(r)], v=visitR(r); g.n++; g.p+=peopleR(r); g.v+=v; g.pl[pil(r)]+=v;});
+ Object.values(G).forEach(g=>{g.p=Math.round(g.p*KK);g.v=Math.round(g.v*KK);Object.keys(g.pl).forEach(k=>{g.pl[k]=Math.round(g.pl[k]*KK);});});
  const pc=x=>(x*100).toFixed(1)+'%';
  const GIC={in:IC.home2,bkk:IC.car,oth:IC.bus,fx:IC.plane}, AIC={live:IC.house,tour:IC.palm,inv:IC.chart};
  const near=(a,t)=>Math.abs(a-t)<=Math.max(.03,t*.3), cls=(a,t)=>near(a,t)?'g':(a>t?'u':'r'), sym={g:'✓',u:'▲',r:'▼'}, word={g:'ใกล้เป้า',u:'สูงกว่าเป้า',r:'ต่ำกว่าเป้า'};
@@ -2229,7 +2232,7 @@ $('chk').innerHTML='<tr><th>#</th><th>LINE UID</th><th>ส่งเมื่อ<
   <div class="axs">${PIL.map(([pk,pn])=>{const s2=g.v?g.pl[pk]/g.v:0, t2=tg?tp[pk]/tg:0, c2=cls(s2,t2);
     return `<div class="ax ${c2}"><div class="ai">${SV(AIC[pk])}</div><div class="al">${pn}</div><div class="av">${nf(g.pl[pk])}</div><span class="pc">${sym[c2]} ${p0(s2)}</span><span class="tg">เป้า ${t2?p0(t2):'–'}</span></div>`;}).join('')}</div></div>`;}).join('')+
   `<div class="gleg" style="grid-column:1/-1"><span class="ax g"><span class="pc">✓ ใกล้เป้า</span></span><span class="ax u"><span class="pc">▲ สูงกว่าเป้า</span></span><span class="ax r"><span class="pc">▼ ต่ำกว่าเป้า</span></span><span>% = สัดส่วนของ Visitation · เป้า = สัดส่วนตามแผน</span></div>`;
- const PT={live:0,tour:0,inv:0}; R.forEach(r=>PT[pil(r)]+=visitR(r));
+ const PT={live:0,tour:0,inv:0}; R.forEach(r=>PT[pil(r)]+=visitR(r));Object.keys(PT).forEach(k=>{PT[k]=Math.round(PT[k]*KK);});
  $('gtab').innerHTML=`<div class="gtw"><table class="gt"><tr><th>กลุ่มผู้มา</th>${PIL.map(([pk,n])=>`<th><span style="display:inline-flex;gap:4px;align-items:center"><span style="width:16px;height:16px;display:inline-block">${SV({live:IC.house,tour:IC.palm,inv:IC.chart}[pk])}</span>${n}</span></th>`).join('')}<th>รวม</th></tr>`+
   GRP.map(([k,t,,tg,tp])=>`<tr><td>${t}</td>${PIL.map(([pk])=>`<td>${nf(G[k].pl[pk])}<small>เป้า ${tp[pk]?nf(tp[pk]):'–'}</small></td>`).join('')}<td><b>${nf(G[k].v)}</b><small>เป้า ${nf(tg)}</small></td></tr>`).join('')+
   `<tr class="t"><td>รวม</td>${PIL.map(([pk])=>`<td>${nf(PT[pk])}<small>${pc(tot?PT[pk]/tot:0)} · เป้า ${pc({live:.375,tour:.5,inv:.125}[pk])}</small></td>`).join('')}<td>${nf(tot)}<small>เป้า 200,000</small></td></tr></table></div>
@@ -2237,7 +2240,8 @@ $('chk').innerHTML='<tr><th>#</th><th>LINE UID</th><th>ส่งเมื่อ<
  const P=R.reduce((a,r)=>a+peopleR(r),0);
  if(0)$('gConf').innerHTML=`<div style="font-size:13px;font-weight:700;color:#D34016">กรอง 3 · ยืนยันด้วยแบบสอบถาม LINE</div><div style="font-size:13px;margin-top:4px">${nf(N)} ผู้ตอบ · ${nf(P)} คนที่มา · <b>${nf(tot)}</b> Visitation ที่ผู้ตอบรายงาน</div><div style="font-size:11.5px;color:var(--muted)">ใช้เทียบกับยอด QR และแบ่งสัดส่วนกลุ่มผู้มา ไม่บวกซ้ำในยอดรวม</div>`;
  if(!/[1-9]/.test($('gNow').textContent)){$('gNow').innerHTML='รอข้อมูล<small> 4 แหล่ง</small>';$('gPct').textContent='เริ่มนับเมื่อ QR / โรงแรม / พันธมิตร ส่งยอด';}
-})();
+}
+topB();
 // reveal + count-up on scroll
 (function(){const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
  function run(el){el.querySelectorAll('[data-cu]').forEach(sp=>{if(RM)return;const t=+sp.dataset.cu,d=+sp.dataset.dec,p=sp.dataset.pre||'',t0=performance.now();
@@ -2522,16 +2526,22 @@ function rdRef(S5){let sec=document.getElementById('refsec');if(!sec){sec=docume
   sec.innerHTML=`<h2><span class="dot" style="background:#5d72a0"></span>ข้อมูลรายละเอียดอ้างอิง</h2><p class="lead">ที่มาของตัวเลขแต่ละแหล่งในยอด Visitation รวม · กดแต่ละข้อเพื่อดูรายละเอียด</p>`+S5.map((s,k)=>`<details class="ref" data-k="${k}" ${open.includes(String(k))?'open':''}><summary><span class="nb" style="background:${s[2]}">${k+1}</span><b>${esc(s[0])}</b><span class="v">${s[1]==null?'รอข้อมูล':nf(s[1])}</span></summary><div class="rb"><p><b>เอามาจากไหน:</b> ${RDX[k]||''}</p><p><b>รายละเอียด:</b> ${s[3]}</p></div></details>`).join('')+`<div class="leg" style="margin-top:8px">${esc($('gNote')?$('gNote').textContent:'')}</div>`;}
 function visBlock(o){visBlock0(o);try{rdPpl();}catch(e){console.log('rdPpl',e);}try{const ch=$('chain');[...ch.querySelectorAll(':scope>.pp')].slice(2).forEach(e=>e.remove());ch.classList.remove('ch4');ch.classList.add('ch2');rdSrc(o);}catch(e){console.log('rdSrc',e);}try{chainMove_();}catch(e){}}
 function rdPpl(){const t=[...document.querySelectorAll('#chain>.pp')][1];if(!t)return;const s=t.querySelector('.s');if(!s||s.dataset.rd)return;
-  const n=R.length,f=R.filter(r=>r.p2_7&&r.p2_7.v==='family').length,g=R.filter(r=>r.p2_7&&r.p2_7.v==='group').length,a=R.filter(r=>r.p2_7&&r.p2_7.v==='alone').length,P=R.reduce((x,r)=>x+peopleR(r),0);
+  const n=R.length,f=R.filter(r=>r.p2_7&&r.p2_7.v==='family').length,g=R.filter(r=>r.p2_7&&r.p2_7.v==='group').length,a=R.filter(r=>r.p2_7&&r.p2_7.v==='alone').length,P=Math.round(R.reduce((x,r)=>x+peopleR(r),0)*(window.__TOPK||1));
   s.dataset.rd=1;s.innerHTML=`จากผู้ตอบ ${nf(n)} คน ตอบว่ามากับเพื่อนและครอบครัว ${nf(f)} คน · มาเป็นหมู่คณะ ${nf(g)} คน · มาคนเดียว ${nf(a)} คน → รวมคนที่พามาด้วยอีก ${nf(P-n)} คน<br><small style="opacity:.85">นับจำนวนคนในกลุ่มที่มากที่สุดในวันที่มา (ข้อ 2.7 และ 4.1)</small>`;}
 function rdDayt(){const dt=document.querySelector('#dayt .dt');if(!dt)return;const ch=[...dt.children],R3=[];for(let i=0;i+2<ch.length;i+=3){const b=ch[i+2].querySelector('b');R3.push([ch[i+1],b?+b.textContent.replace(/,/g,''):0]);}
   const mx=Math.max(1,...R3.map(x=>x[1]));R3.forEach(([bar,v],k)=>{const i=bar.querySelector('i');if(!i)return;i.style.width=(v/mx*100).toFixed(1)+'%';const lb=(ch[k*3]||{}).textContent||'';i.classList.toggle('wk',/^(ศ|ส|อา)\./.test(lb.trim()));});}
 // run once after the board is rendered
+function topFix(){
+  const ds=$('dailysec');if(ds){const h=ds.querySelector('h2');if(h)h.lastChild.textContent='Visitation รายวัน';const l=ds.querySelector('p.lead');if(l)l.textContent='ยอดเช็กอินพื้นที่งานรายวัน 20–29 พ.ย. (รวมคนที่มาด้วย) · เป็น 1 ใน 5 แหล่งนับ ยอดรวมจริงต้องรวมแหล่งอื่นด้วย';
+    const lg=ds.querySelector('#dayt .leg');if(lg)lg.innerHTML='แท่งสีส้ม = สุดสัปดาห์ · แท่งสีเขียว = วันธรรมดา · 20–29 พ.ย. = ยอดเช็กอินพื้นที่งาน';lg&&(lg.dataset.ci=1);rdDayt();}
+  try{const gs=$('grpsec');if(gs){gs.querySelectorAll('small').forEach(e=>{if(e.textContent.trim()==='ใกล้เป้า'){const p=e.previousSibling;if(p&&p.nodeName==='BR')p.remove();e.remove();}});
+    gs.querySelectorAll('.st.g>.ic').forEach(e=>e.remove());
+    gs.querySelectorAll('.pc').forEach(e=>{if(/ใกล้เป้า/.test(e.textContent)){const w=e.closest('.ax')||e;w.remove();}else if(/^✓/.test(e.textContent.trim()))e.textContent=e.textContent.replace(/^\s*✓\s*/,'');});}}catch(e){console.log('near',e);}
+}
 (function rdTop(){
   
   ['toc','tline'].forEach(id=>{const e=$(id);if(!e)return;const p=e.previousElementSibling;if(id==='tline'&&p&&p.tagName==='H2')p.remove();e.remove();});
-  const ds=$('dailysec');if(ds){const h=ds.querySelector('h2');if(h)h.lastChild.textContent='Visitation รายวัน';const l=ds.querySelector('p.lead');if(l)l.textContent='ยอดเช็กอินพื้นที่งานรายวัน 20–29 พ.ย. (รวมคนที่มาด้วย) · เป็น 1 ใน 5 แหล่งนับ ยอดรวมจริงต้องรวมแหล่งอื่นด้วย';
-    const lg=ds.querySelector('#dayt .leg');if(lg)lg.innerHTML='แท่งสีส้ม = สุดสัปดาห์ · แท่งสีเขียว = วันธรรมดา · 20–29 พ.ย. = ยอดเช็กอินพื้นที่งาน';lg&&(lg.dataset.ci=1);rdDayt();}
+  topFix();
   const gc=$('gcards');if(gc&&!$('rdax')){const g=GRP[0], t=g[3], tp=g[4], p=x=>Math.round(x/t*100)+'%';const d=document.createElement('p');d.id='rdax';d.className='axnote';
     d.innerHTML=`<b>น่าอยู่ · น่าเที่ยว · น่าลงทุน คืออะไร</b> คือ 3 แกนภาพลักษณ์เมืองที่ใช้ตั้งเป้าในสไลด์ "200,000 Visitation มาจากไหน" · ระบบจัดผู้ตอบแต่ละคนเข้า 1 แกน: <b>น่าลงทุน</b> = ข้อ 2.1 มาเพื่อธุรกิจ/ลงทุน หรือ KBATx หรือข้อ 4.2 หาเครือข่าย/ดูลู่ทางลงทุน · <b>น่าอยู่</b> = ข้อ 5.2 สนใจหรือตัดสินใจย้ายมาอยู่โคราช · <b>น่าเที่ยว</b> = คนที่เหลือทั้งหมด<br><b>"เป้า %"</b> = สัดส่วนของแกนนั้นตามแผน เช่น ${g[1]} เป้า ${nf(t)} แบ่งเป็น น่าอยู่ ${nf(tp.live)} (${p(tp.live)}) น่าเที่ยว ${nf(tp.tour)} (${p(tp.tour)}) น่าลงทุน ${nf(tp.inv)} (${p(tp.inv)}) · % ในป้ายสี = สัดส่วนจริงจากแบบสอบถาม`;
     gc.after(d);}
@@ -2541,9 +2551,7 @@ function rdDayt(){const dt=document.querySelector('#dayt .dt');if(!dt)return;con
   try{const H=new Set((window.__H38||[]).map(x=>x[0])),m=R.filter(r=>r.p2_5&&r.p2_5.place&&H.has(r.p2_5.place)).length;
    const c=[...document.querySelectorAll('#parts .qc')].find(q=>{const n=q.querySelector(':scope>.qn');return n&&n.textContent.trim()==='ข้อ 2.5';});
    if(c&&m&&!c.querySelector('.h38')){const d=document.createElement('div');d.className='h38';d.innerHTML=`<b>${nf(m)} คน</b> ระบุชื่อโรงแรมตรงกับรายชื่อ 38 โรงแรมที่ส่งยอดผู้เข้าพัก · คนกลุ่มนี้อยู่ในยอด "โรงแรม" แล้ว จึงนับเป็นคนซ้ำ ไม่นับเพิ่มใน Visitation`;c.append(d);}}catch(e){console.log('h38',e);}
-  try{const gs=$('grpsec');if(gs){gs.querySelectorAll('small').forEach(e=>{if(e.textContent.trim()==='ใกล้เป้า'){const p=e.previousSibling;if(p&&p.nodeName==='BR')p.remove();e.remove();}});
-    gs.querySelectorAll('.st.g>.ic').forEach(e=>e.remove());
-    gs.querySelectorAll('.pc').forEach(e=>{if(/ใกล้เป้า/.test(e.textContent)){const w=e.closest('.ax')||e;w.remove();}else if(/^✓/.test(e.textContent.trim()))e.textContent=e.textContent.replace(/^\s*✓\s*/,'');});}}catch(e){console.log('near',e);}
+
   rdIns();rdNum();
 })();
 
@@ -2623,6 +2631,7 @@ g.addEventListener('click',e=>{const b=e.target.closest('.bms button');if(!b)ret
   g.querySelectorAll('.bms button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);});
   document.body.dataset.bm=m;window.__BM=m;
   setHead(m);
+  setTop(m);
   let i=0;msg.textContent='กำลังคำนวณ…';
   (function step(){if(my!==RUN)return;const t=Date.now();while(i<BOXES.length&&Date.now()-t<40)show(BOXES[i++],m);if(i<BOXES.length){msg.textContent=`กำลังคำนวณ… ${i}/${BOXES.length} ข้อ`;setTimeout(step,0);}else msg.textContent=MNOTE[m];})();});
 const st=document.createElement('style');st.textContent=`
@@ -2649,6 +2658,31 @@ const st=document.createElement('style');st.textContent=`
 .nxb small{display:inline-block;margin-top:6px;font-size:11.5px;font-weight:600;color:#11703F;background:#DDF3E6;border-radius:999px;padding:2px 9px}
 @media(max-width:760px){.bms button{padding:7px 8px}.bms button span{font-size:11.5px}.bms button b{font-size:15px}.bms em{display:none}.bmode{margin:0 -8px}}`;
 document.head.append(st);
+// NUENG 8 Dec: top sections (Visitation, economy, group targets, daily) follow the page view too.
+// r = survey numbers from respondents only (solo rows) · g = as built · k = survey people/Visitation/spend × KF; real sources (QR, hotels, slips) never change.
+let TIN=0;
+function topRun(fn){if(TIN||window.__TOPM!=='r')return fn();TIN=1;try{return withMode('s',fn);}finally{TIN=0;}}
+{const _vb=visBlock;visBlock=function(o){if(window.__TOPNEW){o._seen=1;window.__VO=o;}else if(o!==window.__VO)return;topRun(()=>_vb(o));topDecor();};}
+{const _ef=econFill;econFill=function(){topRun(()=>_ef());topDecor();};}
+{const _rp=rdPpl;rdPpl=function(){if(window.__TOPM==='r'){const t=[...document.querySelectorAll('#chain>.pp')][1], s2=t&&t.querySelector('.s');if(s2&&!s2.dataset.rd){s2.dataset.rd=1;s2.textContent='แท็บผู้ตอบ: นับเฉพาะผู้ตอบ 1 คน = 1 คน ไม่นับคนที่มาด้วย';}return;}_rp();};}
+const TSOLO=SOLOTXT.concat([['ผู้ตอบ + คนที่มาด้วยตามข้อ 2.7','ผู้ตอบเท่านั้น']]);
+const TOPS=['visblock','econsec','grpsec','dailysec'];
+const topMsg=m=>m==='r'?`<b>แท็บผู้ตอบแบบสอบถาม</b> ตัวเลขจากแบบสอบถามนับเฉพาะผู้ตอบ ${nf(ORIG.length)} คน ไม่นับคนที่มาด้วย · ยอดจาก QR เช็กอิน โรงแรม และสลิป KORAT POINT เป็นข้อมูลจริงจากแหล่งอื่น เหมือนกันทุกแท็บ`
+  :m==='k'?`<b>แท็บเทียบยอด 200,000</b> ตัวเลขคน Visitation และค่าใช้จ่ายจากแบบสอบถาม ขยาย × ${KF().toFixed(2)} ให้คนที่มาทั้งหมด ≈ 200,000 คน (ประมาณ ไม่ใช่การนับจริง) · จำนวนผู้ตอบ และยอดจาก QR เช็กอิน โรงแรม สลิป เป็นข้อมูลจริง ไม่ขยาย`:'';
+function topDecor(){const m=window.__TOPM||'g';TOPS.forEach(id=>{const sec=document.getElementById(id);if(!sec)return;
+  if(m==='r'){const w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode()){if(t.parentElement&&t.parentElement.closest('.topm,script,style'))continue;let v=t.nodeValue;const v0=v;TSOLO.forEach(([a,b2])=>{v=v.split(a).join(b2);});if(v!==v0)t.nodeValue=v;}}
+  let bn=sec.querySelector(':scope>.topm');const tx=topMsg(m);
+  if(!tx){if(bn)bn.remove();return;}
+  if(!bn){bn=document.createElement('div');const h=sec.querySelector(':scope>h2');if(h)h.after(bn);else sec.prepend(bn);}
+  bn.className='topm '+m;bn.innerHTML=tx;});}
+function setTop(m){window.__TOPM=m;window.__TOPK=m==='k'?KF():1;window.__TOPNEW=1;
+  try{topRun(()=>{topA();topB();});}catch(e){console.log('top',e);}finally{window.__TOPNEW=0;}
+  const h=window.__HEAT;if(h&&!h.__w){const w=()=>topRun(h);w.__w=1;window.__HEAT=w;}
+  try{topFix();}catch(e){}try{if(window.__CION&&typeof ciDayt==='function')ciDayt();}catch(e){}
+  topDecor();}
+{const st2=document.createElement('style');st2.textContent=`.topm{margin:6px 0 14px;padding:9px 12px;border-radius:10px;font-size:12.5px;line-height:1.55}
+.topm.r{background:#EAF6EF;border-left:3px solid #11703F;color:#123d27}.topm.k{background:#FFF4EE;border-left:3px solid #D34016;color:#4a2a1c}.topm b{color:#0b1a33}`;document.head.append(st2);}
+setTop('r');
 window.__BQ={exp,solo,withMode,show,kScale};
 if(window.__BM&&window.__BM!=='r'){const x=g.querySelector(`.bms button[data-m="${window.__BM}"]`);if(x)x.click();}
 // day switch reloads the page: put the day bar back where it was on screen

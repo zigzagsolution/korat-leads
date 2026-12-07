@@ -730,13 +730,13 @@ button.dl{border:0;background:var(--navy);color:#fff;border-radius:10px;padding:
 <div class="kvline"></div>
 <main><div class="wrap"><section class="vis" id="visblock">
   <h2><span class="dot" style="background:#D34016"></span>ผู้ตอบ → คนที่มา → Visitation (เป้า 200,000)</h2>
-  <div style="background:#FFF4E5;border:1px solid #F5C58A;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.65;margin:0 0 12px"><b>Visitation รวม = แบบสอบถาม + QR เช็กอิน + โรงแรม + สลิป KORAT POINT + ทัวร์</b> นับเป็น "ครั้ง" ตามกติกา 1 คน × 1 กิจกรรม = 1 Visitation · ไม่ซ้ำกันเพราะแยกด้วย LINE UID</div>
+  <div style="background:#FFF4E5;border:1px solid #F5C58A;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.65;margin:0 0 12px"><b>Visitation รวม = แบบสอบถาม + QR เช็กอิน + โรงแรม + สลิป KORAT POINT</b> นับเป็น "ครั้ง" ตามกติกา 1 คน × 1 กิจกรรม = 1 Visitation · ไม่ซ้ำกันเพราะแยกด้วย LINE UID</div>
   <p class="lead" id="vislead"></p>
   <div class="per ch4" id="chain"></div>
   <p id="chainEq" style="color:var(--muted);font-size:14.5px;margin:-4px 0 18px;line-height:1.7"></p>
   <div class="goal">
     <div>
-      <div class="k" style="font-size:15px;color:var(--ink,#1a1a1a);font-weight:700">Visitation รวมจาก 5 แหล่ง</div>
+      <div class="k" style="font-size:15px;color:var(--ink,#1a1a1a);font-weight:700">Visitation รวมจาก 4 แหล่ง</div>
       <div class="gnum" id="gNow"></div>
       <div id="gEq" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px;font-size:13.5px"></div>
       <div class="gbar" id="gBar"></div>
@@ -748,7 +748,7 @@ button.dl{border:0;background:var(--navy);color:#fff;border-radius:10px;padding:
         <li>ใช้ LINE UID กันนับซ้ำ เมื่อคนเดียวกันอยู่ในหลายแหล่ง</li></ul></div>
     </div>
     <div>
-      <h3 style="font-size:15px;margin:0 0 10px">ยอดรวมมาจาก 5 แหล่งนี้</h3>
+      <h3 style="font-size:15px;margin:0 0 10px">ยอดรวมมาจาก 4 แหล่งนี้</h3>
       <div class="src" id="gSrc"></div>
       <div id="gConf" style="display:none"></div>
       <p class="lead" style="margin-top:12px" id="gNote"></p>
@@ -2148,7 +2148,7 @@ $('chk').innerHTML='<tr><th>#</th><th>LINE UID</th><th>ส่งเมื่อ<
         tile('#5b3fa8','ผู้เข้างาน นับรายวัน',PD,'คน',m2.toFixed(2)+' วัน/คน','คนเดียวมา 2 วัน นับ 2 · เฉลี่ยคนละ '+m2.toFixed(2)+' วัน (ข้อ 2.3)')+
         tile('var(--orange)','Visitation',V,'ครั้ง',m3.toFixed(2)+' กิจกรรม/คน/วัน','1 คน × 1 กิจกรรม = 1 Visitation (ข้อ 4.1 รายวัน)'),
   eq:`<b>${nf(N)}</b> ผู้ตอบ × ${m1.toFixed(2)} = <b>${nf(P)}</b> คน × ${m2.toFixed(2)} = <b>${nf(PD)}</b> คน (นับรายวัน) × ${m3.toFixed(2)} = <b style="color:var(--orange)">${nf(V)}</b> Visitation`,
-  src:[['สแกน QR เช็กอิน 7 จุด',null,'#003674','เป้า 152,000 (15,200/วัน)'],['ยอดเข้าพักโรงแรม/ที่พัก',null,'#8F4FE0','เป้า 20,000 (2,000/วัน) · โรงแรมร่วม 50+ แห่ง'],['ยอดจากพันธมิตร ห้าง ร้านค้า',null,'#00837B','เป้า 20,000 (2,000/วัน)'],['ยอดทัวร์/กรุ๊ปเดินทาง',null,'#C0393B','เป้า 8,000 (800/วัน) · ททท. TICA ADT ATTO']],
+  src:[['สแกน QR เช็กอิน 7 จุด',null,'#003674','เป้า 152,000 (15,200/วัน)'],['ยอดเข้าพักโรงแรม/ที่พัก',null,'#8F4FE0','เป้า 20,000 (2,000/วัน) · โรงแรมร่วม 50+ แห่ง'],['ยอดจากพันธมิตร ห้าง ร้านค้า',null,'#00837B','เป้า 20,000 (2,000/วัน)']],
   main:V,note:'ยอดรวม = ทุกแหล่งบวกกัน'});
  // daily vs target
  const byD={}; R.forEach(r=>Object.entries(dd(r)).forEach(([d,x])=>{const o=byD[d]||(byD[d]={v:0,p:0,r:0});o.v+=x.a.reduce((b,k)=>b+aPeople(x,k),0);o.p+=(+x.p||1);o.r++;}));
@@ -2215,7 +2215,7 @@ $('chk').innerHTML='<tr><th>#</th><th>LINE UID</th><th>ส่งเมื่อ<
   <div class="leg" style="margin-top:8px">ตัวเลข = Visitation จากแบบสอบถาม (ใช้เทียบเป้าที่สัดส่วน) · % = สัดส่วนจริง · เป้า = สัดส่วนตามแผน<br>การจัดกลุ่ม: ข้อ 1.2 ที่อยู่ปัจจุบัน + จังหวัด · การจัดแกน: น่าลงทุน = ข้อ 2.1 ธุรกิจ/KBATx หรือข้อ 4.2 หาเครือข่าย/ดูลู่ทางลงทุน · น่าอยู่ = ข้อ 5.2 สนใจ/ตัดสินใจย้ายมาอยู่ · ที่เหลือ = น่าเที่ยว (1 คนนับแกนเดียว เรียงตามลำดับนี้)</div>`;
  const P=R.reduce((a,r)=>a+peopleR(r),0);
  if(0)$('gConf').innerHTML=`<div style="font-size:13px;font-weight:700;color:#D34016">กรอง 3 · ยืนยันด้วยแบบสอบถาม LINE</div><div style="font-size:13px;margin-top:4px">${nf(N)} ผู้ตอบ · ${nf(P)} คนที่มา · <b>${nf(tot)}</b> Visitation ที่ผู้ตอบรายงาน</div><div style="font-size:11.5px;color:var(--muted)">ใช้เทียบกับยอด QR และแบ่งสัดส่วนกลุ่มผู้มา ไม่บวกซ้ำในยอดรวม</div>`;
- if(!/[1-9]/.test($('gNow').textContent)){$('gNow').innerHTML='รอข้อมูล<small> 5 แหล่ง</small>';$('gPct').textContent='เริ่มนับเมื่อ QR / โรงแรม / พันธมิตร / ทัวร์ ส่งยอด';}
+ if(!/[1-9]/.test($('gNow').textContent)){$('gNow').innerHTML='รอข้อมูล<small> 4 แหล่ง</small>';$('gPct').textContent='เริ่มนับเมื่อ QR / โรงแรม / พันธมิตร ส่งยอด';}
 })();
 // reveal + count-up on scroll
 (function(){const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2488,15 +2488,18 @@ function ciHourHtml(d){try{const g=ciGen(d),nm=ciNow(d),HR={};
   const HH=[9,10,11,12,13,14,15,16,17,18,19,20,21,22,23], mx=Math.max(1,...HH.map(h=>HR[h]||0)), pk=HH.reduce((a,h)=>(HR[h]||0)>(HR[a]||0)?h:a,9), ch=Math.floor(nm/60), W={27:'ศุกร์',28:'เสาร์',29:'อาทิตย์'}[d];
   return `<div class="hh"><b>${W} ${d} พ.ย.</b>${HR[pk]?`<span class="pk">มากสุด ${pk}.00–${pk+1}.00 น. · ${nf(HR[pk])} คน</span>`:'<span class="pk z">ยังไม่มีข้อมูล</span>'}</div><div class="hb2">${HH.map(h=>{const v=HR[h]||0;return `<div class="${h===pk&&v?'mx':''}"><em>${v?(v>=1000?(v/1000).toFixed(1)+'k':v):''}</em><i style="height:${Math.max(2,v/mx*100).toFixed(0)}%"></i><span>${h}</span></div>`;}).join('')}</div>`;}catch(e){return '';}}
 // 5-source sum + info popups + reference section
+function chainMove_(){const c=document.getElementById('chain'),m=document.querySelector('#visblock .gmeta')||document.getElementById('gPct')?.parentNode;const bx=c&&[...c.children].find(x=>/คนที่มาจริง/.test(x.textContent));if(!c||!m||!bx)return; // NUENG 8 Dec: people box sits under the total
+  let h=document.getElementById('chainP');if(!h){h=document.createElement('div');h.id='chainP';h.className=c.className;h.style.cssText='grid-template-columns:1fr;margin:14px 0 4px';m.parentNode.insertBefore(h,m.nextSibling);}
+  h.replaceChildren(bx);c.style.gridTemplateColumns='1fr';}
 function rdSrc(o){const S5=o.main!=null?[['แบบสอบถาม LINE (ข้อ 4.1)',o.main,'#D34016','1 คน × 1 กิจกรรม = 1 Visitation']].concat(o.src):o.src, tot=S5.reduce((a,s)=>a+(s[1]||0),0), mx=Math.max(1,...S5.map(s=>s[1]||0));window.__RDS=S5;
-  $('gEq').innerHTML=`<div class="sl">${S5.map((s,k)=>`<div class="sr"><span class="op">${k?'+':''}</span><span class="nb" style="background:${s[2]}">${k+1}</span><span class="nm">${RDN[k]||esc(s[0])}<button class="inf" type="button" onclick="rdInfo(${k})" aria-label="ที่มาของตัวเลข">i</button></span><span class="br"><i style="width:${s[1]?Math.max(1.2,s[1]/mx*100).toFixed(1):0}%;background:${s[2]}"></i></span><b class="${s[1]==null?'w':''}">${s[1]==null?'รอข้อมูล':nf(s[1])}</b></div>`).join('')}<div class="sr tot"><span class="op">=</span><span></span><span class="nm">รวม Visitation ทั้ง 5 แหล่ง</span><span></span><b>${nf(tot)}</b></div></div>`;
+  $('gEq').innerHTML=`<div class="sl">${S5.map((s,k)=>`<div class="sr"><span class="op">${k?'+':''}</span><span class="nb" style="background:${s[2]}">${k+1}</span><span class="nm">${RDN[k]||esc(s[0])}<button class="inf" type="button" onclick="rdInfo(${k})" aria-label="ที่มาของตัวเลข">i</button></span><span class="br"><i style="width:${s[1]?Math.max(1.2,s[1]/mx*100).toFixed(1):0}%;background:${s[2]}"></i></span><b class="${s[1]==null?'w':''}">${s[1]==null?'รอข้อมูล':nf(s[1])}</b></div>`).join('')}<div class="sr tot"><span class="op">=</span><span></span><span class="nm">รวม Visitation ทั้ง 4 แหล่ง</span><span></span><b>${nf(tot)}</b></div></div>`;
   rdRef(S5);}
 function rdInfo(k){const s=window.__RDS[k];let m=document.getElementById('rdpop');if(!m){m=document.createElement('div');m.id='rdpop';m.onclick=e=>{if(e.target===m||e.target.classList.contains('x'))m.remove();};document.body.append(m);}
   m.innerHTML=`<div class="pb" role="dialog" aria-modal="true"><button class="x" type="button" aria-label="ปิด">×</button><div class="ph"><span class="nb" style="background:${s[2]}">${k+1}</span><b>${esc(s[0])}</b></div><div class="pv">${s[1]==null?'รอข้อมูล':nf(s[1])+' <small>Visitation</small>'}</div><div class="pt"><b>เอามาจากไหน</b><p>${RDX[k]||''}</p><b>รายละเอียด</b><p>${s[3]}</p></div><button class="go" type="button" onclick="document.getElementById('rdpop').remove();const d=document.querySelector('#refsec details[data-k=\\'${k}\\']');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'});}">ดูในข้อมูลอ้างอิงด้านล่าง</button></div>`;}
 function rdRef(S5){let sec=document.getElementById('refsec');if(!sec){sec=document.createElement('section');sec.id='refsec';sec.className='vis';const w=document.querySelector('main .wrap');if(!w)return;w.append(sec);}
   const open=[...sec.querySelectorAll('details[open]')].map(d=>d.dataset.k);
   sec.innerHTML=`<h2><span class="dot" style="background:#5d72a0"></span>ข้อมูลรายละเอียดอ้างอิง</h2><p class="lead">ที่มาของตัวเลขแต่ละแหล่งในยอด Visitation รวม · กดแต่ละข้อเพื่อดูรายละเอียด</p>`+S5.map((s,k)=>`<details class="ref" data-k="${k}" ${open.includes(String(k))?'open':''}><summary><span class="nb" style="background:${s[2]}">${k+1}</span><b>${esc(s[0])}</b><span class="v">${s[1]==null?'รอข้อมูล':nf(s[1])}</span></summary><div class="rb"><p><b>เอามาจากไหน:</b> ${RDX[k]||''}</p><p><b>รายละเอียด:</b> ${s[3]}</p></div></details>`).join('')+`<div class="leg" style="margin-top:8px">${esc($('gNote')?$('gNote').textContent:'')}</div>`;}
-function visBlock(o){visBlock0(o);try{rdPpl();}catch(e){console.log('rdPpl',e);}try{const ch=$('chain');[...ch.querySelectorAll(':scope>.pp')].slice(2).forEach(e=>e.remove());ch.classList.remove('ch4');ch.classList.add('ch2');rdSrc(o);}catch(e){console.log('rdSrc',e);}}
+function visBlock(o){visBlock0(o);try{rdPpl();}catch(e){console.log('rdPpl',e);}try{const ch=$('chain');[...ch.querySelectorAll(':scope>.pp')].slice(2).forEach(e=>e.remove());ch.classList.remove('ch4');ch.classList.add('ch2');rdSrc(o);}catch(e){console.log('rdSrc',e);}try{chainMove_();}catch(e){}}
 function rdPpl(){const t=[...document.querySelectorAll('#chain>.pp')][1];if(!t)return;const s=t.querySelector('.s');if(!s||s.dataset.rd)return;
   const n=R.length,f=R.filter(r=>r.p2_7&&r.p2_7.v==='family').length,g=R.filter(r=>r.p2_7&&r.p2_7.v==='group').length,a=R.filter(r=>r.p2_7&&r.p2_7.v==='alone').length,P=R.reduce((x,r)=>x+peopleR(r),0);
   s.dataset.rd=1;s.innerHTML=`จากผู้ตอบ ${nf(n)} คน ตอบว่ามากับเพื่อนและครอบครัว ${nf(f)} คน · มาเป็นหมู่คณะ ${nf(g)} คน · มาคนเดียว ${nf(a)} คน → รวมคนที่พามาด้วยอีก ${nf(P-n)} คน<br><small style="opacity:.85">นับจำนวนคนในกลุ่มที่มากที่สุดในวันที่มา (ข้อ 2.7 และ 4.1)</small>`;}

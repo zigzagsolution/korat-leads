@@ -2222,7 +2222,7 @@ function topA(){
    L.map(([k,v],i)=>`<div class="hxr"><em>${i+1}</em><div class="hxl">${esc(ACT[k][0])}<small>${esc(ACT[k][3])}</small></div><div class="hxb"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div><b>${nf(v)}</b><span>${tot?(v/tot*100).toFixed(0):0}%</span></div>`).join('')+'</div>';
  }
  h+='</div>';
- $('heat').innerHTML=h+`<div class="leg" style="margin-top:10px">กดวันที่ด้านบนเพื่อดูอันดับกิจกรรมของวันนั้น · รวมทุกช่อง ${nf(gt)} = Visitation ด้านบน · 20–29 พ.ย. ใช้ยอดเช็กอินพื้นที่งาน ชุดเดียวกับบอร์ดเช็กอิน · ช่องลายเทา = วันนั้นไม่มีกิจกรรมนี้ · "·" = ยังไม่ถึงวัน · k = พัน</div>`;};window.__HEAT();
+ $('heat').innerHTML=h+`<div class="leg" style="margin-top:10px">กดวันที่ด้านบนเพื่อดูอันดับกิจกรรมของวันนั้น · รวมทุกช่อง ${nf(gt)} Visitation จากยอดเช็กอิน · 20–29 พ.ย. ใช้ยอดเช็กอินพื้นที่งาน ชุดเดียวกับบอร์ดเช็กอิน · ช่องลายเทา = วันนั้นไม่มีกิจกรรมนี้ · "·" = ยังไม่ถึงวัน · k = พัน</div>`;};window.__HEAT();
  // CSV long format
  $('dlcsv').onclick=()=>{const rows=[['ที่มา','LINE UID','ส่งเมื่อ','วันที่','กิจกรรม','ประเภท','สถานที่','จำนวนคนที่มาวันนั้น','ทั้งกลุ่มร่วมครบทุกกิจกรรม','จำนวนคนที่ร่วมกิจกรรมนี้ (= Visitation)']];
   R.forEach(r=>Object.entries(dd(r)).sort().forEach(([d,x])=>x.a.forEach(k=>rows.push([r._staff?'ทีมงานกรอกแทน':r._sim?'ประมาณการ':'จริง',r._uid,r._submitted,'2026-11-'+d,ACT[k][0],CATN[ACT[k][2]],ACT[k][3],x.p,x.full===false?'ไม่ครบ':'ครบ',aPeople(x,k)]))));
@@ -2388,7 +2388,7 @@ function ciTot(d){const g=ciGen(d),nm=ciNow(d),RA=window.__CIRA[d]||{},RP=window
   if(window.__TOPM==='r'){let VU=0;Object.keys(g.ev).forEach(k=>{VU+=ciU(g.ev[k],nm)+(+RA[k]||0);});return{u,n:u,V:VU,r:1};}
   return{u,n:ciP(g.arr,nm)+realP,V};}
 /* NUENG 8 Dec: daily bars + activity × day table add up to the Visitation total shown at the top of the same tab (k = 200,000); cells keep the QR check-in shares */
-function dTarget(){if(new URLSearchParams(location.search).get('day'))return 0;/* one day picked: survey total is for that day's people only, so show real QR check-ins unscaled */return window.__TOPM==='k'?200000:(+window.__VTOT||0);}
+function dTarget(){return 0;}/* NUENG 8 Dec (final): daily bars + activity × day = real QR check-in Visitation, never scaled */
 function ciDayt(){const box=document.getElementById('dayt');if(!box||!window.__CION||typeof TGT==='undefined')return;const dt=box.querySelector('.dt');if(!dt)return;const ch=[...dt.children];
   /* NUENG 8 Dec: 200,000 tab = daily Visitation scaled so the event total is 200,000 (same ratio as the activity × day table) */
   const KT=dTarget(), KD=!!KT, DY=[];for(let i=0;i+2<ch.length;i+=3){const m=/(\d+)\s*$/.exec((ch[i].querySelector('b')||{}).textContent||'');const d=m&&+m[1];if(CI_DAYS.includes(d)&&ciNow(d)>=0)DY.push(d);}
@@ -2555,7 +2555,7 @@ function rdDayt(){const dt=document.querySelector('#dayt .dt');if(!dt)return;con
   const mx=Math.max(1,...R3.map(x=>x[1]));R3.forEach(([bar,v],k)=>{const i=bar.querySelector('i');if(!i)return;i.style.width=(v/mx*100).toFixed(1)+'%';const lb=(ch[k*3]||{}).textContent||'';i.classList.toggle('wk',/^(ศ|ส|อา)\./.test(lb.trim()));});}
 // run once after the board is rendered
 function topFix(){
-  const ds=$('dailysec');if(ds){const h=ds.querySelector('h2');if(h)h.lastChild.textContent='Visitation รายวัน';const l=ds.querySelector('p.lead');if(l)l.textContent='Visitation รายวัน 20–29 พ.ย. ยอดรวมเท่ากับ '+(window.__TOPM==='k'?'200,000':'ยอด Visitation รวมด้านบน')+' · สัดส่วนแต่ละวันจากยอดสแกน QR เช็กอิน · ประมาณ';
+  const ds=$('dailysec');if(ds){const h=ds.querySelector('h2');if(h)h.lastChild.textContent='Visitation รายวัน';const l=ds.querySelector('p.lead');if(l)l.textContent='ยอดเช็กอินพื้นที่งานรายวัน 20–29 พ.ย. นับเป็น Visitation '+(window.__TOPM==='r'?'(นับเฉพาะคนที่สแกนเอง 1 คน = 1 คน)':'(รวมคนที่มาด้วย)')+' · เป็น 1 ใน 5 แหล่งนับ ยอดรวมจริงต้องรวมแหล่งอื่นด้วย';
     const lg=ds.querySelector('#dayt .leg');if(lg)lg.innerHTML='แท่งสีส้ม = สุดสัปดาห์ · แท่งสีเขียว = วันธรรมดา · 20–29 พ.ย. = ยอดเช็กอินพื้นที่งาน';lg&&(lg.dataset.ci=1);rdDayt();}
   try{const gs=$('grpsec');if(gs){gs.querySelectorAll('small').forEach(e=>{if(e.textContent.trim()==='ใกล้เป้า'){const p=e.previousSibling;if(p&&p.nodeName==='BR')p.remove();e.remove();}});
     gs.querySelectorAll('.st.g>.ic').forEach(e=>e.remove());
@@ -2700,8 +2700,7 @@ const TSOLO=SOLOTXT.concat([['ผู้ตอบ + คนที่มาด้�
 const TOPS=['visblock','econsec','grpsec','dailysec'];
 const topMsg=m=>m==='r'?`<b>แท็บผู้ตอบแบบสอบถาม</b> ตัวเลขจากแบบสอบถามนับเฉพาะผู้ตอบ ${nf(ORIG.length)} คน ไม่นับคนที่มาด้วย · ยอดจาก QR เช็กอิน โรงแรม และสลิป KORAT POINT เป็นข้อมูลจริงจากแหล่งอื่น เหมือนกันทุกแท็บ`
   :m==='k'?`<b>แท็บเทียบยอด 200,000 คน</b> ให้คนที่มารวม 200,000 คน (ขยาย × ${KF().toFixed(2)} · ประมาณ ไม่ใช่การนับจริง) · ข้อมูลรายคน (แผนลงทุน) และข้อมูลจริงจากแหล่งอื่น (โรงแรม QR สลิป) เทียบเป็น 200,000 คนไม่ได้ จึงไม่แสดง`:'';
-const dailyMsg=m=>m==='k'?`<b>แท็บเทียบยอด 200,000</b> ทุกช่องคูณสัดส่วนเดียวกัน ให้ยอดรวม = 200,000 (ประมาณ ไม่ใช่การนับจริง)`
-  :`<b>${m==='r'?'แท็บผู้ตอบแบบสอบถาม':'แท็บรวมคนที่มาด้วย'}</b> ทุกช่องคูณสัดส่วนเดียวกัน ให้ยอดรวมเท่ากับยอด Visitation รวมด้านบนของแท็บนี้ · สัดส่วนรายวันและกิจกรรมมาจากยอดสแกน QR เช็กอิน (ประมาณ)`;
+const dailyMsg=m=>m==='r'?`<b>แท็บผู้ตอบแบบสอบถาม</b> ยอดเช็กอินจริง นับเฉพาะคนที่สแกน QR เอง 1 คน = 1 คน ไม่นับคนที่มาด้วย`:'';
 const kMsg=()=>{const v=+window.__VTOT||0;return `<b>แท็บเทียบเป้า 200,000</b> ตัวเลขจริงชุดเดียวกับแท็บ “รวมคนที่มาด้วย”`+(v?` · Visitation รวม ${nf(v)} = ${(v/200000*100).toFixed(1)}% ของเป้า 200,000`:'');};
 function topDecor(){const m=window.__TOPM||'g';TOPS.forEach(id=>{const sec=document.getElementById(id);if(!sec)return;
   {const w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode()){if(t.parentElement&&t.parentElement.closest('.topm,script,style'))continue;if(t.__o!=null&&t.nodeValue===t.__sw)t.nodeValue=t.__o;if(m!=='r')continue;let v=t.nodeValue;const v0=v;TSOLO.forEach(([a,b2])=>{v=v.split(a).join(b2);});if(v!==v0){t.__o=v0;t.nodeValue=v;t.__sw=v;}}}/* NUENG 8 Dec: respondents wording swaps are undone on other tabs */

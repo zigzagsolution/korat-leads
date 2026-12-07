@@ -2597,7 +2597,7 @@ function show(box,m){const id=box.dataset.sid, base=box.dataset.base||'r';if(box
     else h=withMode(m,()=>card(S_(id)));
     if(!box.dataset.fixed&&m!=='r'&&base!=='g'&&id!=='p2_7')h=h.split('จากผู้ตอบแบบสำรวจทั้งหมด').join(LBL[m]);
     const t=document.createElement('div');t.innerHTML=h;if(m==='k'&&!box.dataset.fixed)kScale(t,base==='g'||id==='p2_7');C[m]=[...t.childNodes];}
-  box.replaceChildren(...C[m]);box.dataset.m=m;
+  box.replaceChildren(...C[m]);box.dataset.m=m;box.querySelectorAll('.qc').forEach(q=>q.classList.add('in')); // swapped-in cards are never seen by the reveal observer
   try{rdNum();}catch(e){}}
 const BOXES=[...document.querySelectorAll('#parts .bq')];
 BOXES.forEach(b=>{b.dataset.m=b.dataset.base||'r';});

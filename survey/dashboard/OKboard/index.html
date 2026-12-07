@@ -2104,12 +2104,16 @@ function consentCard(){const a=R.filter(r=>r.consent?.agree).length,g=R.filter(r
  ['p2_why','p2_2'].forEach(id=>{const q=S[ix(id)];if(q)q.no='2.3';});
  ['p3_kb','p3_sd','p3_kbx'].forEach(id=>{const q=S[ix(id)];if(!q)return;q.q={th:'ท่านรู้จัก '+q.q.th+' ก่อนการประชาสัมพันธ์ของงานอวดเมืองโคราชหรือไม่',en:q.q.en};const b=q.opts.find(o=>o.v==='before');if(b)b.t={th:'รู้จักมาก่อนการประชาสัมพันธ์แล้ว',en:b.t.en};});
 })();
+// ---- base tabs: ผู้ตอบ / รวมคนที่มาด้วย / เทียบ 200,000 (same rows, same formulas; only the base changes) ----
+const BQ_SKIP=new Set(['p2_stay','p2_go','p2_4','p2_7','p4_1','p2_why','p2_3','p2_5']);
+const BQ_ok=s=>!BQ_SKIP.has(s.id)&&!['text','fields','contact'].includes(s.type);
+const BQ_wrap=s=>BQ_ok(s)?`<div class="bq" data-sid="${s.id}">${card(s)}</div>`:card(s);
 let html='',toc='';
 for(let p=1;p<=8;p++){
   const qs=S.filter(s=>(s._sec||s.part)===p);
   const title=tx(PARTS[p]).replace(/^ส่วนที่ \d+ /,'');
   toc+=`<a href="#part${p}">${p}. ${esc(title.length>26?title.slice(0,24)+'…':title)}</a>`;
-  html+=`<section class="part" id="part${p}"><div class="phead"><div class="pn">${p}</div><div><h2>${esc(title)}</h2><span>${qs.length} ข้อ</span></div></div><div class="qgrid">${p===1?consentCard():''}${qs.map(card).join('')}</div></section>`;
+  html+=`<section class="part" id="part${p}"><div class="phead"><div class="pn">${p}</div><div><h2>${esc(title)}</h2><span>${qs.length} ข้อ</span></div></div><div class="qgrid">${p===1?consentCard():''}${qs.map(BQ_wrap).join('')}</div></section>`;
 }
 $('parts').innerHTML=html; $('toc').innerHTML=toc;if(typeof econFill==='function')econFill();
 // KPIs + table
@@ -2526,6 +2530,76 @@ function rdNum(){const w=document.createTreeWalker(document.body,NodeFilter.SHOW
   {const w3=document.createTreeWalker(document.getElementById('parts')||document.body,NodeFilter.SHOW_TEXT);let y;while(y=w3.nextNode()){const v=y.nodeValue.trim();if(/^\d{4,}$/.test(v)&&!/^25[5-9]\d$/.test(v)&&!(y.parentNode&&/SCRIPT|STYLE/.test(y.parentNode.tagName)))y.nodeValue=y.nodeValue.replace(v,(+v).toLocaleString('en-US'));}}
   while(t=w.nextNode()){if(re.test(t.nodeValue)){re.lastIndex=0;t.nodeValue=t.nodeValue.replace(re,(m,a,d)=>a+(+d).toLocaleString('en-US'));}re.lastIndex=0;}}
 
+
+;(function(){
+const ORIG=R.slice(), T200=200000; let EXP=null, K2=null, MODE='r';
+const cp=r=>Object.assign(Object.create(r),{_cp:1});
+function exp(){if(EXP)return EXP;EXP=[];ORIG.forEach(r=>{const P=gP_(r);EXP.push(r);for(let i=1;i<P;i++)EXP.push(cp(r));});return EXP;}
+const KF=()=>T200/exp().length;
+// 200,000 tab: same rows as "รวมคนที่มาด้วย" (so every % is identical), counts shown × (200,000 / people)
+function kScale(root){const f=KF(), sc=t=>'≈'+Math.round(+t.replace(/,/g,'')*f).toLocaleString('en-US'), SKIP='.qn,h3,.t,.btw,.r,.il,script,style';
+  const nx=n=>{let x=n;while(x&&!x.nextSibling)x=x.parentNode;x=x&&x.nextSibling;return x?x.textContent:'';};
+  const pv=n=>n.previousSibling?n.previousSibling.textContent:'';
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const L=[];let t;while(t=w.nextNode())L.push(t);
+  L.forEach(t=>{const el=t.parentElement;if(!el||el.closest(SKIP))return;const v=t.nodeValue;
+    if(/^\s*\d[\d,]*\s*$/.test(v)){const d=v.trim(), n=nx(t), p=pv(t);
+      if(/^25[5-9]\d$|^20[2-3]\d$/.test(d)||/^\s*(%|ปี|บาท|฿|\/|\.|:|–|-)/.test(n)||/น้อยสุด|มากสุด|อายุ|คะแนน|เฉลี่ย/.test(n.slice(0,30))||/[฿\/.]\s*$/.test(p))return;
+      t.nodeValue=v.replace(/\d[\d,]*/,sc);if(!el.closest('svg')&&el.textContent.length<16)el.classList.add('kn');return;}
+    const nv=v.replace(/(^|[^\d.,฿≈\/])(\d[\d,]*)(\s*)(?=คน|คัน|คืน-คน|ราย|ครั้ง|จาก)/g,(m,a,d,s2)=>a+sc(d)+s2).replace(/([ก-๙]+)(\s)(\d[\d,]*)(?=\s*(·|→|$))/g,(m,w0,sp,d)=>/น้อยสุด|มากสุด|อายุ|ข้อ|ปี|คะแนน|ระดับ|หน้า|ต่ำกว่า|มากกว่า|ไม่เกิน|เกิน|ขึ้นไป|วันที่|พ\.ย/.test(w0)?m:w0+sp+sc(d));if(nv!==v){t.nodeValue=nv;if(!el.closest('svg')&&el.textContent.length<16)el.classList.add('kn');}});}
+function setR(A){R.length=0;for(let i=0;i<A.length;i++)R.push(A[i]);}
+function withMode(m,fn){if(m==='r')return fn();setR(exp());MODE=m;try{return fn();}finally{setR(ORIG);MODE='r';}}
+const _others=others;others=function(list){if(MODE!=='r'){const seen=new Set(),d=list.filter(x=>{const k=x[0]+'|'+x[1];if(seen.has(k))return false;seen.add(k);return true;});if(d.length<=8)return _others(d);}return _others(list);};
+const nf=x=>Math.round(x).toLocaleString('en-US');
+const TABS=[['r','ผู้ตอบแบบสอบถาม','จริง'],['g','รวมคนที่มาด้วย','ประมาณ'],['k','เทียบยอด 200,000','ประมาณ']];
+const tabs=m=>`<div class="bt" role="tablist">${TABS.map(([k,t,b])=>`<button type="button" role="tab" data-m="${k}" aria-selected="${k===m}" class="${k===m?'on':''}">${t}<em class="${k==='r'?'ok':''}">${b}</em></button>`).join('')}</div>`;
+const note=m=>m==='g'?`<div class="bn"><b>ฐาน = ผู้ตอบ + คนที่มาด้วย (ข้อ 2.7) รวม ${nf(exp().length)} คน</b> นับคนที่มาด้วยให้ตอบเหมือนผู้ตอบที่พามา เป็นการประมาณ ไม่ใช่คำตอบจริงของคนที่มาด้วย</div>`
+  :m==='k'?`<div class="bn"><b>ฐาน = 200,000 Visitation (เป้าตาม TOR · 1 คน ร่วม 1 กิจกรรม = 1 Visitation)</b> เอาสัดส่วนจากแท็บ "รวมคนที่มาด้วย" × 200,000 เป็นการประมาณขยายผล ไม่ใช่การนับจริง ตัวเลขที่มี ≈ = Visitation โดยประมาณ · % เท่ากับแท็บ "รวมคนที่มาด้วย"</div>`:'';
+const LBL={g:'จากคนทั้งหมดรวมคนที่มาด้วย',k:'จากยอดรวม'};
+const S_=id=>S.find(x=>x.id===id);
+const CACHE={};
+function decorate(box,m){const q=box.querySelector('.qc');if(!q)return;const d=document.createElement('div');d.className='btw';d.innerHTML=tabs(m)+note(m);q.prepend(d);}
+function show(box,m){const id=box.dataset.sid;if(box.dataset.m===m)return;
+  if(!CACHE[id])CACHE[id]={r:[...box.childNodes]};
+  const C=CACHE[id];
+  if(m==='r'){box.replaceChildren(...C.r);}
+  else{if(!C[m]){let h=withMode(m,()=>card(S_(id)));h=h.split('จากผู้ตอบแบบสำรวจทั้งหมด').join(LBL[m]);const t=document.createElement('div');t.innerHTML=h;C[m]=[...t.childNodes];if(m==='k')kScale(t);decorate(t,m);C[m]=[...t.childNodes];}
+    box.replaceChildren(...C[m]);}
+  box.dataset.m=m;box.querySelectorAll('.btw .bt button').forEach(b=>{const on=b.dataset.m===m;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);});
+  try{rdNum();}catch(e){}}
+document.querySelectorAll('#parts .bq').forEach(b=>{decorate(b,'r');b.dataset.m='r';});
+document.getElementById('parts').addEventListener('click',e=>{const b=e.target.closest('.btw .bt button');if(!b)return;const box=b.closest('.bq');if(box)show(box,b.dataset.m);});
+// global switch
+const g=document.createElement('div');g.className='bglob';g.id='bglob';
+g.innerHTML=`<h3>ดูตัวเลขทุกข้อแบบไหน</h3><p>สลับครั้งเดียว เปลี่ยนทุกข้อในหน้า · แต่ละข้อยังสลับแท็บของตัวเองได้</p>${tabs('r')}<div class="bgm" aria-live="polite"></div>
+<div class="bgl"><div><b>ผู้ตอบแบบสอบถาม</b> นับเฉพาะคนที่ตอบเอง ${nf(ORIG.length)} คน (ตัวเลขจริงจากแบบสอบถาม)</div><div><b>รวมคนที่มาด้วย</b> นับคนที่มาด้วยตามข้อ 2.7 รวม ${nf(exp().length)} คน (ประมาณ: ให้คนที่มาด้วยตอบเหมือนผู้ตอบ)</div><div><b>เทียบยอด 200,000</b> สัดส่วนจากแท็บรวมคนที่มาด้วย × 200,000 Visitation (ประมาณขยายผลตามเป้า TOR)</div></div>
+<div class="bgx">ข้อที่นับรวมคนที่มาด้วยอยู่แล้ว (2.3, 2.3 เหตุผล, 2.4, 2.5, 2.7, 2.7.1, 2.7.2, 4.1) และข้อเขียนตอบ ไม่มีแท็บ</div>`;
+const P=document.getElementById('parts');P.parentNode.insertBefore(g,P);
+g.addEventListener('click',e=>{const b=e.target.closest('.bt button');if(!b)return;const m=b.dataset.m, msg=g.querySelector('.bgm');
+  g.querySelectorAll('.bt button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);});
+  const L=[...document.querySelectorAll('#parts .bq')];let i=0;msg.textContent='กำลังคำนวณ…';
+  (function step(){const t=Date.now();while(i<L.length&&Date.now()-t<40)show(L[i++],m);if(i<L.length){msg.textContent=`กำลังคำนวณ… ${i}/${L.length} ข้อ`;setTimeout(step,0);}else msg.textContent='';})();});
+const st=document.createElement('style');st.textContent=`
+.bglob{background:#003674;color:#fff;border-radius:18px;padding:18px 20px;margin:18px 0 6px}
+.bglob h3{margin:0 0 4px;font-size:19px;color:#fff}.bglob p{margin:0 0 12px;opacity:.85;font-size:13.5px}
+.bglob .bt{background:rgba(255,255,255,.12)}.bglob .bt button{color:#fff}.bglob .bt button.on{background:#fff;color:#003674}
+.bglob .bt em{display:none}.bgm{font-size:13px;margin-top:8px;color:#D3FF34;min-height:1em}
+.bgl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;font-size:12.5px;line-height:1.5;opacity:.92}.bgl b{display:block;color:#D3FF34}
+.bgx{font-size:12px;opacity:.75;margin-top:10px}
+.bq{display:contents}
+.bq[data-m="k"] .kn{font-size:.8em;letter-spacing:-.02em}
+.bq[data-m="k"] .iv{white-space:normal}.bq[data-m="k"] .iv small{display:block;margin-left:0}
+.bq[data-m="g"] .qc,.bq[data-m="k"] .qc{overflow-x:auto}
+.btw{margin:0 0 12px}
+.bt{display:flex;gap:4px;background:#EEF0F6;border-radius:12px;padding:4px}
+.bt button{flex:1;border:0;background:transparent;border-radius:9px;padding:7px 6px;font:inherit;font-size:12.5px;font-weight:700;color:#003674;cursor:pointer;line-height:1.25;text-align:left;min-height:44px}
+.bt button.on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.bt em{display:inline-block;font-style:normal;font-size:10.5px;font-weight:600;border-radius:999px;padding:1px 7px;margin-left:4px;background:#FDE3D8;color:#B3360F}
+.bt em.ok{background:#DDF3E6;color:#11703F}
+.bn{margin-top:8px;border-left:3px solid #D34016;background:#FFF4EE;border-radius:8px;padding:8px 10px;font-size:12.5px;line-height:1.55;color:#4a2a1c}.bn b{color:#0b1a33}
+@media(max-width:760px){.bgl{grid-template-columns:1fr}.bt button{font-size:12px}}`;
+document.head.append(st);
+window.__BQ={exp,withMode,show,kScale};
+})();
 </script>
 
 

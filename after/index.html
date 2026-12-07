@@ -131,7 +131,7 @@ var STEPS=[
  {n:'การรับรู้งาน',d:'ทุกคนตอบ',qs:[
   {id:'know',t:'คุณทราบไหมว่ามีงาน "อวดเมืองโคราช" ช่วงวันที่ 20–29 พ.ย. 2569',k:'one',o:[['went','ทราบ และได้ไปงาน'],['nogo','ทราบ แต่ไม่ได้ไป'],['no','ไม่ทราบมาก่อน']]},
   {id:'ch',t:'คุณทราบเรื่องงานจากช่องทางไหน',k:'many',o:CH_KNOW,show:function(A){return A.know&&A.know!=='no'}},
-  {id:'chtop',t:'ช่องทางไหนทำให้คุณอยากไปงานมากที่สุด',k:'one',dyn:'ch',extra:[['none','ไม่มีช่องทางไหนทำให้อยากไป']],show:function(A){return A.know&&A.know!=='no'&&(A.ch||[]).length}},
+  {id:'chtop',t:'ช่องทางไหนทำให้คุณอยากไปงานมากที่สุด',k:'one',dyn:'ch',extra:[['none','ไม่มีช่องทางไหนทำให้อยากไป']],show:function(A){return A.know&&A.know!=='no'}},
   {id:'und',t:'คุณเข้าใจแนวคิดของงานอวดเมืองโคราชมากแค่ไหน',k:'scale',lo:'ไม่เข้าใจเลย',hi:'เข้าใจมาก'},
   {id:'msg',t:'คุณคิดว่างานนี้ต้องการสื่อเรื่องอะไรมากที่สุด',k:'one',o:[['pride','อวดของดีและอัตลักษณ์ของโคราชให้คนรู้จัก'],['city','ชวนคนมาเที่ยว / ใช้โคราชเป็นเมืองจัดงานและเทศกาล'],['econ','กระตุ้นรายได้ร้านค้าและเศรษฐกิจในเมือง'],['street','วัฒนธรรมสตรีท ดนตรี และคนรุ่นใหม่ (K-BATTLE)'],['tour','แนะนำสถานที่ท่องเที่ยวรอบเมืองโคราชแบบเจาะลึก'],['loy','งานรื่นเริงช่วงลอยกระทงทั่วไป'],['dk','ไม่แน่ใจ']]}
  ]},
@@ -167,7 +167,7 @@ var main=$('main'),next=$('next'),back=$('back');
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
 function optList(q){
-  if(q.dyn){var src=STEPS[1].qs[1].o,sel=A[q.dyn]||[];return src.filter(function(o){return sel.indexOf(o[0])>-1}).concat(q.extra||[]);}
+  if(q.dyn){return CH_KNOW.map(function(o){return [o[0],o[1]]}).concat(q.extra||[]);} // NUENG: show every channel, same list as Q5
   return q.o;
 }
 function renderQ(q,n){
@@ -261,7 +261,6 @@ function bind(st){
       else{var arr=[].slice.call(main.querySelectorAll('input[name="'+q.id+'"]:checked')).map(function(x){return x.value});
         if(q.max&&arr.length>q.max){el.checked=false;arr=arr.filter(function(v){return v!==el.value})}
         A[q.id]=arr}
-      if(q.id==='ch'&&A.chtop&&A.chtop!=='none'&&(A.ch||[]).indexOf(A.chtop)<0)delete A.chtop;
       save();var y=window.scrollY;render();window.scrollTo(0,y);
     }});
   main.querySelectorAll('.other').forEach(function(el){el.oninput=function(){A[el.dataset.o+'_oth']=el.value.slice(0,200);save()}});

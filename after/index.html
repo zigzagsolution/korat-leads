@@ -188,8 +188,8 @@ var PF=[['fn','ชื่อ',''],['ln','นามสกุล',''],['tel','เ�
 var SIZES=['S','M','L','XL','2XL','3XL'];
 function pOk(k){var v=(P[k]||'').trim();if(k==='tel')return /^0\d{8,9}$/.test(v.replace(/\D/g,''));if(k==='zip')return /^\d{5}$/.test(v);return v.length>0}
 function renderPrize(){
-  var h='<section class="card prize" id="prize"><div class="gift"><b>🎁</b><div><h3>ร่วมลุ้นรับเสื้ออวดเมืองโคราช</h3><p class="hint" style="margin:0"><em>ไม่บังคับ</em> · ตอบแบบสอบถามครบแล้วร่วมลุ้นได้เลย</p></div></div>'+
-   '<div class="yn"><label class="'+(P.join==='y'?'on':'')+'"><input type="radio" name="pjoin" value="y"'+(P.join==='y'?' checked':'')+'>ร่วมลุ้น</label><label class="'+(P.join==='n'?'on':'')+'"><input type="radio" name="pjoin" value="n"'+(P.join==='n'?' checked':'')+'>ไม่ร่วม ขอบคุณ</label></div>';
+  var h='<section class="card prize" id="prize"><div class="gift"><b>🎁</b><div><h3>รับเสื้ออวดเมืองโคราช</h3><p class="hint" style="margin:0"><em>ไม่บังคับ</em> · ทีมงานจะคัดเลือกคนที่เล่าเรื่องโคราชได้ดีที่สุด จากข้อ "เรื่องของโคราชที่อยากให้คนทั้งประเทศรู้จัก"</p></div></div>'+
+   '<div class="yn"><label class="'+(P.join==='y'?'on':'')+'"><input type="radio" name="pjoin" value="y"'+(P.join==='y'?' checked':'')+'>ร่วมกิจกรรม</label><label class="'+(P.join==='n'?'on':'')+'"><input type="radio" name="pjoin" value="n"'+(P.join==='n'?' checked':'')+'>ไม่ร่วม ขอบคุณ</label></div>';
   if(P.join==='y'){
     h+='<p style="margin:12px 0 0;font-size:14.5px">กรอกชื่อและที่อยู่สำหรับส่งเสื้อ หากคุณได้รับรางวัล</p><div class="pf">';
     PF.forEach(function(f){
@@ -200,9 +200,9 @@ function renderPrize(){
       h+='</div>';
     });
     h+='</div>'+
-     '<label class="consent'+(P._chk&&!P.ok?' bad':'')+'" style="'+(P._chk&&!P.ok?'border-color:#e5484d':'')+'"><input type="checkbox" id="pok"'+(P.ok?' checked':'')+'><span>ยินยอมให้ใช้ชื่อ เบอร์โทร และที่อยู่นี้ เพื่อจับรางวัล ติดต่อ และจัดส่งของรางวัลเท่านั้น</span></label>'+
-     '<ul class="rules"><li>ชื่อและที่อยู่เก็บแยกจากคำตอบแบบสอบถาม ไม่นำไปผูกกับคำตอบของคุณ</li><li>1 คน ร่วมลุ้นได้ 1 ครั้ง ทีมงานจะโทรแจ้งผู้ได้รับรางวัลก่อนจัดส่ง</li><li>ลบข้อมูลทั้งหมดเมื่อส่งของรางวัลเสร็จ ไม่ใช้เพื่อการขายหรือส่งต่อผู้อื่น</li></ul>'+
-     '<div class="pmsg">กรุณากรอกช่องที่เป็นกรอบแดงให้ครบ และติ๊กยินยอม</div>';
+     '<label class="consent'+(P._chk&&!P.ok?' bad':'')+'" style="'+(P._chk&&!P.ok?'border-color:#e5484d':'')+'"><input type="checkbox" id="pok"'+(P.ok?' checked':'')+'><span>ยินยอมให้ใช้ชื่อ เบอร์โทร และที่อยู่นี้ เพื่อคัดเลือกผู้ได้รับรางวัล ติดต่อ และจัดส่งของรางวัลเท่านั้น</span></label>'+
+     '<ul class="rules"><li>ทีมงานคัดเลือกจากเรื่องเล่าในข้อสุดท้าย (ไม่ใช่การสุ่ม) ข้อนั้นจึงต้องเขียนก่อนร่วมกิจกรรม</li><li>ชื่อและที่อยู่เก็บแยกจากคำตอบข้ออื่น ผูกไว้กับเรื่องเล่าของคุณเท่านั้น</li><li>1 คน ร่วมกิจกรรมได้ 1 ครั้ง ทีมงานจะโทรแจ้งผู้ได้รับรางวัลก่อนจัดส่ง</li><li>ลบข้อมูลทั้งหมดเมื่อส่งของรางวัลเสร็จ ไม่ใช้เพื่อการขายหรือส่งต่อผู้อื่น</li></ul>'+
+     '<div class="pmsg">กรุณาเขียนเรื่องเล่าในข้อด้านบน กรอกช่องที่เป็นกรอบแดงให้ครบ และติ๊กยินยอม</div>';
   }
   return h+'</section>';
 }
@@ -211,12 +211,12 @@ function bindPrize(){
   main.querySelectorAll('[data-p]').forEach(function(el){var ev=el.tagName==='SELECT'?'onchange':'oninput';el[ev]=function(){P[el.dataset.p]=el.value.slice(0,160);save();var w=el.parentNode;if(P._chk){w.classList.toggle('bad',!pOk(el.dataset.p));clearErr()}}});
   var c=$('pok');if(c)c.onchange=function(){P.ok=c.checked;save();if(P._chk){c.parentNode.style.borderColor=c.checked?'':'#e5484d';clearErr()}};
 }
-function allPrizeOk(){return !!P.ok&&PF.every(function(f){return pOk(f[0])})}
+function allPrizeOk(){return !!P.ok&&!!(A.story||'').trim()&&PF.every(function(f){return pOk(f[0])})}
 function clearErr(){var e=$('prize');if(e&&allPrizeOk())e.classList.remove('err')}
 function prizeValid(){
   if(P.join!=='y')return true;
   P._chk=1;save();var ok=allPrizeOk();
-  if(!ok){var y=window.scrollY;render();window.scrollTo(0,y);$('prize').classList.add('err');$('prize').scrollIntoView({behavior:'smooth',block:'start'})}
+  if(!ok){var y=window.scrollY;render();window.scrollTo(0,y);if(!(A.story||'').trim()){var q=$('q_story');if(q)q.classList.add('err')}$('prize').classList.add('err');$('prize').scrollIntoView({behavior:'smooth',block:'start'})}
   return ok;
 }
 function count(){var c=0;steps().forEach(function(s){c+=qsOf(s).length});return c}
@@ -228,7 +228,7 @@ function render(){
     main.innerHTML='<section class="card intro"><h2 style="margin:0 0 6px;font-size:20px">ขอเวลา 3–4 นาที</h2>'+
      '<div class="meta"><span class="chip">4 ขั้น</span><span class="chip">ส่วนใหญ่เป็นการกดเลือก</span><span class="chip">ไม่ต้องเข้าสู่ระบบ</span></div>'+
      '<p>ไม่ว่าคุณจะได้ไปงานหรือไม่ได้ไป คำตอบของคุณช่วยให้การจัดเทศกาลของเมืองครั้งต่อไปดีขึ้น</p>'+
-     '<p style="font-size:14px;color:var(--mut)">ข้อมูลที่ได้ใช้เพื่อประเมินผลและวางแผนพัฒนาเทศกาลเท่านั้น สรุปเป็นภาพรวม ไม่เปิดเผยรายบุคคล ไม่ต้องใส่ชื่อหรือเบอร์โทร (ยกเว้นผู้ที่เลือกร่วมลุ้นของรางวัลตอนท้าย ซึ่งเก็บแยกจากคำตอบ) ตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA) ท่านเลือกไม่ตอบข้อใดก็ได้</p>'+
+     '<p style="font-size:14px;color:var(--mut)">ข้อมูลที่ได้ใช้เพื่อประเมินผลและวางแผนพัฒนาเทศกาลเท่านั้น สรุปเป็นภาพรวม ไม่เปิดเผยรายบุคคล ไม่ต้องใส่ชื่อหรือเบอร์โทร (ยกเว้นผู้ที่เลือกร่วมกิจกรรมรับเสื้อตอนท้าย ซึ่งเก็บแยกจากคำตอบ) ตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA) ท่านเลือกไม่ตอบข้อใดก็ได้</p>'+
      '<label class="consent"><input type="checkbox" id="ok"'+(A._ok?' checked':'')+'><span>ข้าพเจ้ายินยอมให้เก็บและใช้ข้อมูลตามวัตถุประสงค์ข้างต้น</span></label></section>';
     next.disabled=!A._ok;
     $('ok').onchange=function(){A._ok=this.checked;next.disabled=!A._ok;save()};
@@ -258,7 +258,7 @@ function bind(st){
       save();var y=window.scrollY;render();window.scrollTo(0,y);
     }});
   main.querySelectorAll('.other').forEach(function(el){el.oninput=function(){A[el.dataset.o+'_oth']=el.value.slice(0,200);save()}});
-  main.querySelectorAll('textarea').forEach(function(el){el.oninput=function(){A[el.dataset.t]=el.value.slice(0,1000);save()}});
+  main.querySelectorAll('textarea').forEach(function(el){el.oninput=function(){A[el.dataset.t]=el.value.slice(0,1000);save();if(el.value.trim()){var q=el.closest('.q');if(q)q.classList.remove('err')}if(P._chk)clearErr()}});
   // grey out extra choices when max reached
   qsOf(st).forEach(function(q){if(q.max&&(A[q.id]||[]).length>=q.max){main.querySelectorAll('input[name="'+q.id+'"]:not(:checked)').forEach(function(x){x.closest('.opt').classList.add('dis')})}});
 }
@@ -286,7 +286,7 @@ function submit(){
   p.then(function(){
     if(P.join!=='y'||S.prizeSent)return;
     // prize entry: separate record with its own id, never linked to the answers
-    var e={};PF.forEach(function(f){e[f[0]]=(P[f[0]]||'').trim()});e.tel=e.tel.replace(/\D/g,'');e.consent=true;
+    var e={};PF.forEach(function(f){e[f[0]]=(P[f[0]]||'').trim()});e.tel=e.tel.replace(/\D/g,'');e.consent=true;e.story=(A.story||'').trim();
     return post(FORM+'-prize',rid(),e).then(function(){S.prizeSent=true});
   }).then(function(){
     S.joined=P.join==='y';S.P={};P=S.P;S.sent=true;save();render();window.scrollTo(0,0);
@@ -295,7 +295,7 @@ function submit(){
 function alertBox(){var d=document.createElement('section');d.className='card';d.style.borderColor='#e5484d';d.innerHTML='ส่งไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ตแล้วกด "ส่งอีกครั้ง" (คำตอบยังอยู่ครบ)';main.appendChild(d);d.scrollIntoView({behavior:'smooth'})}
 function renderDone(){
   $('prog').hidden=true;$('nav').hidden=true;
-  main.innerHTML='<section class="card done"><div class="ok">✓</div><h2>ขอบคุณมากครับ/ค่ะ</h2><p>ได้รับคำตอบของคุณแล้ว คำตอบนี้จะช่วยให้เทศกาลของโคราชครั้งต่อไปดีขึ้น</p>'+(S.joined?'<p style="background:#fff7f2;border-radius:12px;padding:10px 12px">🎁 ชื่อของคุณอยู่ในรายชื่อร่วมลุ้นรับเสื้อแล้ว ทีมงานจะโทรแจ้งหากคุณได้รับรางวัล</p>':'')+'</section>'+
+  main.innerHTML='<section class="card done"><div class="ok">✓</div><h2>ขอบคุณมากครับ/ค่ะ</h2><p>ได้รับคำตอบของคุณแล้ว คำตอบนี้จะช่วยให้เทศกาลของโคราชครั้งต่อไปดีขึ้น</p>'+(S.joined?'<p style="background:#fff7f2;border-radius:12px;padding:10px 12px">🎁 เรื่องเล่าของคุณเข้าร่วมคัดเลือกรับเสื้อแล้ว ทีมงานจะโทรแจ้งหากคุณได้รับรางวัล</p>':'')+'</section>'+
    '<p class="foot">อวดเมืองโคราช · City Expo Korat</p>';
 }
 next.onclick=function(){

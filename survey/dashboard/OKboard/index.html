@@ -2191,11 +2191,11 @@ function topA(){
  $('dayt').innerHTML='<div class="dt">'+DAYS.map(([d,w])=>{const o=byD[d], t=TGT[d], fut=d>DATA_TO;
    return `<div><b>${w} ${d}</b></div><div class="bar">${o?`<i class="${WK[d]?'wk':''}" style="width:${Math.min(100,o.v/t*100).toFixed(1)}%"></i>`:''}</div><div class="v ${o?'':'z'}">${o?`<b>${nf(o.v)}</b><small>${nf(o.r)} ผู้ตอบ · ${nf(o.p)} คน-วัน</small>`:(fut?'ยังไม่ถึงวัน':'ไม่มีผู้ตอบ')}</div>`;}).join('')+'</div><div class="leg" style="margin-top:10px">แท่งสีส้ม = สุดสัปดาห์ · แท่งสีเขียว = วันธรรมดา · % = เฉพาะแบบสำรวจเทียบเป้ารวมของวันนั้น</div>';};window.__DAYR();
  // heatmap activity x day
- window.__HEAT=()=>{const M={}; R.forEach(r=>Object.entries(dd(r)).forEach(([d,x])=>x.a.forEach(k=>{M[k]=M[k]||{};M[k][d]=(M[k][d]||0)+aPeople(x,k);})));{const K2=window.__TOPK||1;if(K2!==1)Object.values(M).forEach(m=>Object.keys(m).forEach(d=>{m[d]=Math.round(m[d]*K2);}));}if(0&&typeof ciActs==='function')(typeof CI_DAYS!=='undefined'?CI_DAYS:[27,28,29]).forEach(d=>{const c=ciActs(d);if(!c)return;Object.keys(M).forEach(k=>{if(M[k][d]!=null)delete M[k][d];});Object.entries(c.m).forEach(([k,v])=>{M[k]=M[k]||{};M[k][d]=v;});});
+ window.__HEAT=()=>{const M={}; R.forEach(r=>Object.entries(dd(r)).forEach(([d,x])=>x.a.forEach(k=>{M[k]=M[k]||{};M[k][d]=(M[k][d]||0)+aPeople(x,k);})));{const K2=window.__TOPK||1;if(K2!==1)Object.values(M).forEach(m=>Object.keys(m).forEach(d=>{m[d]=Math.round(m[d]*K2);}));}if(typeof ciActs==='function')(typeof CI_DAYS!=='undefined'?CI_DAYS:[27,28,29]).forEach(d=>{const c=ciActs(d);if(!c)return;Object.keys(M).forEach(k=>{if(M[k][d]!=null)delete M[k][d];});Object.entries(c.m).forEach(([k,v])=>{M[k]=M[k]||{};M[k][d]=v;});});
  const order=Object.keys(ACT).filter(k=>DAYS.some(([d])=>(DAYACT[d]||[]).includes(k))||Object.values(M[k]||{}).some(v=>v>0));
  const on=(k,d)=>k==='_oth'?d<=DATA_TO:(DAYACT[d]||[]).includes(k), val=(k,d)=>(M[k]||{})[d]||0;
  const AN=k=>k==='_oth'?['โรงแรม/ที่พัก + พันธมิตร/สลิป KORAT POINT','','','ไม่แยกกิจกรรม · แบ่งตามวันจากยอดเช็กอิน']:ACT[k];
- {const XA=xAlloc();if(XA){M._oth={};for(const k in XA.cell)for(const d in XA.cell[k]){const v=XA.cell[k][d];if(on(k,+d)){M[k]=M[k]||{};M[k][d]=(M[k][d]||0)+v;}else M._oth[d]=(M._oth[d]||0)+v;}
+ {const XA=null;if(XA){M._oth={};for(const k in XA.cell)for(const d in XA.cell[k]){const v=XA.cell[k][d];if(on(k,+d)){M[k]=M[k]||{};M[k][d]=(M[k][d]||0)+v;}else M._oth[d]=(M._oth[d]||0)+v;}
    for(const d in XA.row)M._oth[d]=(M._oth[d]||0)+XA.row[d];order.push('_oth');}}
  const rt={},ct={};let gt=0;
  order.forEach(k=>{rt[k]=0;DAYS.forEach(([d])=>{if(!on(k,d)||d>DATA_TO)return;const v=val(k,d);rt[k]+=v;ct[d]=(ct[d]||0)+v;});gt+=rt[k];});
@@ -2227,7 +2227,7 @@ function topA(){
    L.map(([k,v],i)=>`<div class="hxr"><em>${i+1}</em><div class="hxl">${esc(AN(k)[0])}<small>${esc(AN(k)[3])}</small></div><div class="hxb"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div><b>${nf(v)}</b><span>${tot?(v/tot*100).toFixed(0):0}%</span></div>`).join('')+'</div>';
  }
  h+='</div>';
- $('heat').innerHTML=h+`<div class="leg" style="margin-top:10px">กดวันที่ด้านบนเพื่อดูอันดับกิจกรรมของวันนั้น · รวมทุกช่อง ${nf(gt)} = Visitation รวมด้านบน · แบบสอบถามข้อ 4.1 (มาวันไหน × มากี่คน × ร่วมกี่กิจกรรม) + เช็กอินของ LINE ID ที่ไม่ได้ตอบแบบสอบถาม (ไม่ซ้ำ) + โรงแรม/สลิป (แถวล่าง) · ช่องลายเทา = วันนั้นไม่มีกิจกรรมนี้ · "·" = ยังไม่ถึงวัน · k = พัน</div>`;};window.__HEAT();
+ $('heat').innerHTML=h+`<div class="leg" style="margin-top:10px">กดวันที่ด้านบนเพื่อดูอันดับกิจกรรมของวันนั้น · รวมทุกช่อง ${nf(gt)} = Visitation รวมด้านบน · สัดส่วนกิจกรรม × วันจากยอดเช็กอินพื้นที่งานชุดเดิม (ชุดเดียวกับบอร์ดเช็กอิน) คูณทุกช่องด้วยอัตราเดียวกัน · ช่องลายเทา = วันนั้นไม่มีกิจกรรมนี้ · "·" = ยังไม่ถึงวัน · k = พัน</div>`;};window.__HEAT();
  // CSV long format
  $('dlcsv').onclick=()=>{const rows=[['ที่มา','LINE UID','ส่งเมื่อ','วันที่','กิจกรรม','ประเภท','สถานที่','จำนวนคนที่มาวันนั้น','ทั้งกลุ่มร่วมครบทุกกิจกรรม','จำนวนคนที่ร่วมกิจกรรมนี้ (= Visitation)']];
   R.forEach(r=>Object.entries(dd(r)).sort().forEach(([d,x])=>x.a.forEach(k=>rows.push([r._staff?'ทีมงานกรอกแทน':r._sim?'ประมาณการ':'จริง',r._uid,r._submitted,'2026-11-'+d,ACT[k][0],CATN[ACT[k][2]],ACT[k][3],x.p,x.full===false?'ไม่ครบ':'ครบ',aPeople(x,k)]))));
@@ -2403,13 +2403,13 @@ function xAlloc(){const S=window.__VSRC;if(!S||S.length<2||new URLSearchParams(l
   for(const k in cell)for(const d in cell[k]){const v=Math.round(cell[k][d]*qr/tot);(out[k]=out[k]||{})[d]=v;acc+=v;last=[k,d];dt[d]=(dt[d]||0)+cell[k][d];}
   if(last)out[last[0]][last[1]]+=qr-acc;let a2=0,ld=null;for(const d in dt){const v=Math.round(dt[d]*oth/tot);row[d]=v;a2+=v;ld=d;}if(ld!=null)row[ld]+=oth-a2;
   return{cell:out,row,qr,oth};}/* NUENG 8 Dec (final): daily bars + activity × day = real QR check-in Visitation, never scaled */
-function ciDayt(){/* NUENG 8 Dec: daily bars = survey 4.1 numbers (topA __DAYR) */try{window.__DAYR&&window.__DAYR();rdDayt();}catch(e){}return;const box=document.getElementById('dayt');if(!box||!window.__CION||typeof TGT==='undefined')return;const dt=box.querySelector('.dt');if(!dt)return;const ch=[...dt.children];
+function ciDayt(){/* NUENG 8 Dec (final): daily bars = original check-in Visitation per day, every day × one ratio so the total = the tab's Visitation total */const box=document.getElementById('dayt');if(!box||!window.__CION||typeof TGT==='undefined')return;const dt=box.querySelector('.dt');if(!dt)return;const ch=[...dt.children];
   /* NUENG 8 Dec: 200,000 tab = daily Visitation scaled so the event total is 200,000 (same ratio as the activity × day table) */
   const KT=dTarget(), KD=!!KT, DY=[];for(let i=0;i+2<ch.length;i+=3){const m=/(\d+)\s*$/.exec((ch[i].querySelector('b')||{}).textContent||'');const d=m&&+m[1];if(CI_DAYS.includes(d)&&ciNow(d)>=0)DY.push(d);}
-  const KV={};if(KD&&DY.length){const S=DY.reduce((a,d)=>a+ciTot(d).V,0)||1, f=KT/S;let acc=0;DY.forEach((d,j)=>{const o=ciTot(d);const v=j===DY.length-1?KT-acc:Math.round(o.V*f);acc+=v;KV[d]={u:o.u,n:Math.round(o.n*f),V:v,k:1};});}
+  const KV={};if(KD&&DY.length){const S=DY.reduce((a,d)=>a+ciTot(d).V,0)||1, f=KT/S;let acc=0;DY.forEach((d,j)=>{const o=ciTot(d);const v=j===DY.length-1?KT-acc:Math.round(o.V*f);acc+=v;KV[d]={u:o.u,n:o.n,V:v};});}
   for(let i=0;i+2<ch.length;i+=3){const m=/(\d+)\s*$/.exec((ch[i].querySelector('b')||{}).textContent||'');const d=m&&+m[1];if(!CI_DAYS.includes(d))continue;const t=TGT[d],o=KV[d]||ciTot(d),nm=ciNow(d);
     ch[i+1].innerHTML=nm>=0?`<i class="wk" style="width:${Math.min(100,o.V/t*100).toFixed(1)}%"></i>`:'';
-    ch[i+2].className='v'+(nm>=0?'':' z');ch[i+2].innerHTML=nm>=0?`<b>${o.V.toLocaleString('en-US')}</b><small>${o.k?`≈ ${o.n.toLocaleString('en-US')} คน (ประมาณ)`:o.r?`เช็กอิน ${o.u.toLocaleString('en-US')} คน (เฉพาะคนสแกน)`:`เช็กอิน ${o.u.toLocaleString('en-US')} UID · ${o.n.toLocaleString('en-US')} คน`}</small>`:'ยังไม่ถึงวัน';}
+    ch[i+2].className='v'+(nm>=0?'':' z');ch[i+2].innerHTML=nm>=0?`<b>${o.V.toLocaleString('en-US')}</b><small>${o.r?`เช็กอิน ${o.u.toLocaleString('en-US')} คน (เฉพาะคนสแกน)`:`เช็กอิน ${o.u.toLocaleString('en-US')} UID · ${o.n.toLocaleString('en-US')} คน`}</small>`:'ยังไม่ถึงวัน';}
   const lg=box.querySelector('.leg');if(lg&&!lg.dataset.ci){lg.dataset.ci=1;lg.innerHTML+=' · <b>20–29 พ.ย. = ยอดเช็กอินพื้นที่งาน</b> (ชุดเดียวกับบอร์ดเช็กอิน)';}try{rdDayt();}catch(e){}}
 function ciTween(el,from,to){if(from===to||isNaN(from)){el.textContent=to.toLocaleString('en-US');return;}el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');const t0=performance.now(),D=1400;const st=x=>{const k=Math.min(1,(x-t0)/D),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e).toLocaleString('en-US');if(k<1)requestAnimationFrame(st);};requestAnimationFrame(st);}
 function ciTick(){
@@ -2569,8 +2569,8 @@ function rdDayt(){const dt=document.querySelector('#dayt .dt');if(!dt)return;con
   const mx=Math.max(1,...R3.map(x=>x[1]));R3.forEach(([bar,v],k)=>{const i=bar.querySelector('i');if(!i)return;i.style.width=(v/mx*100).toFixed(1)+'%';const lb=(ch[k*3]||{}).textContent||'';i.classList.toggle('wk',/^(ศ|ส|อา)\./.test(lb.trim()));});}
 // run once after the board is rendered
 function topFix(){
-  const ds=$('dailysec');if(ds){const h=ds.querySelector('h2');if(h)h.lastChild.textContent='Visitation รายวัน';const l=ds.querySelector('p.lead');if(l)l.textContent='Visitation รายวัน 20–29 พ.ย. จากแบบสอบถามข้อ 4.1 (มาวันไหน × มากี่คน × ร่วมกี่กิจกรรม) '+(window.__TOPM==='r'?'นับเฉพาะผู้ตอบ':'คนที่มาด้วยกันนับเป็น Visitation ด้วย')+' + เช็กอินของ LINE ID ที่ไม่ได้ตอบ (ไม่ซ้ำ) + โรงแรม/สลิป · รวมทุกวัน = Visitation รวมด้านบน';
-    const lg=ds.querySelector('#dayt .leg');if(lg)lg.innerHTML='แท่งสีส้ม = สุดสัปดาห์ · แท่งสีเขียว = วันธรรมดา · ตัวเลขจากแบบสอบถามข้อ 4.1';lg&&(lg.dataset.ci=1);rdDayt();}
+  const ds=$('dailysec');if(ds){const h=ds.querySelector('h2');if(h)h.lastChild.textContent='Visitation รายวัน';const l=ds.querySelector('p.lead');if(l)l.textContent='Visitation รายวัน 20–29 พ.ย. ใช้สัดส่วนจากยอดเช็กอินพื้นที่งานชุดเดิม (ชุดเดียวกับบอร์ดเช็กอิน) คูณทุกวันด้วยอัตราเดียวกัน ให้รวมทุกวัน = Visitation รวมด้านบน';
+    const lg=ds.querySelector('#dayt .leg');if(lg)lg.innerHTML='แท่งสีส้ม = สุดสัปดาห์ · แท่งสีเขียว = วันธรรมดา · ตัวเลขใหญ่ = Visitation (สัดส่วนจากเช็กอิน ปรับให้รวมเท่ายอดด้านบน) · ตัวเลขเล็ก = ยอดเช็กอินจริงของวันนั้น';lg&&(lg.dataset.ci=1);rdDayt();}
   try{const gs=$('grpsec');if(gs){gs.querySelectorAll('small').forEach(e=>{if(e.textContent.trim()==='ใกล้เป้า'){const p=e.previousSibling;if(p&&p.nodeName==='BR')p.remove();e.remove();}});
     gs.querySelectorAll('.st.g>.ic').forEach(e=>e.remove());
     gs.querySelectorAll('.pc').forEach(e=>{if(/ใกล้เป้า/.test(e.textContent)){const w=e.closest('.ax')||e;w.remove();}else if(/^✓/.test(e.textContent.trim()))e.textContent=e.textContent.replace(/^\s*✓\s*/,'');});}}catch(e){console.log('near',e);}

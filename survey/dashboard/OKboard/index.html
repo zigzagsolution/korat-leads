@@ -2558,8 +2558,7 @@ const _others=others;others=function(list){if(MODE!=='r'){const seen=new Set(),d
 const nf=x=>Math.round(x).toLocaleString('en-US');
 const TABS=[['r','ผู้ตอบแบบสอบถาม','จริง'],['g','รวมคนที่มาด้วย',''],['k','เทียบยอด 200,000','ประมาณ']];
 const tabs=m=>`<div class="bt" role="tablist">${TABS.map(([k,t,b])=>`<button type="button" role="tab" data-m="${k}" aria-selected="${k===m}" class="${k===m?'on':''}">${t}${b?`<em class="${k==='r'?'ok':''}">${b}</em>`:''}</button>`).join('')}</div>`;
-const note=m=>m==='g'?`<div class="bn"><b>ฐาน = ผู้ตอบ + คนที่มาด้วย (ข้อ 2.7) รวม ${nf(exp().length)} คน</b> นับคนที่มาด้วยให้ตอบเหมือนผู้ตอบที่พามา</div>`
-  :m==='k'?`<div class="bn"><b>ฐาน = 200,000 Visitation (เป้าตาม TOR · 1 คน ร่วม 1 กิจกรรม = 1 Visitation)</b> เอาสัดส่วนจากแท็บ "รวมคนที่มาด้วย" × 200,000 เป็นการประมาณขยายผล ไม่ใช่การนับจริง ตัวเลขที่มี ≈ = Visitation โดยประมาณ · % เท่ากับแท็บ "รวมคนที่มาด้วย"</div>`:'';
+const note=m=>m==='g'?'':m==='k'?`<div class="bn"><b>ฐาน = 200,000 Visitation (เป้าตาม TOR · 1 คน ร่วม 1 กิจกรรม = 1 Visitation)</b> เอาสัดส่วนจากแท็บ "รวมคนที่มาด้วย" × 200,000 เป็นการประมาณขยายผล ไม่ใช่การนับจริง ตัวเลขที่มี ≈ = Visitation โดยประมาณ · % เท่ากับแท็บ "รวมคนที่มาด้วย"</div>`:'';
 const LBL={g:'จากคนทั้งหมดรวมคนที่มาด้วย',k:'จากยอดรวม'};
 const S_=id=>S.find(x=>x.id===id);
 const CACHE={};

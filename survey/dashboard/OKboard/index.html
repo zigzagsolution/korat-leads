@@ -787,8 +787,10 @@ button.dl{border:0;background:var(--navy);color:#fff;border-radius:10px;padding:
  <input id="gpin" type="password" inputmode="numeric" autocomplete="off" placeholder="รหัส" aria-label="รหัสเข้าดู">
  <input type="checkbox" id="gtest" hidden>
  <button id="ggo">เข้าดู</button><div id="gmsg" role="status"></div></div></div>
+<script>try{if(sessionStorage.getItem('svpin'))document.getElementById('gate').classList.add('auto');}catch(e){}</script>
 <style>
 #gate{position:fixed;inset:0;z-index:999;background:var(--bg);display:grid;place-items:center;padding:16px;overflow:auto}
+#gate.auto .gbox{background:transparent;border:0;text-align:center}#gate.auto .gbox>*:not(#gmsg){display:none}#gate.auto #gmsg{font-size:15px;color:var(--muted)}
 #gate .gbox{width:100%;max-width:380px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:24px;color:var(--ink)}
 #gate .gk{font-size:13px;font-weight:700;color:#D34016}#gate h2{margin:4px 0 6px;font-size:22px}#gate p{margin:0 0 14px;color:var(--muted);font-size:14px}
 #gpin{width:100%;box-sizing:border-box;font-size:22px;letter-spacing:6px;text-align:center;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:var(--soft);color:var(--ink)}
@@ -835,7 +837,7 @@ async function load(pin,withTest){
     if(r.status===401){ss.del('svpin');throw new Error('รหัสไม่ถูกต้อง');}
     if(r.status===429)throw new Error('ใส่รหัสผิดหลายครั้ง กรุณารอ 10 นาที');
     if(!r.ok||!j.ok)throw new Error('โหลดข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง');}
-  catch(e){$('gmsg').className='err';$('gmsg').textContent=e.message==='Failed to fetch'?'เชื่อมต่อระบบไม่ได้ ลองใหม่อีกครั้ง':e.message;$('ggo').disabled=false;return;}
+  catch(e){$('gate').classList.remove('auto');$('gmsg').className='err';$('gmsg').textContent=e.message==='Failed to fetch'?'เชื่อมต่อระบบไม่ได้ ลองใหม่อีกครั้ง':e.message;$('ggo').disabled=false;return;}
   ss.set('svpin',pin);ss.set('svtest',withTest?'1':'0');
   const all=j.rows||[], nT=all.filter(x=>x.test).length;
   if(window.__SIMENC&&!window.__SIM){try{window.__SIM=p42Fix_(p31Fix_(hotelFix_(whyFix_(adFix_(await decSim_(j.bk)))),j.rows),j.rows);if(window.__CKENC)window.__CK=await decSim_(j.bk,window.__CKENC);}catch(e){window.__SIM=[];}}
@@ -1090,7 +1092,7 @@ R.forEach(r=>{const v=r.p8_1&&r.p8_1.v;if(v!=null&&v!==''&&!isNaN(+v)){const k=+
  if(D){for(let i=R.length-1;i>=0;i--){if(!(R[i].p2_3?.v||[]).map(String).includes(D))R.splice(i,1);}}
  const u=d=>{const x=new URLSearchParams(location.search);d?x.set('day',d):x.delete('day');return location.pathname+(x.toString()?'?'+x:'')+location.hash;};
  const el=document.createElement('div');el.className='dayf';
- el.innerHTML='<span>ดูเฉพาะคนที่มาวันที่</span>'+[['','ทุกวัน']].concat(days.filter(d=>has.has(d)).map(d=>[d,d+' พ.ย.'])).map(([d,t])=>`<a href="${u(d)}" class="${(D||'')===d?'on':''}">${t}</a>`).join('')+(D?`<em>แสดง ${R.length.toLocaleString('en-US')} คนที่มาวันที่ ${D} พ.ย. (ข้อมูลทุกข้อของคนกลุ่มนี้)</em>`:'');
+ el.innerHTML='<span>ดูเฉพาะคนที่มาวันที่</span>'+[['','ทุกวัน']].concat(days.filter(d=>has.has(d)).map(d=>[d,d+' พ.ย.'])).map(([d,t])=>`<a href="${u(d)}" class="${(D||'')===d?'on':''}" onclick="try{sessionStorage.setItem('okdayy',String(Math.round(this.parentNode.getBoundingClientRect().top)))}catch(e){}">${t}</a>`).join('')+(D?`<em>แสดง ${R.length.toLocaleString('en-US')} คนที่มาวันที่ ${D} พ.ย. (ข้อมูลทุกข้อของคนกลุ่มนี้)</em>`:'');
  const st=document.createElement('style');st.textContent='.dayf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:14px 0 4px;font-size:14px}.dayf span{color:var(--muted);margin-right:4px}.dayf a{padding:6px 12px;border-radius:999px;background:var(--soft);color:var(--ink);text-decoration:none;font-weight:600}.dayf a.on{background:#D34016;color:#fff}.dayf em{flex-basis:100%;font-style:normal;color:#D34016;font-size:13px;margin-top:4px}';
  document.head.append(st);const w=document.querySelector('main .wrap');if(w)w.prepend(el);})();
 const T=(th,en)=>({th,en});
@@ -2612,6 +2614,8 @@ const st=document.createElement('style');st.textContent=`
 @media(max-width:760px){.bgl{grid-template-columns:1fr}.bt button{font-size:12px}}`;
 document.head.append(st);
 window.__BQ={exp,solo,withMode,show,kScale};
+// day switch reloads the page: put the day bar back where it was on screen
+try{const y=sessionStorage.getItem('okdayy');if(y!=null){sessionStorage.removeItem('okdayy');const go=()=>{const d=document.querySelector('.dayf');if(d)window.scrollTo(0,d.getBoundingClientRect().top+window.scrollY-(+y));};go();setTimeout(go,300);setTimeout(go,1200);}}catch(e){}
 })();
 </script>
 

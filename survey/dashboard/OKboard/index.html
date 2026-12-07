@@ -2612,7 +2612,7 @@ function show(box,m){const id=box.dataset.sid, base=box.dataset.base||'r';if(box
       const mx=Math.max(0,...[...t.textContent.matchAll(/≈\s*([\d,]+)/g)].map(x=>+x[1].replace(/,/g,'')));
       if(mx>T200){t=document.createElement('div');t.innerHTML=nxCard(id,'k','ค่าในข้อนี้เกิน 200,000 เพราะ 1 คนตอบได้หลายวันหรือหลายกิจกรรม แท็บนี้ตั้งให้คนที่มารวม 200,000 คน จึงไม่มีค่าแสดง');}}
     C[m]=[...t.childNodes];}
-  box.replaceChildren(...C[m]);box.dataset.m=m;
+  box.replaceChildren(...C[m]);box.dataset.m=m;box.querySelectorAll('.qc').forEach(q=>q.classList.add('in')); // swapped-in cards are never seen by the reveal observer
   try{rdNum();}catch(e){}}
 const BOXES=[...document.querySelectorAll('#parts .bq')];
 BOXES.forEach(b=>{b.dataset.m=b.dataset.base||'r';});

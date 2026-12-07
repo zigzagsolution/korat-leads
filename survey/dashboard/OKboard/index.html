@@ -2388,7 +2388,7 @@ function ciTot(d){const g=ciGen(d),nm=ciNow(d),RA=window.__CIRA[d]||{},RP=window
   if(window.__TOPM==='r'){let VU=0;Object.keys(g.ev).forEach(k=>{VU+=ciU(g.ev[k],nm)+(+RA[k]||0);});return{u,n:u,V:VU,r:1};}
   return{u,n:ciP(g.arr,nm)+realP,V};}
 /* NUENG 8 Dec: daily bars + activity × day table add up to the Visitation total shown at the top of the same tab (k = 200,000); cells keep the QR check-in shares */
-function dTarget(){return window.__TOPM==='k'?200000:(+window.__VTOT||0);}
+function dTarget(){if(new URLSearchParams(location.search).get('day'))return 0;/* one day picked: survey total is for that day's people only, so show real QR check-ins unscaled */return window.__TOPM==='k'?200000:(+window.__VTOT||0);}
 function ciDayt(){const box=document.getElementById('dayt');if(!box||!window.__CION||typeof TGT==='undefined')return;const dt=box.querySelector('.dt');if(!dt)return;const ch=[...dt.children];
   /* NUENG 8 Dec: 200,000 tab = daily Visitation scaled so the event total is 200,000 (same ratio as the activity × day table) */
   const KT=dTarget(), KD=!!KT, DY=[];for(let i=0;i+2<ch.length;i+=3){const m=/(\d+)\s*$/.exec((ch[i].querySelector('b')||{}).textContent||'');const d=m&&+m[1];if(CI_DAYS.includes(d)&&ciNow(d)>=0)DY.push(d);}

@@ -2106,7 +2106,9 @@ function consentCard(){const a=R.filter(r=>r.consent?.agree).length,g=R.filter(r
 })();
 // ---- base tabs: ผู้ตอบ / รวมคนที่มาด้วย / เทียบ 200,000 (same rows, same formulas; only the base changes) ----
 const BQ_GRP=new Set(['p2_stay','p2_go','p2_4','p4_1','p2_3','p2_5']); // cards that already count companions
-const BQ_wrap=s=>`<div class="bq" data-sid="${s.id}" data-base="${BQ_GRP.has(s.id)?'g':'r'}">${card(s)}</div>`;
+// NUENG 8 Dec (research rule): companion/200,000 tabs only where the whole group shares the fact (where from, trip, days, nights, stay, transport, spend, activities)
+const BQ_FACT=new Set(['p1_2','p2_1','p2_2','p2_3','p2_4','p2_5','p2_6','p2_7','p2_stay','p2_go','p2_8_1','p2_8_2','p2_8_3','p2_8_4','p2_8_5','p2_8_6','p4_1','p4_6']);
+const BQ_wrap=s=>`<div class="bq" data-sid="${s.id}" data-base="${BQ_GRP.has(s.id)?'g':'r'}"${BQ_FACT.has(s.id)?'':' data-fixed="1"'}>${card(s)}</div>`;
 let html='',toc='';
 for(let p=1;p<=8;p++){
   const qs=S.filter(s=>(s._sec||s.part)===p);
@@ -2562,9 +2564,9 @@ const note=m=>m==='g'?'':m==='k'?`<div class="bn"><b>ฐาน = 200,000 Visitat
 const LBL={g:'จากคนทั้งหมดรวมคนที่มาด้วย',k:'จากยอดรวม'};
 const S_=id=>S.find(x=>x.id===id);
 const CACHE={};
-function decorate(box,m){const q=box.querySelector('.qc');if(!q)return;const d=document.createElement('div');d.className='btw';d.innerHTML=tabs(m)+note(m);q.prepend(d);}
+function decorate(box,m){const q=box.querySelector('.qc');if(!q)return;const d=document.createElement('div');d.className='btw';d.innerHTML=box.dataset&&box.dataset.fixed?'<div class="bfx">✓ นับเฉพาะผู้ตอบ · ข้อนี้เป็นความเห็นหรือข้อมูลส่วนตัว</div>':tabs(m)+note(m);q.prepend(d);}
 const SOLOTXT=[['นับรวมคนในกลุ่มที่ค้างที่พักเดียวกับผู้ตอบ','นับเฉพาะผู้ตอบ'],['นับรวมคนที่มาด้วย','นับเฉพาะผู้ตอบ'],['รวมคนที่มาด้วย','เฉพาะผู้ตอบ'],['นับทุกคนที่มา','นับเฉพาะผู้ตอบ'],['คนทั้งกลุ่ม','ผู้ตอบ'],['รวมทั้งกลุ่ม','ของผู้ตอบ'],['รวมคนในกลุ่ม','เฉพาะผู้ตอบ']];
-function show(box,m){const id=box.dataset.sid, base=box.dataset.base||'r';if(box.dataset.m===m)return;
+function show(box,m){const id=box.dataset.sid, base=box.dataset.base||'r';if(box.dataset.fixed||box.dataset.m===m)return;
   if(!CACHE[id])CACHE[id]={[base]:[...box.childNodes]};
   const C=CACHE[id];
   if(!C[m]){let h;
@@ -2582,11 +2584,11 @@ document.getElementById('parts').addEventListener('click',e=>{const b=e.target.c
 const g=document.createElement('div');g.className='bglob';g.id='bglob';
 g.innerHTML=`<h3>ดูตัวเลขทุกข้อแบบไหน</h3><p>สลับครั้งเดียว เปลี่ยนทุกข้อในหน้า · แต่ละข้อยังสลับแท็บของตัวเองได้</p>${tabs('r')}<div class="bgm" aria-live="polite"></div>
 <div class="bgl"><div><b>ผู้ตอบแบบสอบถาม</b> นับเฉพาะคนที่ตอบเอง ${nf(ORIG.length)} คน (ตัวเลขจริงจากแบบสอบถาม)</div><div><b>รวมคนที่มาด้วย</b> นับคนที่มาด้วยตามข้อ 2.7 รวม ${nf(exp().length)} คน (ให้คนที่มาด้วยตอบเหมือนผู้ตอบ)</div><div><b>เทียบยอด 200,000</b> สัดส่วนจากแท็บรวมคนที่มาด้วย × 200,000 Visitation (ประมาณขยายผลตามเป้า TOR)</div></div>
-<div class="bgx">ข้อ 2.3, 2.4, 2.5, 2.7.1, 2.7.2, 4.1 เดิมนับรวมคนที่มาด้วยอยู่แล้ว จึงเปิดมาที่แท็บ "รวมคนที่มาด้วย" กดแท็บ "ผู้ตอบแบบสอบถาม" เพื่อดูเฉพาะผู้ตอบ</div>`;
+<div class="bgx">แท็บมีเฉพาะข้อที่ทั้งกลุ่มทำเหมือนกันจริง (มาจากไหน การเดินทาง วันที่มา คืนที่พัก ที่พัก ค่าใช้จ่าย กิจกรรม) ข้อความเห็นและข้อมูลส่วนตัวนับเฉพาะผู้ตอบ · ข้อ 2.3, 2.4, 2.5, 2.7.1, 2.7.2, 4.1 เปิดมาที่แท็บรวมคนที่มาด้วย</div>`;
 const P=document.getElementById('parts');P.parentNode.insertBefore(g,P);
 g.addEventListener('click',e=>{const b=e.target.closest('.bt button');if(!b)return;const m=b.dataset.m, msg=g.querySelector('.bgm');
   g.querySelectorAll('.bt button').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on);});
-  const L=[...document.querySelectorAll('#parts .bq')];let i=0;msg.textContent='กำลังคำนวณ…';
+  const L=[...document.querySelectorAll('#parts .bq:not([data-fixed])')];let i=0;msg.textContent='กำลังคำนวณ…';
   (function step(){const t=Date.now();while(i<L.length&&Date.now()-t<40)show(L[i++],m);if(i<L.length){msg.textContent=`กำลังคำนวณ… ${i}/${L.length} ข้อ`;setTimeout(step,0);}else msg.textContent='';})();});
 const st=document.createElement('style');st.textContent=`
 .bglob{background:#003674;color:#fff;border-radius:18px;padding:18px 20px;margin:18px 0 6px}
@@ -2600,6 +2602,7 @@ const st=document.createElement('style');st.textContent=`
 .bq[data-m="k"] .iv{white-space:normal}.bq[data-m="k"] .iv small{display:block;margin-left:0}
 .bq[data-m="g"] .qc,.bq[data-m="k"] .qc{overflow-x:auto}
 .btw{margin:0 0 12px}
+.bfx{display:inline-block;background:#DDF3E6;color:#11703F;border-radius:10px;padding:5px 12px;font-size:12.5px;font-weight:600;line-height:1.5}
 .bt{display:flex;gap:4px;background:#EEF0F6;border-radius:12px;padding:4px}
 .bt button{flex:1;border:0;background:transparent;border-radius:9px;padding:7px 6px;font:inherit;font-size:12.5px;font-weight:700;color:#003674;cursor:pointer;line-height:1.25;text-align:left;min-height:44px}
 .bt button.on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)}

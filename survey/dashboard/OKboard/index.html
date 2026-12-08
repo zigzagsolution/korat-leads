@@ -1385,7 +1385,7 @@ function mapCard(s){
   ans.forEach(r=>{const a=r[s.id];
     if(a.v==='korat') cnt['นครราชสีมา']=(cnt['นครราชสีมา']||0)+1;
     else if(a.v==='other_prov'){const p=provN(a.province);cnt[p]=(cnt[p]||0)+1;}
-    else if(a.v==='abroad'){const c=(a.country||a.nationality||'ไม่ระบุ').trim();ab[c]=(ab[c]||0)+1;}});
+    else if(a.v==='abroad'&&!r._cp){/* NUENG 8 Dec: foreign = respondents only, never × companions */const c=(a.country||a.nationality||'ไม่ระบุ').trim();ab[c]=(ab[c]||0)+1;}});
   const K=PJ(PROV['นครราชสีมา']), mx=Math.max(1,...Object.values(cnt));
   let flows='',pins='',labs='',placed=[];
   Object.entries(cnt).sort((a,b)=>a[1]-b[1]).forEach(([p,v])=>{const ll=PROV[p]; if(!ll) return; const [x,y]=PJ(ll), rr=(6+10*Math.sqrt(v/mx)).toFixed(1);
@@ -1399,7 +1399,7 @@ function mapCard(s){
   const svg=`<svg class="th" viewBox="-6 -6 350 600" role="img" aria-label="แผนที่ประเทศไทยแสดงจังหวัดที่ผู้ตอบมา"><path class="land" d="M${TH_OUT.map(PJ).map(p=>p.join(' ')).join('L')}Z"/>${flows}${pins}${labs}
    ${abT?`<path class="flow" d="M${K[0]} ${K[1]} Q300 420 330 560"/><text class="b" x="230" y="585">ต่างประเทศ ${abT} →</text>`:''}</svg>`;
   const rows=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([p,v])=>`<li><span class="d" style="background:${p==='นครราชสีมา'?'#003674':'#D34016'}"></span><span class="nm">${esc(p)}<small>${p==='นครราชสีมา'?'คนในพื้นที่':'มาจากจังหวัดอื่น'}${PROV[p]?'':' · ไม่พบพิกัด'}</small></span><b>${v}</b><span class="meta" style="margin:0">${Math.round(v/n*100)}%</span></li>`).join('');
-  const abBox=abT?`<div class="abroad"><div class="h">มาจากต่างประเทศ ${abT} คน</div><div class="c">${Object.entries(ab).map(([c,v])=>`<span>${esc(c)} · ${v}</span>`).join('')}</div></div>`:'';
+  const abBox=abT?`<div class="abroad"><div class="h">มาจากต่างประเทศ ${abT} คน <small style="font-weight:400;opacity:.8">(นับเฉพาะผู้ตอบ)</small></div><div class="c">${Object.entries(ab).map(([c,v])=>`<span>${esc(c)} · ${v}</span>`).join('')}</div></div>`:'';
   const tv=Object.entries(cnt).filter(([p])=>p!=='นครราชสีมา').reduce((a,[,v])=>a+v,0);
   return `<div class="qc wide"><div class="qn">ข้อ 1.2</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${(+n).toLocaleString('en-US')} คน ${lfTxt(n,s)} · ในโคราช ${kv} · จังหวัดอื่น ${tv} · ต่างประเทศ ${abT}</div>
    <div class="mapw"><div>${svg}</div><div><ul class="orl">${rows}</ul>${abBox}<div class="leg">วงกลมใหญ่ตามจำนวนคน · เส้นประคือเส้นทางมาโคราช</div></div></div></div>`;
@@ -2059,7 +2059,11 @@ function card(s){
   if(s.id==='p4_1') return dailyCard(s);
   if(s.id==='p2_4') return nights2(s);
   if(s.id==='p2_why') return impactCard(s)+adCross();
-  if(s.id==='p2_ad'&&!s._x){s._x=1;const g=card(s);s._x=0;return g;}
+  if(s.id==='p2_ad'&&!s._x){s._x=1;const g=card(s);s._x=0;
+    /* NUENG 8 Dec: one line that sums "seen" vs "never seen" */
+    const A=R.filter(r=>r.p2_ad&&r.p2_ad.v), n=A.length, sn=A.filter(r=>r.p2_ad.v!=='never').length, nv=n-sn, pc=x=>n?Math.round(x/n*100):0, f=x=>x.toLocaleString('en-US');
+    const box=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px"><div style="background:#e7f3ef;border-radius:12px;padding:10px 12px"><div style="font-size:13px;color:var(--muted)">รวมเคยเห็น (ทุกแบบ)</div><b style="font-size:22px;color:#2f7d6d">${f(sn)}</b> <span style="font-size:13px">คน · ${pc(sn)}%</span></div><div style="background:#f1f1f4;border-radius:12px;padding:10px 12px"><div style="font-size:13px;color:var(--muted)">ไม่เคยเห็นเลย</div><b style="font-size:22px">${f(nv)}</b> <span style="font-size:13px">คน · ${pc(nv)}%</span></div></div><div style="font-size:12.5px;color:var(--muted);margin-top:6px">รวมผู้ตอบข้อนี้ ${f(n)} คน</div>`;
+    const k=g.lastIndexOf('</div>');return k>0?g.slice(0,k)+box+g.slice(k):g+box;}
   if(s.id==='p8_1') return recCard();
   if(s.id==='p2_adwhy'&&!s._x){s._x=1;const g=card(s);s._x=0;return g+adWhyCross()+adFlowBlock(R.filter(r=>r.p2_ad&&r.p2_ad.v).map(r=>[FEST.includes(r.p2_1?.v)?'fest':(r.p2_why?.v||''),r.p2_ad.v,r.p2_adwhy?.v||'']),{w:1000,p45:(()=>{const q=R.filter(r=>r.p4_5&&r.p4_5.v);return q.length?Math.round(q.filter(r=>['else','notint','nohl'].includes(r.p4_5.v)).length/q.length*100)+'%':''})(),cls:'qc wide',h2:'font-size:17px;margin:0 0 2px;color:var(--ink)'});}
   if(s.id==='p3_kpmem') return kpFunnel(s);

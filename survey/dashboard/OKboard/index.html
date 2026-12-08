@@ -1684,7 +1684,7 @@ function rateCard7(s){
   h+=`<div class="s7"><span class="ic" style="background:${c}">${SV(ic)}</span><div><div class="v">${cu(a.toFixed(2),2)}<small> / 5</small></div><span class="lvl" style="background:${lc};margin-top:6px">พึงพอใจ${l}</span></div></div>`;
   const fu=n>20?n/20:1, fv=n>20?[5,4,3,2,1].flatMap(k=>Array(Math.round(vs.filter(v=>v===k).length/fu)).fill(k)):vs;
   h+=`<div class="fw">${fv.map((v,i)=>FACE(v,FACEC[v-1]).replace('<svg ',`<svg style="--d:${(i*.06).toFixed(2)}s" `)).join('')}</div>`;
-  h+=`<div class="sat2"><span>พอใจ (4–5) <b>${t2}</b> คน · ${n?Math.round(t2/n*100):0}%</span><span>เฉยๆ (3) <b>${vs.filter(v=>v===3).length}</b></span><span>ไม่พอใจ (1–2) <b>${vs.filter(v=>v<=2).length}</b></span></div><div class="leg">หน้า 1 หน้า = ผู้ตอบ ${n>20?(n/20).toFixed(0):1} คน เรียงจากพอใจมากไปน้อย</div>`;
+  h+=`<div class="sat2"><span>พอใจ (4–5) <b>${t2}</b> คน · ${n?Math.round(t2/n*100):0}%</span><span>เฉยๆ (3) <b>${vs.filter(v=>v===3).length}</b></span><span>ไม่พอใจ (1–2) <b>${vs.filter(v=>v<=2).length}</b></span></div>`;
   return `<div class="qc">${h}</div>`;
 }
 // ---- v2 designs (20 Nov) ----
@@ -2077,7 +2077,7 @@ function card(s){
     const box=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px"><div style="background:#e7f3ef;border-radius:12px;padding:10px 12px"><div style="font-size:13px;color:var(--muted)">รวมเคยเห็น (ทุกแบบ)</div><b style="font-size:22px;color:#2f7d6d">${f(sn)}</b> <span style="font-size:13px">คน · ${pc(sn)}%</span></div><div style="background:#f1f1f4;border-radius:12px;padding:10px 12px"><div style="font-size:13px;color:var(--muted)">ไม่เคยเห็นเลย</div><b style="font-size:22px">${f(nv)}</b> <span style="font-size:13px">คน · ${pc(nv)}%</span></div></div><div style="font-size:12.5px;color:var(--muted);margin-top:6px">รวมผู้ตอบข้อนี้ ${f(n)} คน</div>`;
     const k=g.lastIndexOf('</div>');return k>0?g.slice(0,k)+box+g.slice(k):g+box;}
   if(s.id==='p8_1') return recCard();
-  if(s.id==='p4_main') return ''; // NUENG 8 Dec: 4.3 card removed
+  if(s.id==='p4_main') return ''; if(s.id==='p4_5'||s.id==='p4_6') return ''; // NUENG 9 Dec: 4.5 + 4.6 removed // NUENG 8 Dec: 4.3 card removed
   if(s.id==='p2_adwhy') return ''; // NUENG 8 Dec: 2.2.2 card + its cross analysis removed
   if(s.id==='p3_kpmem') return kpFunnel(s);
   if(/^p2_8_[1-5]$/.test(s.id)) return money2(s);

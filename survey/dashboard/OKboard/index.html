@@ -2745,6 +2745,23 @@ if(window.__BM&&window.__BM!=='r'){const x=g.querySelector(`.bms button[data-m="
 // day switch reloads the page: put the day bar back where it was on screen
 try{const y=sessionStorage.getItem('okdayy');if(y!=null){sessionStorage.removeItem('okdayy');const go=()=>{const d=document.querySelector('.dayf');if(d)window.scrollTo(0,d.getBoundingClientRect().top+window.scrollY-(+y));};go();setTimeout(go,300);setTimeout(go,1200);}}catch(e){}
 })();
+
+/* NUENG 8 Dec: small remark under every question = how it was asked (one / many answers, who was asked, skippable) */
+if(!window.__RMKI){window.__RMKI=1;
+ const st=document.createElement('style');st.textContent='.rmk{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.rmk span{font-size:12px;line-height:1.4;padding:2px 9px;border-radius:99px;background:#EEF0F5;color:#4A5468;font-weight:500}.rmk .m{background:#E3ECF8;color:#123A73}.rmk .c{background:#FCEBDD;color:#A2400E}.rmk .o{background:#F1F1F1;color:#6B6B6B}';document.head.appendChild(st);
+ const KIND={single:'เลือกได้ 1 ข้อ',nights:'เลือกได้ 1 ข้อ',multi:'เลือกได้หลายข้อ',chips:'เลือกได้หลายข้อ',dates:'เลือกได้หลายวัน',daily:'ติ๊กได้หลายวัน · หลายกิจกรรมต่อวัน',rate:'ให้คะแนน 1 ระดับ (5 = มากที่สุด … 1 = น้อยที่สุด)',text:'ปลายเปิด เขียนตอบเอง',number:'ใส่ตัวเลข',fields:'กรอกตัวเลขหลายช่อง',contact:'กรอกชื่อ/เบอร์/อีเมล'};
+ const findQ=el=>{const bx=el.closest('[data-sid]');if(bx&&typeof S_==='function'){const q=S_(bx.dataset.sid);if(q)return q;}
+   const tt=el.textContent||'';if(/×|ภาพรวม/.test(tt)||typeof S==='undefined')return null;if(/^ข้อ 8\.-/.test(tt))return S.find(x=>x.id==='p8_5')||null;
+   const m=tt.match(/(\d+)\.([\d.]+)/);if(!m)return null;let L=S.filter(x=>String(x.part)===m[1]&&String(x.no)===m[2]);
+   if(L.length>1){const h=el.nextElementSibling, ht=h?h.textContent.trim():'';const L0=L;L=L.filter(x=>{try{const q=tx(x.q).trim();return q===ht||ht.includes(q.slice(0,10))||q.includes(ht.slice(0,10));}catch(e){return false;}});if(L.length!==1){const used=new Set([...document.querySelectorAll('.rmk[data-q]')].map(r=>r.dataset.q));L=L0.filter(x=>!used.has(x.id));}}return L.length===1?L[0]:null;};
+ const cond=q=>{if(!q.show)return '';let t='';try{t=typeof BCN!=='undefined'&&BCN[q.id]?tx(BCN[q.id]):'';}catch(e){}return (t||'ถามเฉพาะผู้เข้าเงื่อนไข').replace(/^ถามเฉพาะ/,'ตอบเฉพาะ').replace(/^ไม่ถาม/,'ไม่ต้องตอบ: ').replace(/ · ตัวเลือกสลับลำดับให้แต่ละคน/,'');};
+ const run=()=>{document.querySelectorAll('.qn').forEach(qn=>{const card=qn.parentElement;if(!card||card.querySelector(':scope > .rmk'))return;const q=findQ(qn);if(!q)return;
+   const k=q.id==='p8_5'?'contact':q.type, chips=[];if(KIND[k])chips.push(`<span class="${/multi|chips|dates|daily/.test(k)?'m':''}">${KIND[k]}</span>`);
+   const c=cond(q);if(c)chips.push(`<span class="c">${c}</span>`);
+   if(q.sumTo)chips.push('<span class="o">ตัวเลขควรรวมเท่าจำนวนคนในกลุ่ม (มีข้อความเตือน แต่ไม่บังคับ)</span>');
+   chips.push(`<span class="o">ไม่บังคับ · ข้ามได้${q.type==='text'||q.id==='p8_5'?'':' (ตาม PDPA)'}</span>`);
+   const d=document.createElement('div');d.className='rmk';d.dataset.q=q.id;d.innerHTML=chips.join('');let h=qn.nextElementSibling;if(h&&h.tagName==='H3')h.after(d);else qn.after(d);});};
+ let tm=0;new MutationObserver(()=>{if(tm)return;tm=requestAnimationFrame(()=>{tm=0;run();});}).observe(document.body,{childList:true,subtree:true});run();}
 </script>
 
 

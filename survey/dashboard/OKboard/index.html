@@ -2123,7 +2123,7 @@ function card(s){
   } else if(s.type==='contact'){
     const gave=R.filter(r=>r[s.id]&&r[s.id].v).length, ok=R.filter(r=>r[s.id]&&r[s.id].ok).length;
     h=h.replace(/ตอบ \d+ จาก/,'ตอบ '+gave+' จาก');
-    h+=`<div class="stat3"><div><b>${gave}</b><span>คนให้ช่องทางติดต่อ</span></div><div><b>${ok}</b><span>คนยินยอมให้ติดต่อ</span></div></div><div class="meta">ไม่แสดงชื่อ เบอร์ และอีเมลบนบอร์ด ตาม PDPA</div>`;
+    h+=`<div class="stat3"><div><b>${gave}</b><span>คนให้ช่องทางติดต่อ</span></div><div><b>${ok}</b><span>คนยินยอมให้ติดต่อ</span></div></div><div class="meta">ไม่แสดงชื่อ เบอร์ และอีเมลบนบอร์ด ตาม PDPA</div><button class="dl" style="margin-top:10px" onclick="ctCsv()">ดาวน์โหลดรายชื่อผู้ยินยอมให้ติดต่อ (.csv)</button>`;
   }
   return `<div class="qc ${wide?'wide':''}">${h}</div>`;
 }
@@ -2234,7 +2234,14 @@ function topA(){
  }
  h+='</div>';
  $('heat').innerHTML=h+`<div class="leg" style="margin-top:10px">กดวันที่ด้านบนเพื่อดูอันดับกิจกรรมของวันนั้น · รวมทุกช่อง ${nf(gt)} = Visitation รวมด้านบน · ยอดรวมแต่ละวันจากยอดเช็กอินพื้นที่งานชุดเดิม (ชุดเดียวกับบอร์ดเช็กอิน) · แบ่งให้กิจกรรมของวันนั้นด้วยสัดส่วนครึ่งหนึ่งจากเช็กอิน ครึ่งหนึ่งจากคำตอบข้อ 4.1 · คูณทุกช่องด้วยอัตราเดียวกัน · ช่องลายเทา = วันนั้นไม่มีกิจกรรมนี้ · "·" = ยังไม่ถึงวัน · k = พัน</div>`;};window.__HEAT();
- // CSV long format
+ function ctCsv(){ // NUENG 8 Dec: list of people who consented to be contacted (built in the browser, nothing sent anywhere)
+  const src=(window.__RALL||R).filter(r=>!r._cp&&!r._sim&&r.p8_5&&r.p8_5.v&&r.p8_5.ok), seen={}, q=x=>'"'+String(x==null?'':x).replace(/"/g,'""')+'"';
+  const rows=[['ลำดับ','ชื่อ/เบอร์/อีเมล (ที่ผู้ตอบพิมพ์)','ยินยอมให้ติดต่อ','วันที่ตอบ','LINE UID']];
+  src.forEach(r=>{if(seen[r._uid])return;seen[r._uid]=1;rows.push([rows.length,r.p8_5.v,'ยินยอม',String(r._submitted||'').slice(0,10),r._uid]);});
+  const csv='\ufeff'+rows.map(x=>x.map(q).join(',')).join('\r\n');
+  const u=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='รายชื่อยินยอมให้ติดต่อ.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);}
+window.ctCsv=ctCsv;
+// CSV long format
  $('dlcsv').onclick=()=>{const rows=[['ที่มา','LINE UID','ส่งเมื่อ','วันที่','กิจกรรม','ประเภท','สถานที่','จำนวนคนที่มาวันนั้น','ทั้งกลุ่มร่วมครบทุกกิจกรรม','จำนวนคนที่ร่วมกิจกรรมนี้ (= Visitation)']];
   R.forEach(r=>Object.entries(dd(r)).sort().forEach(([d,x])=>x.a.forEach(k=>rows.push([r._staff?'ทีมงานกรอกแทน':r._sim?'ประมาณการ':'จริง',r._uid,r._submitted,'2026-11-'+d,ACT[k][0],CATN[ACT[k][2]],ACT[k][3],x.p,x.full===false?'ไม่ครบ':'ครบ',aPeople(x,k)]))));
   const csv='﻿'+rows.map(a=>a.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');

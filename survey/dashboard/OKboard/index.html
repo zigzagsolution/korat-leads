@@ -748,7 +748,7 @@ button.dl{border:0;background:var(--navy);color:#fff;border-radius:10px;padding:
   <p id="chainEq" style="display:none;color:var(--muted);font-size:14.5px;margin:-4px 0 18px;line-height:1.7"></p>
   <div class="goal">
     <div>
-      <div class="k" style="font-size:15px;color:var(--ink,#1a1a1a);font-weight:700">Visitation รวมจาก 6 แหล่ง</div>
+      <div class="k" style="font-size:15px;color:var(--ink,#1a1a1a);font-weight:700">Visitation รวมจาก 5 แหล่ง</div>
       <div class="gnum" id="gNow"></div>
       <div id="gEq" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px;font-size:13.5px"></div>
       <div class="gbar" id="gBar"></div>
@@ -756,7 +756,7 @@ button.dl{border:0;background:var(--navy);color:#fff;border-radius:10px;padding:
 
     </div>
     <div>
-      <h3 style="font-size:15px;margin:0 0 10px">ยอดรวมมาจาก 6 แหล่งนี้</h3>
+      <h3 style="font-size:15px;margin:0 0 10px">ยอดรวมมาจาก 5 แหล่งนี้</h3>
       <div class="src" id="gSrc"></div>
       <div id="gConf" style="display:none"></div>
       <p class="lead" style="margin-top:12px" id="gNote"></p>
@@ -1119,7 +1119,7 @@ const RDX=['นับจากแบบสอบถามใน LINE ข้อ 4
  'นับจากแบบรายงานห้องพักที่โรงแรม/ที่พักกรอก คิดเฉพาะแขกที่โรงแรมตอบว่ามาเพราะเทศกาล',
  'นับจากสลิปซื้อสินค้าในระบบ KORAT POINT ที่ทีมตรวจและอนุมัติแล้ว 1 ใบ = 1 Visitation',
  'นับจากยอดที่บริษัททัวร์/สมาคมส่งมา จะขึ้นเมื่อได้รับข้อมูล'];
-const RDN=['แบบสอบถาม LINE','สแกน QR เช็กอิน','ยอดเข้าพักโรงแรม','พันธมิตร / สลิป KORAT POINT','สมาชิก KORAT POINT','ร้านค้าร่วมรายการ KORAT POINT'];
+const RDN=['แบบสอบถาม LINE','สแกน QR เช็กอิน','ยอดเข้าพักโรงแรม','สมาชิก KORAT POINT','ร้านค้าร่วมรายการ KORAT POINT'];
 window.__CIX=window.__CIX||{};
 
 R.forEach(r=>{const v=r.p8_1&&r.p8_1.v;if(v!=null&&v!==''&&!isNaN(+v)){const k=+v;r.p8_1={v:k>=4?'yes':k===3?'think':'no'};}}); // 8.1 old 1-5 answers -> yes/think/no
@@ -1334,8 +1334,8 @@ function visBlock0(o){
       const c=cnt(CK.c), RR=(window.__R||[]), ad=RR.reduce((a,r)=>a+Object.values((r.p4_1||{}).days||{}).reduce((b,x)=>b+((x&&x.a)||[]).length,0),0), fr=CK.sv&&CK.sv.length?cnt(CK.sv)/CK.sv.length:1, sv=Math.round(ad*0.85*fr), sAll=sv+c;
       o.src[0][1]=c; o.src[0][0]='สแกน QR เช็กอินตามจุดกิจกรรม';
       o.src[0][3]='เช็กอินทั้งหมด '+f(sAll)+' ครั้ง − เป็นของคนที่ตอบแบบสอบถามแล้ว '+f(sv)+' ครั้ง (นับไปแล้วในแหล่งที่ 1 จึงไม่นับซ้ำ) = นับเพิ่มตรงนี้ '+f(c)+' ครั้ง · ส่วนที่นับเพิ่มคือคนที่ไม่ได้ตอบแบบสอบถาม และกิจกรรมที่ผู้ตอบลืมติ๊ก · 1 คน × 1 กิจกรรม × 1 วัน = 1 Visitation';}
-    else if(qr)o.src[0][1]=qr; if(pt)o.src[2][1]=pt; /* tour source removed (#296); index 3+ = Korat Point members/shops */
-    if(kp)o.src[2][3]+=' · รวมสลิป KORAT POINT ที่อนุมัติ '+f(kp)+' ใบ';
+    else if(qr)o.src[0][1]=qr; /* NUENG 9 Dec: partner/slip source removed, replaced by members + shops */ /* tour source removed (#296); index 3+ = Korat Point members/shops */
+    
     o.note='ยอดระบบเช็กอินและ KORAT POINT ถึงวันที่ '+(last?+last.slice(8)+' พ.ย.':'-')+' · '+o.note;
     visBlock(o);}).catch(()=>{});}
   if(!o._hot){o._hot=1;fetch('/korat-leads/visitation/sim-hotel-25nov/data.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{
@@ -2193,7 +2193,7 @@ function topA(){
         tile('#5b3fa8','ผู้เข้างาน นับรายวัน',PD,'คน',m2.toFixed(2)+' วัน/คน','คนเดียวมา 2 วัน นับ 2 · เฉลี่ยคนละ '+m2.toFixed(2)+' วัน (ข้อ 2.3)')+
         tile('var(--orange)','Visitation',V,'ครั้ง',m3.toFixed(2)+' กิจกรรม/คน/วัน','1 คน × 1 กิจกรรม = 1 Visitation (ข้อ 4.1 รายวัน)'),
   eq:'',
-  src:[['สแกน QR เช็กอิน 7 จุด',null,'#003674','เป้า 152,000 (15,200/วัน)'],['ยอดเข้าพักโรงแรม/ที่พัก',null,'#8F4FE0','เป้า 20,000 (2,000/วัน) · โรงแรมร่วม 50+ แห่ง'],['ยอดจากพันธมิตร ห้าง ร้านค้า',null,'#00837B','เป้า 20,000 (2,000/วัน)'],['สมาชิก KORAT POINT',3400,'#D3A600','สมาชิกที่สมัคร Korat Point (ไม่รวมบัญชีทดสอบ) ข้อมูล ณ 1 ธ.ค. 2569 · สมัครช่วงงาน 3,305 · ก่อน 20 พ.ย. 95 · พี่หนึ่งเลือกให้นับรวมในยอด (8 ธ.ค.)'],['ร้านค้าร่วมรายการ KORAT POINT',370,'#C0393B','ร้านที่ร่วมรายการ Korat Point (อนุมัติแล้ว ไม่รวมร้านทดสอบ) ข้อมูล ณ 1 ธ.ค. 2569 · พี่หนึ่งเลือกให้นับรวมในยอด (8 ธ.ค.)']],
+  src:[['สแกน QR เช็กอิน 7 จุด',null,'#003674','เป้า 152,000 (15,200/วัน)'],['ยอดเข้าพักโรงแรม/ที่พัก',null,'#8F4FE0','เป้า 20,000 (2,000/วัน) · โรงแรมร่วม 50+ แห่ง'],['สมาชิก KORAT POINT',3400,'#D3A600','สมาชิกที่สมัคร Korat Point (ไม่รวมบัญชีทดสอบ) ข้อมูล ณ 1 ธ.ค. 2569 · สมัครช่วงงาน 3,305 · ก่อน 20 พ.ย. 95 · พี่หนึ่งเลือกให้นับรวมในยอด (8 ธ.ค.)'],['ร้านค้าร่วมรายการ KORAT POINT',370,'#C0393B','ร้านที่ร่วมรายการ Korat Point (อนุมัติแล้ว ไม่รวมร้านทดสอบ) ข้อมูล ณ 1 ธ.ค. 2569 · พี่หนึ่งเลือกให้นับรวมในยอด (8 ธ.ค.)']],
   main:V,note:'ยอดรวม = ทุกแหล่งบวกกัน'});
  // daily vs target
  const byD={}; R.forEach(r=>Object.entries(dd(r)).forEach(([d,x])=>{const o=byD[d]||(byD[d]={v:0,p:0,r:0});o.v+=x.a.reduce((b,k)=>b+aPeople(x,k),0);o.p+=(+x.p||1);o.r++;}));
@@ -2283,7 +2283,7 @@ function topB(){
   <div class="leg" style="margin-top:8px">ตัวเลข = Visitation จากแบบสอบถาม (ใช้เทียบเป้าที่สัดส่วน) · % = สัดส่วนจริง · เป้า = สัดส่วนตามแผน<br>การจัดกลุ่ม: ข้อ 1.2 ที่อยู่ปัจจุบัน + จังหวัด · การจัดแกน: น่าลงทุน = ข้อ 2.1 ธุรกิจ/KBATx หรือข้อ 4.2 หาเครือข่าย/ดูลู่ทางลงทุน · น่าอยู่ = ข้อ 5.2 สนใจ/ตัดสินใจย้ายมาอยู่ · ที่เหลือ = น่าเที่ยว (1 คนนับแกนเดียว เรียงตามลำดับนี้)</div>`;
  const P=R.reduce((a,r)=>a+peopleR(r),0);
  if(0)$('gConf').innerHTML=`<div style="font-size:13px;font-weight:700;color:#D34016">กรอง 3 · ยืนยันด้วยแบบสอบถาม LINE</div><div style="font-size:13px;margin-top:4px">${nf(N)} ผู้ตอบ · ${nf(P)} คนที่มา · <b>${nf(tot)}</b> Visitation ที่ผู้ตอบรายงาน</div><div style="font-size:11.5px;color:var(--muted)">ใช้เทียบกับยอด QR และแบ่งสัดส่วนกลุ่มผู้มา ไม่บวกซ้ำในยอดรวม</div>`;
- if(!/[1-9]/.test($('gNow').textContent)){$('gNow').innerHTML='รอข้อมูล<small> 6 แหล่ง</small>';$('gPct').textContent='เริ่มนับเมื่อ QR / โรงแรม / พันธมิตร ส่งยอด';}
+ if(!/[1-9]/.test($('gNow').textContent)){$('gNow').innerHTML='รอข้อมูล<small> 5 แหล่ง</small>';$('gPct').textContent='เริ่มนับเมื่อ QR / โรงแรม / พันธมิตร ส่งยอด';}
 }
 topB();
 // reveal + count-up on scroll
@@ -2565,7 +2565,7 @@ function chainMove_(){const c=document.getElementById('chain'),m=document.queryS
   let h=document.getElementById('chainP');if(!h){h=document.createElement('div');h.id='chainP';h.className=c.className;h.style.cssText='grid-template-columns:1fr;margin:14px 0 4px';m.parentNode.insertBefore(h,m.nextSibling);}
   h.replaceChildren(bx);c.style.gridTemplateColumns='1fr';}
 function rdSrc(o){const S5=o.main!=null?[['แบบสอบถาม LINE (ข้อ 4.1)',o.main,'#D34016','1 คน × 1 กิจกรรม = 1 Visitation']].concat(o.src):o.src, tot=S5.reduce((a,s)=>a+(s[1]||0),0), mx=Math.max(1,...S5.map(s=>s[1]||0));window.__RDS=S5;
-  $('gEq').innerHTML=`<div class="sl">${S5.map((s,k)=>`<div class="sr"><span class="op">${k?'+':''}</span><span class="nb" style="background:${s[2]}">${k+1}</span><span class="nm">${RDN[k]||esc(s[0])}<button class="inf" type="button" onclick="rdInfo(${k})" aria-label="ที่มาของตัวเลข">i</button></span><span class="br"><i style="width:${s[1]?Math.max(1.2,s[1]/mx*100).toFixed(1):0}%;background:${s[2]}"></i></span><b class="${s[1]==null?'w':''}">${s[1]==null?'รอข้อมูล':nf(s[1])}</b></div>`).join('')}<div class="sr tot"><span class="op">=</span><span></span><span class="nm">รวม Visitation ทั้ง 6 แหล่ง</span><span></span><b>${nf(tot)}</b></div></div>`;
+  $('gEq').innerHTML=`<div class="sl">${S5.map((s,k)=>`<div class="sr"><span class="op">${k?'+':''}</span><span class="nb" style="background:${s[2]}">${k+1}</span><span class="nm">${RDN[k]||esc(s[0])}<button class="inf" type="button" onclick="rdInfo(${k})" aria-label="ที่มาของตัวเลข">i</button></span><span class="br"><i style="width:${s[1]?Math.max(1.2,s[1]/mx*100).toFixed(1):0}%;background:${s[2]}"></i></span><b class="${s[1]==null?'w':''}">${s[1]==null?'รอข้อมูล':nf(s[1])}</b></div>`).join('')}<div class="sr tot"><span class="op">=</span><span></span><span class="nm">รวม Visitation ทั้ง 5 แหล่ง</span><span></span><b>${nf(tot)}</b></div></div>`;
   rdRef(S5);}
 function rdInfo(k){const s=window.__RDS[k];let m=document.getElementById('rdpop');if(!m){m=document.createElement('div');m.id='rdpop';m.onclick=e=>{if(e.target===m||e.target.classList.contains('x'))m.remove();};document.body.append(m);}
   m.innerHTML=`<div class="pb" role="dialog" aria-modal="true"><button class="x" type="button" aria-label="ปิด">×</button><div class="ph"><span class="nb" style="background:${s[2]}">${k+1}</span><b>${esc(s[0])}</b></div><div class="pv">${s[1]==null?'รอข้อมูล':nf(s[1])+' <small>Visitation</small>'}</div><div class="pt"><b>เอามาจากไหน</b><p>${RDX[k]||''}</p><b>รายละเอียด</b><p>${s[3]}</p></div><button class="go" type="button" onclick="document.getElementById('rdpop').remove();const d=document.querySelector('#refsec details[data-k=\\'${k}\\']');if(d){d.open=true;d.scrollIntoView({behavior:'smooth',block:'center'});}">ดูในข้อมูลอ้างอิงด้านล่าง</button></div>`;}

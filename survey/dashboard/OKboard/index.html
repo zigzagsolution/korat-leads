@@ -413,7 +413,7 @@ button.dl{border:0;background:var(--navy);color:#fff;border-radius:10px;padding:
 .nr2 .mo{display:flex;gap:3px;color:#8F4FE0}.nr2 .mo svg{width:20px;height:20px}
 .nr2 .ct{height:12px;background:var(--bar-bg);border-radius:6px;overflow:hidden}.nr2 .ct i{display:block;height:100%;background:#8F4FE0;border-radius:6px;transform-origin:left}
 .nr2>b{font-family:var(--display);font-size:18px;text-align:right}.nr2>b small{font-size:12px;color:var(--muted);font-weight:500;margin-left:3px}
-.cmp{display:grid;grid-template-columns:minmax(160px,240px) 1fr;gap:14px;align-items:stretch}
+.cmp{display:grid;grid-template-columns:1fr;gap:14px;align-items:stretch}
 .cmh{background:linear-gradient(135deg,#00837B,#006b64);color:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;justify-content:center}
 .cmh b{font-family:var(--display);font-size:52px;line-height:1}.cmh>span{font-size:14px}.cmh em{font-style:normal;font-size:12px;opacity:.85;margin-top:6px}
 .cmk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -1778,7 +1778,7 @@ function compCard(s){ // 2.7
   const all=ans.map(sz).filter(Boolean), people=all.reduce((a,b)=>a+b,0);
   let h=`<div class="qn">ข้อ 2.7</div><h3>${esc(tx(s.q))}</h3><div class="meta">ตอบ ${(+n).toLocaleString('en-US')} คน ${lfTxt(n,s)} · จำนวนคนนับรวมผู้ตอบ</div>`;
   const K=[['alone','ผู้ตอบที่มาคนเดียว',IC.solo,'#D34016'],['family','ผู้ตอบที่มากับครอบครัว/ญาติ/เพื่อน',IC.fam,'#00837B'],['group','ผู้ตอบที่มาเป็นหมู่คณะ',IC.grp,'#003674']];
-  h+=`<div class="cmp"><div class="cmh"><b class="an">${cu(all.length?people/all.length:0,1)}</b><span>คน ต่อกลุ่มโดยเฉลี่ย</span><em>รวม ${people.toLocaleString('en-US')} คน จากผู้ตอบ ${n} คน</em></div>
+  h+=`<div class="cmp">
    <div class="cmk">${K.map(([v,t,ic,col])=>{const x=c(v);return `<div><span style="background:${col}">${SV(ic)}</span><b>${x.toLocaleString('en-US')} <small style="font-size:14px;font-family:inherit">คน</small></b><em>${t}</em><small>${pct(x,n)}% ของผู้ตอบ${v==='alone'?'':' · รวมทั้งกลุ่ม '+nf(ans.filter(r=>r[s.id].v===v).reduce((a,r)=>a+sz(r),0))+' คน'}</small></div>`;}).join('')}</div></div><div class="eq3"><div><b>${nf(n)}</b><span>ผู้กรอกแบบสอบถาม</span></div><i>+</i><div><b>${nf(people-n)}</b><span>ผู้ร่วมเดินทางที่มาด้วย</span></div><i>=</i><div class="hl"><b>${nf(people)}</b><span>คนที่มางานทั้งหมด</span></div></div>`;
   const B=[['1',1,1],['2',2,2],['3',3,3],['4',4,4],['5',5,5],['6–7',6,7],['8–10',8,10],['11–15',11,15],['16+',16,999]];
   const bc=B.map(([,lo,hi])=>all.filter(v=>v>=lo&&v<=hi).length), bm=Math.max(1,...bc);
@@ -2451,7 +2451,7 @@ function iconCard(s){
   const WM={p2_5:'นับรวมคนในกลุ่มที่ค้างที่พักเดียวกับผู้ตอบ (ข้อ 2.7.1)',p2_6:'นับรวมคนในกลุ่มที่เดินทางมาด้วยกัน (ข้อ 2.7.2)'}[s.id];
   const ORD=['p1_7','p1_8'], oo=s.opts.map((op,i)=>[op,i,wsum(ans.filter(r=>r[s.id].v===op.v))]).filter(x=>!(x[0].old&&!x[2])); if(!ORD.includes(s.id)) oo.sort((a,b)=>b[2]-a[2]||a[1]-b[1]);
   const extra=[];ans.forEach(r=>{const a=r[s.id], op=s.opts.find(x=>x.v===a.v);if(!op)return;if(op.text&&a.text) extra.push([tx(op.t)+': '+a.text,r._uid]);});
-  let h=`<div class="qn">ข้อ ${s.part}.${s.no}</div><h3>${esc(tx(s.q))}</h3><div class="meta">${WF?`ผู้ตอบ ${nf(nr)} คน · ${WM} = <b>${nf(n)} คน</b>`:`ตอบ ${nf(n)} คน ${lfTxt()}`}${ORD.includes(s.id)?' · เรียงตามระดับ แถบเข้ม = มากที่สุด':' · เรียงจากมากไปน้อย'}</div>`;
+  let h=`<div class="qn">ข้อ ${s.part}.${s.no}</div><h3>${esc(tx(s.q))}</h3><div class="meta">${WF?(nr===n?`ผู้ตอบ ${nf(nr)} คน`:`ผู้ตอบ ${nf(nr)} คน · ${WM} = <b>${nf(n)} คน</b>`):`ตอบ ${nf(n)} คน ${lfTxt()}${ORD.includes(s.id)?' · เรียงตามระดับ แถบเข้ม = มากที่สุด':' · เรียงจากมากไปน้อย'}`}</div>`;
   const rows=oo.map(([op,i,v])=>({t:tx(op.t),v,c:TPAL[i%TPAL.length],ic:ic[op.v]||DOTS,b:(BADGE[s.id]||{})[op.v]}));
   h+=rows.length===2?rdSplit(rows,n):rdList(rows,n);
   if(s.id==='p2_2'){const y=ans.filter(r=>r[s.id].v==='yes').length;h+=`<div class="stat3" style="margin-top:12px"><div><b>${pct(y,N)}%</b><span>ของผู้ตอบทั้งหมด ${nf(N)} คน ท่องเที่ยวในโคราชต่อด้วย</span></div></div>`;}

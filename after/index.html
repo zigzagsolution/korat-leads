@@ -299,7 +299,7 @@ function clean(){ // keep only answers to questions that were shown
 function rid(){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)}
 function post(form,sid,answers){
   return fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sid:sid,uid:'',form:form,lang:'th',test:TEST,answers:answers})})
-   .then(function(r){if(!r.ok)throw new Error('http '+r.status)});
+   .then(function(r){if(r.ok)return;return r.text().then(function(t){throw new Error('HTTP '+r.status+(t?' · '+t.slice(0,140):''))},function(){throw new Error('HTTP '+r.status)})});
 }
 function submit(){
   next.disabled=true;next.textContent='กำลังส่ง…';
@@ -312,9 +312,9 @@ function submit(){
     return post(FORM+'-prize',rid(),e).then(function(){S.prizeSent=true});
   }).then(function(){
     S.joined=P.join==='y';S.P={};P=S.P;S.sent=true;save();render();window.scrollTo(0,0);
-  }).catch(function(){next.disabled=false;next.textContent='ส่งอีกครั้ง';alertBox()});
+  }).catch(function(e){next.disabled=false;next.textContent='ส่งอีกครั้ง';alertBox(e)});
 }
-function alertBox(){var d=document.createElement('section');d.className='card';d.style.borderColor='#e5484d';d.innerHTML='ส่งไม่สำเร็จ กรุณาตรวจอินเทอร์เน็ตแล้วกด "ส่งอีกครั้ง" (คำตอบยังอยู่ครบ)';main.appendChild(d);d.scrollIntoView({behavior:'smooth'})}
+function alertBox(e){var d=$('sendErr');if(!d){d=document.createElement('section');d.id='sendErr';d.className='card';d.style.borderColor='#e5484d';main.appendChild(d)}var m=String(e&&e.message||e||'');var net=!/^HTTP /.test(m);d.innerHTML=(net?'ส่งไม่สำเร็จ เชื่อมต่อระบบไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วกด "ส่งอีกครั้ง"':'ส่งไม่สำเร็จ ระบบรับคำตอบยังไม่ได้ กรุณากด "ส่งอีกครั้ง" ภายหลัง')+' (คำตอบยังอยู่ครบ)<div style="margin-top:6px;font-size:12px;color:#8a8f98">รหัสปัญหา: '+(m||'-').replace(/[<>&]/g,'')+'</div>';d.scrollIntoView({behavior:'smooth'})}
 function renderDone(){
   $('prog').hidden=true;$('nav').hidden=true;
   main.innerHTML='<section class="card done"><div class="ok">✓</div><h2>ขอบคุณมากครับ/ค่ะ</h2><p>ได้รับคำตอบของคุณแล้ว คำตอบนี้จะช่วยให้เทศกาลของโคราชครั้งต่อไปดีขึ้น</p>'+(S.joined?'<p style="background:#fff7f2;border-radius:12px;padding:10px 12px">🎁 เรื่องเล่าของคุณเข้าร่วมคัดเลือกรับเสื้อแล้ว ทีมงานจะโทรแจ้งหากคุณได้รับรางวัล</p>':'')+'</section>'+

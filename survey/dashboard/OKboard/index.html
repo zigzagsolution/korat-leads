@@ -2056,14 +2056,14 @@ function card(s){
   if(s.id==='p2_3') return datesCard(s);
   if(s.id==='p4_1') return dailyCard(s);
   if(s.id==='p2_4') return nights2(s);
-  if(s.id==='p2_why') return impactCard(s)+adCross();
+  if(s.id==='p2_why') return impactCard(s);
   if(s.id==='p2_ad'&&!s._x){s._x=1;const g=card(s);s._x=0;
     /* NUENG 8 Dec: one line that sums "seen" vs "never seen" */
     const A=R.filter(r=>r.p2_ad&&r.p2_ad.v), n=A.length, sn=A.filter(r=>r.p2_ad.v!=='never').length, nv=n-sn, pc=x=>n?Math.round(x/n*100):0, f=x=>x.toLocaleString('en-US');
     const box=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px"><div style="background:#e7f3ef;border-radius:12px;padding:10px 12px"><div style="font-size:13px;color:var(--muted)">รวมเคยเห็น (ทุกแบบ)</div><b style="font-size:22px;color:#2f7d6d">${f(sn)}</b> <span style="font-size:13px">คน · ${pc(sn)}%</span></div><div style="background:#f1f1f4;border-radius:12px;padding:10px 12px"><div style="font-size:13px;color:var(--muted)">ไม่เคยเห็นเลย</div><b style="font-size:22px">${f(nv)}</b> <span style="font-size:13px">คน · ${pc(nv)}%</span></div></div><div style="font-size:12.5px;color:var(--muted);margin-top:6px">รวมผู้ตอบข้อนี้ ${f(n)} คน</div>`;
     const k=g.lastIndexOf('</div>');return k>0?g.slice(0,k)+box+g.slice(k):g+box;}
   if(s.id==='p8_1') return recCard();
-  if(s.id==='p2_adwhy'&&!s._x){s._x=1;const g=card(s);s._x=0;return g+adWhyCross();}
+  if(s.id==='p2_adwhy') return ''; // NUENG 8 Dec: 2.2.2 card + its cross analysis removed
   if(s.id==='p3_kpmem') return kpFunnel(s);
   if(/^p2_8_[1-5]$/.test(s.id)) return money2(s);
   if(s.id==='p1_4') return ageCard(s);

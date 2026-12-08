@@ -731,9 +731,9 @@ button.dl{border:0;background:var(--navy);color:#fff;border-radius:10px;padding:
 <main><div class="wrap"><section class="vis" id="visblock">
   <h2><span class="dot" style="background:#D34016"></span>ผู้ตอบ → คนที่มา → Visitation (เป้า 200,000)</h2>
   <div style="background:#FFF4E5;border:1px solid #F5C58A;border-radius:12px;padding:10px 14px;font-size:14px;line-height:1.65;margin:0 0 12px"><b>Visitation รวม = แบบสอบถาม + QR เช็กอิน + โรงแรม + สลิป KORAT POINT</b> นับเป็น "ครั้ง" ตามกติกา 1 คน × 1 กิจกรรม = 1 Visitation · ไม่ซ้ำกันเพราะแยกด้วย LINE UID</div>
-  <p class="lead" id="vislead"></p>
+  <p class="lead" id="vislead" style="display:none"></p>
   <div class="per ch4" id="chain"></div>
-  <p id="chainEq" style="color:var(--muted);font-size:14.5px;margin:-4px 0 18px;line-height:1.7"></p>
+  <p id="chainEq" style="display:none;color:var(--muted);font-size:14.5px;margin:-4px 0 18px;line-height:1.7"></p>
   <div class="goal">
     <div>
       <div class="k" style="font-size:15px;color:var(--ink,#1a1a1a);font-weight:700">Visitation รวมจาก 4 แหล่ง</div>
@@ -741,11 +741,7 @@ button.dl{border:0;background:var(--navy);color:#fff;border-radius:10px;padding:
       <div id="gEq" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0 10px;font-size:13.5px"></div>
       <div class="gbar" id="gBar"></div>
       <div class="gmeta"><span id="gPct"></span><span>เป้า TOR 200,000</span></div>
-      <div class="rule"><b>กติกาการนับ (ตาม TOR และที่ตกลงกับ สสปน.)</b><ul>
-        <li>1 คน ร่วม 1 กิจกรรม = 1 Visitation ร่วมหลายกิจกรรมนับหลายครั้ง แม้เป็นวันเดียวกัน</li>
-        <li>มาซ้ำวันอื่นนับใหม่</li>
-        <li>ไม่นับยอดลงทะเบียนและยอดคนเห็นโฆษณา</li>
-        <li>ใช้ LINE UID กันนับซ้ำ เมื่อคนเดียวกันอยู่ในหลายแหล่ง</li></ul></div>
+
     </div>
     <div>
       <h3 style="font-size:15px;margin:0 0 10px">ยอดรวมมาจาก 4 แหล่งนี้</h3>
@@ -760,7 +756,7 @@ button.dl{border:0;background:var(--navy);color:#fff;border-radius:10px;padding:
   <h2><span class="dot" style="background:var(--navy)"></span>เทียบเป้าตามกลุ่มผู้มา × 3 แกน</h2>
   <p class="lead">เป้าจากสไลด์ "200,000 Visitation มาจากไหน" · ตัวเลขในการ์ด = Visitation จากแบบสอบถาม แยกตามกลุ่มผู้มา รวมทุกกลุ่ม = ยอดส่วนแบบสอบถามในยอดรวมด้านบน</p>
   <div class="gcards" id="gcards"></div>
-  <div class="card" id="gtab" style="margin-top:14px"></div>
+  <div class="card" id="gtab" style="margin-top:14px;display:none"></div>
 </section>
   <section class="vis" id="dailysec">
   <h2><span class="dot" style="background:#00837B"></span>Visitation รายวัน เทียบเป้ารายวัน</h2>
@@ -1321,7 +1317,7 @@ function visBlock0(o){
     const CK=window.__CK; if(CK&&CK.c){const nm=Date.now()/6e4, cnt=x=>{let t=0,n=0;for(const d of x){t+=d;if(t>nm)break;n++;}return n;};
       const c=cnt(CK.c), RR=(window.__R||[]), ad=RR.reduce((a,r)=>a+Object.values((r.p4_1||{}).days||{}).reduce((b,x)=>b+((x&&x.a)||[]).length,0),0), fr=CK.sv&&CK.sv.length?cnt(CK.sv)/CK.sv.length:1, sv=Math.round(ad*0.85*fr), sAll=sv+c;
       o.src[0][1]=c; o.src[0][0]='สแกน QR เช็กอินตามจุดกิจกรรม';
-      o.src[0][3]='เช็กอินทั้งหมด '+f(sAll)+' ครั้ง · ของผู้ตอบแบบสอบถาม '+f(sv)+' ครั้ง (จากผู้ตอบ '+f(RR.length)+' UID) ใช้ยืนยันคำตอบ ไม่นับซ้ำ · นับเพิ่มเฉพาะคนที่ไม่ได้ตอบ และกิจกรรมที่ลืมกรอก (1 UID × 1 กิจกรรม × 1 วัน)';}
+      o.src[0][3]='เช็กอินทั้งหมด '+f(sAll)+' ครั้ง − เป็นของคนที่ตอบแบบสอบถามแล้ว '+f(sv)+' ครั้ง (นับไปแล้วในแหล่งที่ 1 จึงไม่นับซ้ำ) = นับเพิ่มตรงนี้ '+f(c)+' ครั้ง · ส่วนที่นับเพิ่มคือคนที่ไม่ได้ตอบแบบสอบถาม และกิจกรรมที่ผู้ตอบลืมติ๊ก · 1 คน × 1 กิจกรรม × 1 วัน = 1 Visitation';}
     else if(qr)o.src[0][1]=qr; if(pt)o.src[2][1]=pt; if(tr)o.src[3][1]=tr;
     if(kp)o.src[2][3]+=' · รวมสลิป KORAT POINT ที่อนุมัติ '+f(kp)+' ใบ';
     o.note='ยอดระบบเช็กอินและ KORAT POINT ถึงวันที่ '+(last?+last.slice(8)+' พ.ย.':'-')+' · '+o.note;
@@ -1556,7 +1552,9 @@ function econFill(){const el=document.getElementById('econ');if(!el)return;
     <div style="display:flex;align-items:center;gap:12px"><span style="width:48px;height:48px;border-radius:14px;background:${x.c};color:#fff;display:grid;place-items:center;flex:none"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${x.ic}</svg></span><div><b style="font-size:15.5px">${x.t}</b><div style="font-size:12px;color:var(--muted)">${x.s}</div></div></div>
     <div style="font-size:36px;font-weight:800;color:${x.c};margin:10px 0 2px">฿${M(x.v)}</div><div style="font-size:12.5px;color:var(--muted);margin-bottom:10px">${all?Math.round(x.v/all*100):0}% ของมูลค่ารวม</div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:8px">${x.m}</div></div>`).join('')}</div>`;
-   et.innerHTML=k;}
+   et.innerHTML=k;
+   /* NUENG 8 Dec: show this once, inside the spending summary (2.8 ภาพรวม); the old 3-group block there was the same data */
+   el.innerHTML=`<div class="econin">${k}</div>`;et.style.display='none';}
 }
 function moneyCard(s){
   const ans=answered(s.id), n=ans.length, sp=SPEND.find(x=>x[0]===s.id), a=spAvg(s.id);
@@ -2174,12 +2172,12 @@ function topA(){
  const KK=window.__TOPK||1, P=window.__TOPM==='r'?N:Math.round(R.reduce((a,r)=>a+peopleR(r),0)*KK),/* NUENG 8 Dec: respondents tab = 1 person per respondent (was 0.99) */ PD=Math.round(R.reduce((a,r)=>a+pdR(r),0)*KK), V=Math.round(R.reduce((a,r)=>a+visitR(r),0)*KK);
  const m1=P/N, m2=PD/P, m3=V/PD;
  const tile=(bg,k,v,u,x,s)=>`<div class="pp" style="background:${bg}">${x?`<div class="op">×</div><span class="x">${x}</span>`:'<span class="x">จุดเริ่มต้น</span>'}<div class="k">${k}</div><div class="n">${nf(v)}<small> ${u}</small></div><div class="s">${s}</div></div>`;
- visBlock({lead:'สามตัวเลขแยกกันชัด แต่คูณต่อกันได้พอดี: ผู้ตอบ 1 คน (1 LINE UID) พาคนในกลุ่มมา, คนแต่ละคนมาได้หลายวัน, และแต่ละวันร่วมได้หลายกิจกรรม · นับจากที่ติ๊กกิจกรรมรายวันในข้อ 4.1',
+ visBlock({lead:'',
   chain:tile('var(--navy)','ผู้ตอบแบบสำรวจ',N,'คน','','1 LINE UID = 1 แบบสอบถาม (ตอบซ้ำเก็บครั้งล่าสุด)')+
         tile('var(--teal)','คนที่มาจริง (รวมคนในกลุ่ม)',P,'คน',m1.toFixed(2)+' คน/ผู้ตอบ','จำนวนคนในกลุ่มที่มากที่สุดในวันที่มา (ข้อ 4.1)')+
         tile('#5b3fa8','ผู้เข้างาน นับรายวัน',PD,'คน',m2.toFixed(2)+' วัน/คน','คนเดียวมา 2 วัน นับ 2 · เฉลี่ยคนละ '+m2.toFixed(2)+' วัน (ข้อ 2.3)')+
         tile('var(--orange)','Visitation',V,'ครั้ง',m3.toFixed(2)+' กิจกรรม/คน/วัน','1 คน × 1 กิจกรรม = 1 Visitation (ข้อ 4.1 รายวัน)'),
-  eq:`<b>${nf(N)}</b> ผู้ตอบ × ${m1.toFixed(2)} = <b>${nf(P)}</b> คน × ${m2.toFixed(2)} = <b>${nf(PD)}</b> คน (นับรายวัน) × ${m3.toFixed(2)} = <b style="color:var(--orange)">${nf(V)}</b> Visitation`,
+  eq:'',
   src:[['สแกน QR เช็กอิน 7 จุด',null,'#003674','เป้า 152,000 (15,200/วัน)'],['ยอดเข้าพักโรงแรม/ที่พัก',null,'#8F4FE0','เป้า 20,000 (2,000/วัน) · โรงแรมร่วม 50+ แห่ง'],['ยอดจากพันธมิตร ห้าง ร้านค้า',null,'#00837B','เป้า 20,000 (2,000/วัน)']],
   main:V,note:'ยอดรวม = ทุกแหล่งบวกกัน'});
  // daily vs target
@@ -2573,7 +2571,7 @@ function rdDayt(){const dt=document.querySelector('#dayt .dt');if(!dt)return;con
   const mx=Math.max(1,...R3.map(x=>x[1]));R3.forEach(([bar,v],k)=>{const i=bar.querySelector('i');if(!i)return;i.style.width=(v/mx*100).toFixed(1)+'%';const lb=(ch[k*3]||{}).textContent||'';i.classList.toggle('wk',/^(ศ|ส|อา)\./.test(lb.trim()));});}
 // run once after the board is rendered
 function topFix(){
-  const ds=$('dailysec');if(ds){const h=ds.querySelector('h2');if(h)h.lastChild.textContent='Visitation รายวัน';const l=ds.querySelector('p.lead');if(l)l.textContent='Visitation รายวัน 20–29 พ.ย. ใช้สัดส่วนจากยอดเช็กอินพื้นที่งานชุดเดิม (ชุดเดียวกับบอร์ดเช็กอิน) คูณทุกวันด้วยอัตราเดียวกัน ให้รวมทุกวัน = Visitation รวมด้านบน';
+  const ds=$('dailysec');if(ds){const h=ds.querySelector('h2');if(h)h.lastChild.textContent='Visitation รายวัน';const l=ds.querySelector('p.lead');if(l)l.textContent='Visitation รายวัน 20–29 พ.ย. 2569';
     const lg=ds.querySelector('#dayt .leg');if(lg)lg.innerHTML='แท่งสีส้ม = สุดสัปดาห์ · แท่งสีเขียว = วันธรรมดา · ตัวเลขใหญ่ = Visitation (สัดส่วนจากเช็กอิน ปรับให้รวมเท่ายอดด้านบน) · ตัวเลขเล็ก = ยอดเช็กอินจริงของวันนั้น';lg&&(lg.dataset.ci=1);rdDayt();}
   try{const gs=$('grpsec');if(gs){gs.querySelectorAll('small').forEach(e=>{if(e.textContent.trim()==='ใกล้เป้า'){const p=e.previousSibling;if(p&&p.nodeName==='BR')p.remove();e.remove();}});
     gs.querySelectorAll('.st.g>.ic').forEach(e=>e.remove());
@@ -2583,8 +2581,9 @@ function topFix(){
   
   ['toc','tline'].forEach(id=>{const e=$(id);if(!e)return;const p=e.previousElementSibling;if(id==='tline'&&p&&p.tagName==='H2')p.remove();e.remove();});
   topFix();
+  {const gt0=$('gtab');if(gt0)gt0.style.display='none';}
   const gc=$('gcards');if(gc&&!$('rdax')){const g=GRP[0], t=g[3], tp=g[4], p=x=>Math.round(x/t*100)+'%';const d=document.createElement('p');d.id='rdax';d.className='axnote';
-    d.innerHTML=`<b>น่าอยู่ · น่าเที่ยว · น่าลงทุน คืออะไร</b> คือ 3 แกนภาพลักษณ์เมืองที่ใช้ตั้งเป้าในสไลด์ "200,000 Visitation มาจากไหน" · ระบบจัดผู้ตอบแต่ละคนเข้า 1 แกน: <b>น่าลงทุน</b> = ข้อ 2.1 มาเพื่อธุรกิจ/ลงทุน หรือ KBATx หรือข้อ 4.2 หาเครือข่าย/ดูลู่ทางลงทุน · <b>น่าอยู่</b> = ข้อ 5.2 สนใจหรือตัดสินใจย้ายมาอยู่โคราช · <b>น่าเที่ยว</b> = คนที่เหลือทั้งหมด<br><b>"เป้า %"</b> = สัดส่วนของแกนนั้นตามแผน เช่น ${g[1]} เป้า ${nf(t)} แบ่งเป็น น่าอยู่ ${nf(tp.live)} (${p(tp.live)}) น่าเที่ยว ${nf(tp.tour)} (${p(tp.tour)}) น่าลงทุน ${nf(tp.inv)} (${p(tp.inv)}) · % ในป้ายสี = สัดส่วนจริงจากแบบสอบถาม`;
+    d.style.display='none';d.innerHTML=`<b>น่าอยู่ · น่าเที่ยว · น่าลงทุน คืออะไร</b> คือ 3 แกนภาพลักษณ์เมืองที่ใช้ตั้งเป้าในสไลด์ "200,000 Visitation มาจากไหน" · ระบบจัดผู้ตอบแต่ละคนเข้า 1 แกน: <b>น่าลงทุน</b> = ข้อ 2.1 มาเพื่อธุรกิจ/ลงทุน หรือ KBATx หรือข้อ 4.2 หาเครือข่าย/ดูลู่ทางลงทุน · <b>น่าอยู่</b> = ข้อ 5.2 สนใจหรือตัดสินใจย้ายมาอยู่โคราช · <b>น่าเที่ยว</b> = คนที่เหลือทั้งหมด<br><b>"เป้า %"</b> = สัดส่วนของแกนนั้นตามแผน เช่น ${g[1]} เป้า ${nf(t)} แบ่งเป็น น่าอยู่ ${nf(tp.live)} (${p(tp.live)}) น่าเที่ยว ${nf(tp.tour)} (${p(tp.tour)}) น่าลงทุน ${nf(tp.inv)} (${p(tp.inv)}) · % ในป้ายสี = สัดส่วนจริงจากแบบสอบถาม`;
     gc.after(d);}
   // map list: show 8, expand for the rest
   document.querySelectorAll('.orl').forEach(u=>{const li=u.querySelectorAll(':scope>li');if(li.length<=8||u.dataset.rd)return;u.dataset.rd=1;u.classList.add('clip');const b=document.createElement('button');b.type='button';b.className='rdmore';b.textContent='ดูอีก '+(li.length-8)+' จังหวัด';b.onclick=()=>{const c=u.classList.toggle('clip');b.textContent=c?'ดูอีก '+(li.length-8)+' จังหวัด':'ย่อ';};u.after(b);});

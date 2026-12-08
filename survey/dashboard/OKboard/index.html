@@ -2189,7 +2189,7 @@ function topA(){
  const tile=(bg,k,v,u,x,s)=>`<div class="pp" style="background:${bg}">${x?`<div class="op">×</div><span class="x">${x}</span>`:'<span class="x">จุดเริ่มต้น</span>'}<div class="k">${k}</div><div class="n">${nf(v)}<small> ${u}</small></div><div class="s">${s}</div></div>`;
  visBlock({lead:'',
   chain:tile('var(--navy)','ผู้ตอบแบบสำรวจ',N,'คน','','1 LINE UID = 1 แบบสอบถาม (ตอบซ้ำเก็บครั้งล่าสุด)')+
-        tile('var(--teal)','คนที่มาจริง (รวมคนในกลุ่ม)',P,'คน',m1.toFixed(2)+' คน/ผู้ตอบ','จำนวนคนในกลุ่มที่มากที่สุดในวันที่มา (ข้อ 4.1)')+
+        (window.__TOPM==='r'?tile('var(--teal)','คนที่มาจริงเป็นผู้ตอบแบบสอบถามในไลน์',P,'คน','','').replace('<span class="x">จุดเริ่มต้น</span>',''):'')+(window.__TOPM==='r'?'':tile('var(--teal)','คนที่มาจริง (รวมคนในกลุ่ม)',P,'คน',m1.toFixed(2)+' คน/ผู้ตอบ','จำนวนคนในกลุ่มที่มากที่สุดในวันที่มา (ข้อ 4.1)'))+
         tile('#5b3fa8','ผู้เข้างาน นับรายวัน',PD,'คน',m2.toFixed(2)+' วัน/คน','คนเดียวมา 2 วัน นับ 2 · เฉลี่ยคนละ '+m2.toFixed(2)+' วัน (ข้อ 2.3)')+
         tile('var(--orange)','Visitation',V,'ครั้ง',m3.toFixed(2)+' กิจกรรม/คน/วัน','1 คน × 1 กิจกรรม = 1 Visitation (ข้อ 4.1 รายวัน)'),
   eq:'',
@@ -2573,7 +2573,7 @@ function rdRef(S5){let sec=document.getElementById('refsec');if(!sec){sec=docume
   const open=[...sec.querySelectorAll('details[open]')].map(d=>d.dataset.k);
   sec.innerHTML=`<h2><span class="dot" style="background:#5d72a0"></span>ข้อมูลรายละเอียดอ้างอิง</h2><p class="lead">ที่มาของตัวเลขแต่ละแหล่งในยอด Visitation รวม · กดแต่ละข้อเพื่อดูรายละเอียด</p>`+S5.map((s,k)=>`<details class="ref" data-k="${k}" ${open.includes(String(k))?'open':''}><summary><span class="nb" style="background:${s[2]}">${k+1}</span><b>${esc(s[0])}</b><span class="v">${s[1]==null?'รอข้อมูล':nf(s[1])}</span></summary><div class="rb"><p><b>เอามาจากไหน:</b> ${RDX[k]||''}</p><p><b>รายละเอียด:</b> ${s[3]}</p></div></details>`).join('')+`<div class="leg" style="margin-top:8px">${esc($('gNote')?$('gNote').textContent:'')}</div>`;}
 function visBlock(o){visBlock0(o);try{rdPpl();}catch(e){console.log('rdPpl',e);}try{const ch=$('chain');[...ch.querySelectorAll(':scope>.pp')].slice(2).forEach(e=>e.remove());ch.classList.remove('ch4');ch.classList.add('ch2');rdSrc(o);}catch(e){console.log('rdSrc',e);}try{chainMove_();}catch(e){}}
-function rdPpl(){const t=[...document.querySelectorAll('#chain>.pp')][1];if(!t)return;const s=t.querySelector('.s');if(!s||s.dataset.rd)return;
+function rdPpl(){if(window.__TOPM==='r')return;const t=[...document.querySelectorAll('#chain>.pp')][1];if(!t)return;const s=t.querySelector('.s');if(!s||s.dataset.rd)return;
   const n=R.length,f=R.filter(r=>r.p2_7&&r.p2_7.v==='family').length,g=R.filter(r=>r.p2_7&&r.p2_7.v==='group').length,a=R.filter(r=>r.p2_7&&r.p2_7.v==='alone').length,P=Math.round(R.reduce((x,r)=>x+peopleR(r),0)*(window.__TOPK||1));
   s.dataset.rd=1;s.innerHTML=`จากผู้ตอบ ${nf(n)} คน ตอบว่ามากับเพื่อนและครอบครัว ${nf(f)} คน · มาเป็นหมู่คณะ ${nf(g)} คน · มาคนเดียว ${nf(a)} คน → รวมคนที่พามาด้วยอีก ${nf(P-n)} คน<br><small style="opacity:.85">นับจำนวนคนในกลุ่มที่มากที่สุดในวันที่มา (ข้อ 2.7 และ 4.1)</small>`;}
 function rdDayt(){const dt=document.querySelector('#dayt .dt');if(!dt)return;const ch=[...dt.children],R3=[];for(let i=0;i+2<ch.length;i+=3){const b=ch[i+2].querySelector('b');R3.push([ch[i+1],b?+b.textContent.replace(/,/g,''):0]);}
@@ -2721,10 +2721,10 @@ let TIN=0;
 function topRun(fn){if(TIN||window.__TOPM!=='r')return fn();TIN=1;try{return withMode('s',fn);}finally{TIN=0;}}
 {const _vb=visBlock;visBlock=function(o){if(window.__TOPNEW){o._seen=1;window.__VO=o;}else if(o!==window.__VO)return;topRun(()=>_vb(o));topDecor();};}
 {const _ef=econFill;econFill=function(){topRun(()=>_ef());topDecor();};}
-{const _rp=rdPpl;rdPpl=function(){if(window.__TOPM==='r'){const t=[...document.querySelectorAll('#chain>.pp')][1], s2=t&&t.querySelector('.s');if(s2&&!s2.dataset.rd){s2.dataset.rd=1;s2.textContent='แท็บผู้ตอบ: นับเฉพาะผู้ตอบ 1 คน = 1 คน ไม่นับคนที่มาด้วย';}return;}_rp();};}
+{const _rp=rdPpl;rdPpl=function(){if(window.__TOPM==='r'){const t=[...document.querySelectorAll('#chain>.pp')][1], s2=t&&t.querySelector('.s');if(s2&&!s2.dataset.rd){s2.dataset.rd=1;s2.remove();}return;}_rp();};}
 const TSOLO=SOLOTXT.concat([['ผู้ตอบ + คนที่มาด้วยตามข้อ 2.7','ผู้ตอบเท่านั้น']]);
 const TOPS=['visblock','econsec','grpsec','dailysec'];
-const topMsg=m=>m==='r'?`<b>แท็บผู้ตอบแบบสอบถาม</b> ตัวเลขจากแบบสอบถามนับเฉพาะผู้ตอบ ${nf(ORIG.length)} คน ไม่นับคนที่มาด้วย · ยอดจาก QR เช็กอิน โรงแรม และสลิป KORAT POINT เป็นข้อมูลจริงจากแหล่งอื่น เหมือนกันทุกแท็บ`
+const topMsg=m=>m==='r'?`<b>แท็บผู้ตอบแบบสอบถาม</b> ตัวเลขจากแบบสอบถามนับเฉพาะผู้ตอบ ${nf(ORIG.length)} คน ไม่นับคนที่มาด้วย · ยอดจาก QR เช็กอิน โรงแรม และสลิป KORAT POINT เป็นข้อมูลจากแหล่งอื่น`
   :m==='k'?`<b>แท็บเทียบยอด 200,000 คน</b> ให้คนที่มารวม 200,000 คน (ขยาย × ${KF().toFixed(2)} · ประมาณ ไม่ใช่การนับจริง) · ข้อมูลรายคน (แผนลงทุน) และข้อมูลจริงจากแหล่งอื่น (โรงแรม QR สลิป) เทียบเป็น 200,000 คนไม่ได้ จึงไม่แสดง`:'';
 const dailyMsg=m=>m==='r'?`<b>แท็บผู้ตอบแบบสอบถาม</b> ยอดเช็กอินจริง นับเฉพาะคนที่สแกน QR เอง 1 คน = 1 คน ไม่นับคนที่มาด้วย`:'';
 const kMsg=()=>{const v=+window.__VTOT||0;return `<b>แท็บเทียบเป้า 200,000</b> ตัวเลขจริงชุดเดียวกับแท็บ “รวมคนที่มาด้วย”`+(v?` · Visitation รวม ${nf(v)} = ${(v/200000*100).toFixed(1)}% ของเป้า 200,000`:'');};

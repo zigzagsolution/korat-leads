@@ -1504,14 +1504,14 @@ function nightsCard(s){
 }
 const MID={'free':0,'100-400':250,'500-900':700,'1,000-1,400':1200,'1,500-1,900':1700,'2,000-3,000':2500,'>3000':3000};
 const SPEND=[['p2_8_1','ค่าที่พัก',IC.bed,'#003674'],['p2_8_2','อาหารและเครื่องดื่ม',IC.food,'#D34016'],['p2_8_3','ค่าพาหนะ',IC.car,'#00837B'],['p2_8_4','บัตร/กิจกรรม',IC.ticket,'#8F4FE0'],['p2_8_5','ของฝาก/ของที่ระลึก',IC.gift,'#C0393B']];
-const spAvg=id=>{const vs=answered(id).map(r=>MID[r[id].v]).filter(x=>x!==undefined);return vs.length?avg(vs):0;};
+const spAvg=id=>{const vs=answered(id).filter(r=>!r._cp).map(r=>MID[r[id].v]).filter(x=>x!==undefined);return vs.length?avg(vs):0;};
 function spendSummary(){
   const parts=SPEND.map(([id,t,ic,c])=>[t,ic,c,spAvg(id)]), tot=parts.reduce((a,p)=>a+p[3],0);
-  let h=`<div class="qn">ข้อ 2.8 ภาพรวม</div><h3>ค่าใช้จ่ายตลอดการเดินทาง (บาท/คน)</h3><div class="meta">ประมาณจากค่ากลางของช่วงที่ตอบ (มากกว่า 3,000 นับเป็น 3,000)</div>`;
+  let h=`<div class="qn">ข้อ 2.8 ภาพรวม</div><h3>ค่าใช้จ่ายตลอดการเดินทาง (บาท/คน)</h3><div class="meta">ประมาณจากค่ากลางของช่วงที่ตอบ (มากกว่า 3,000 นับเป็น 3,000) · ค่าเฉลี่ยต่อคนคิดจากผู้ตอบเท่านั้น จึงเท่ากันทุกแท็บ</div>`;
   h+=`<div class="sumwrap"><div class="hero2" style="margin:0"><div class="big an" style="color:#1b8552">${cu(Math.round(tot),0,'฿')}</div><div class="sub">ใช้จ่ายเฉลี่ยต่อคน ต่อการเดินทาง</div></div><div>`;
   h+=rdDonut(parts,tot)+'</div></div>';
   const grp=[['in','โคราช + 5 จังหวัดรอบข้าง',800],['bkk','กรุงเทพฯ และปริมณฑล',2500],['oth','จังหวัดอื่น ๆ',2500],['fx','ชาวต่างชาติ',4500]].map(([k,t,base])=>{const rs=R.filter(r=>orig(r)===k);
-    const v=rs.length?avg(rs.map(r=>SPEND.reduce((a,[id])=>a+(r[id]&&MID[r[id].v]||0),0))):0; return [t,rs.length,v,base];});
+    const ro=rs.filter(r=>!r._cp), v=ro.length?avg(ro.map(r=>SPEND.reduce((a,[id])=>a+(r[id]&&MID[r[id].v]||0),0))):0; return [t,rs.length,v,base];});
   h+=`<div class="grp2" style="margin-top:18px">เทียบกับตัวเลขที่เสนอ สสปน. (บาท/คน/ทริป · 4 กลุ่มตามสไลด์เป้าหมาย)</div><div class="slist" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">${grp.map(([t,c,v,b])=>`<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:block"><span style="font-size:12.5px;color:var(--muted)">${t} · ${c.toLocaleString('en-US')} คน</span><b style="font-size:22px">฿${Math.round(v).toLocaleString('en-US')}</b><span style="font-size:12.5px">เสนอไว้ ฿${b.toLocaleString('en-US')} · <b style="display:inline;font-size:13px;color:${v/b-1>0.4?'#c93c3c':'#1b8552'}">${v>=b?'+':''}${Math.round((v/b-1)*100)}%</b></span></div>`).join('')}</div>`;
   h+=`<div id="econ" style="margin-top:20px"></div>`;
   return `<div class="qc wide">${h}</div>`;

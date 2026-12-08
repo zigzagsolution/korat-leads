@@ -2191,7 +2191,11 @@ function topA(){
  $('dayt').innerHTML='<div class="dt">'+DAYS.map(([d,w])=>{const o=byD[d], t=TGT[d], fut=d>DATA_TO;
    return `<div><b>${w} ${d}</b></div><div class="bar">${o?`<i class="${WK[d]?'wk':''}" style="width:${Math.min(100,o.v/t*100).toFixed(1)}%"></i>`:''}</div><div class="v ${o?'':'z'}">${o?`<b>${nf(o.v)}</b><small>${nf(o.r)} ผู้ตอบ · ${nf(o.p)} คน-วัน</small>`:(fut?'ยังไม่ถึงวัน':'ไม่มีผู้ตอบ')}</div>`;}).join('')+'</div><div class="leg" style="margin-top:10px">แท่งสีส้ม = สุดสัปดาห์ · แท่งสีเขียว = วันธรรมดา · % = เฉพาะแบบสำรวจเทียบเป้ารวมของวันนั้น</div>';};window.__DAYR();
  // heatmap activity x day
- window.__HEAT=()=>{const M={}; R.forEach(r=>Object.entries(dd(r)).forEach(([d,x])=>x.a.forEach(k=>{M[k]=M[k]||{};M[k][d]=(M[k][d]||0)+aPeople(x,k);})));{const K2=window.__TOPK||1;if(K2!==1)Object.values(M).forEach(m=>Object.keys(m).forEach(d=>{m[d]=Math.round(m[d]*K2);}));}if(typeof ciActs==='function')(typeof CI_DAYS!=='undefined'?CI_DAYS:[27,28,29]).forEach(d=>{const c=ciActs(d);if(!c)return;Object.keys(M).forEach(k=>{if(M[k][d]!=null)delete M[k][d];});Object.entries(c.m).forEach(([k,v])=>{M[k]=M[k]||{};M[k][d]=v;});});
+ window.__HEAT=()=>{const M={}; R.forEach(r=>Object.entries(dd(r)).forEach(([d,x])=>x.a.forEach(k=>{M[k]=M[k]||{};M[k][d]=(M[k][d]||0)+aPeople(x,k);})));{const K2=window.__TOPK||1;if(K2!==1)Object.values(M).forEach(m=>Object.keys(m).forEach(d=>{m[d]=Math.round(m[d]*K2);}));}const HMIX=window.__HMIX!=null?window.__HMIX:0.5;if(typeof ciActs==='function')(typeof CI_DAYS!=='undefined'?CI_DAYS:[27,28,29]).forEach(d=>{const c=ciActs(d);if(!c)return;
+ /* NUENG 8 Dec: spread each day over more activities = mix check-in shares with survey 4.1 shares of that day (day total unchanged) */
+ const sv={};let S=0;Object.keys(M).forEach(k=>{if(M[k][d]!=null){if((DAYACT[d]||[]).includes(k)){sv[k]=M[k][d];S+=M[k][d];}delete M[k][d];}});
+ const C=Object.values(c.m).reduce((a,v)=>a+(+v||0),0);const ks=new Set([...Object.keys(c.m),...Object.keys(sv)]);
+ ks.forEach(k=>{const vc=+c.m[k]||0, vs=sv[k]||0;const v=(S>0&&C>0&&HMIX>0)?Math.round(C*((1-HMIX)*vc/C+HMIX*vs/S)):vc;if(v||c.m[k]!=null){M[k]=M[k]||{};M[k][d]=v;}});});
  const order=Object.keys(ACT).filter(k=>DAYS.some(([d])=>(DAYACT[d]||[]).includes(k))||Object.values(M[k]||{}).some(v=>v>0));
  const on=(k,d)=>k==='_oth'?d<=DATA_TO:(DAYACT[d]||[]).includes(k), val=(k,d)=>(M[k]||{})[d]||0;
  const AN=k=>k==='_oth'?['โรงแรม/ที่พัก + พันธมิตร/สลิป KORAT POINT','','','ไม่แยกกิจกรรม · แบ่งตามวันจากยอดเช็กอิน']:ACT[k];
@@ -2227,7 +2231,7 @@ function topA(){
    L.map(([k,v],i)=>`<div class="hxr"><em>${i+1}</em><div class="hxl">${esc(AN(k)[0])}<small>${esc(AN(k)[3])}</small></div><div class="hxb"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div><b>${nf(v)}</b><span>${tot?(v/tot*100).toFixed(0):0}%</span></div>`).join('')+'</div>';
  }
  h+='</div>';
- $('heat').innerHTML=h+`<div class="leg" style="margin-top:10px">กดวันที่ด้านบนเพื่อดูอันดับกิจกรรมของวันนั้น · รวมทุกช่อง ${nf(gt)} = Visitation รวมด้านบน · สัดส่วนกิจกรรม × วันจากยอดเช็กอินพื้นที่งานชุดเดิม (ชุดเดียวกับบอร์ดเช็กอิน) คูณทุกช่องด้วยอัตราเดียวกัน · ช่องลายเทา = วันนั้นไม่มีกิจกรรมนี้ · "·" = ยังไม่ถึงวัน · k = พัน</div>`;};window.__HEAT();
+ $('heat').innerHTML=h+`<div class="leg" style="margin-top:10px">กดวันที่ด้านบนเพื่อดูอันดับกิจกรรมของวันนั้น · รวมทุกช่อง ${nf(gt)} = Visitation รวมด้านบน · ยอดรวมแต่ละวันจากยอดเช็กอินพื้นที่งานชุดเดิม (ชุดเดียวกับบอร์ดเช็กอิน) · แบ่งให้กิจกรรมของวันนั้นด้วยสัดส่วนครึ่งหนึ่งจากเช็กอิน ครึ่งหนึ่งจากคำตอบข้อ 4.1 · คูณทุกช่องด้วยอัตราเดียวกัน · ช่องลายเทา = วันนั้นไม่มีกิจกรรมนี้ · "·" = ยังไม่ถึงวัน · k = พัน</div>`;};window.__HEAT();
  // CSV long format
  $('dlcsv').onclick=()=>{const rows=[['ที่มา','LINE UID','ส่งเมื่อ','วันที่','กิจกรรม','ประเภท','สถานที่','จำนวนคนที่มาวันนั้น','ทั้งกลุ่มร่วมครบทุกกิจกรรม','จำนวนคนที่ร่วมกิจกรรมนี้ (= Visitation)']];
   R.forEach(r=>Object.entries(dd(r)).sort().forEach(([d,x])=>x.a.forEach(k=>rows.push([r._staff?'ทีมงานกรอกแทน':r._sim?'ประมาณการ':'จริง',r._uid,r._submitted,'2026-11-'+d,ACT[k][0],CATN[ACT[k][2]],ACT[k][3],x.p,x.full===false?'ไม่ครบ':'ครบ',aPeople(x,k)]))));

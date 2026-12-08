@@ -1739,22 +1739,20 @@ function kpFunnel(s){ // 3.4 membership funnel + system cross-check
   else h+=`<div class="leg" style="margin-top:10px">ผลเช็กสมาชิกจากระบบ KORAT POINT จะขึ้นคู่กันเมื่อมีข้อมูลจากระบบ</div>`;
   return `<div class="qc">${h}</div>`;
 }
-function impactCard(s){ // 2.2 (new): did the event bring people to Korat?
+function impactCard(s){ // 2.2.3 — NUENG 8 Dec: show as 4 levels มาก/ปานกลาง/พอได้/ไม่มีผล + average score (old answers grouped, rule shown under the chart)
   const base=R.filter(r=>r.p2_1&&r.p2_1.v), n=base.length;
-  const K=[['for','มาเพราะงานนี้โดยเฉพาะ','ตอบข้อ 2.1 ว่ามาเข้าร่วมเทศกาล',IC.star,'#D34016',r=>FEST.includes(r.p2_1.v)],
-   ['part','งานเป็นเหตุผลหนึ่งที่มา','',IC.yes,'#00837B',r=>r.p2_why?.v==='part'],
-   ['knew','รู้ว่ามีงาน แต่ไม่ใช่เหตุผลที่มา','',IC.house,'#003674',r=>r.p2_why?.v==='knew'],
-   ['forgot','เคยเห็นโฆษณามาก่อน พอมาเห็นงานก็นึกออก จึงแวะเข้าร่วม','',IC.yes,'#1b8552',r=>r.p2_why?.v==='forgot'],
-   ['found','ไม่รู้มาก่อน มาเจองานที่นี่เลยเข้าร่วม','',IC.palm,'#8F4FE0',r=>r.p2_why?.v==='found'],
-   ['other','อื่น ๆ (ระบุเอง)','',IC.yes,'#9aa3b8',r=>r.p2_why?.v==='other']];
-  const cnt=K.map(k=>base.filter(k[5]).length), unk=n-cnt.reduce((a,b)=>a+b,0), unit=Math.max(1,Math.ceil(n/20));
-  let h=`<div class="qn">ข้อ 2.2</div><h3>งานอวดเมืองโคราชพาคนมาโคราชได้แค่ไหน</h3><div class="meta">ผู้ตอบข้อ 2.1 ทั้งหมด ${n} คน · คนที่ตอบว่ามาเข้าร่วมเทศกาล นับเป็น "มาเพราะงานนี้โดยเฉพาะ" · คนที่มาด้วยเหตุผลอื่นตอบข้อนี้</div><div class="tgrid c4">`;
-  K.forEach(([k,t,sub,ic,c],i)=>{const v=cnt[i];h+=`<div class="tt ${v?'':'z'}" style="--d:${(i*.08).toFixed(2)}s"><div class="ti" style="background:${c}">${SV(ic)}</div><div class="tl">${t}</div><div class="tv">${v}<small>คน · ${pct(v,n)}%</small></div><div class="ppl">${PERSON(c).repeat(Math.round(v/unit))}</div></div>`;});
-  h+=`</div><div class="stat3" style="margin-top:12px"><div><b>${pct(cnt[0]+cnt[1],n)}%</b><span>มาโคราชเพราะงาน (โดยเฉพาะ + เป็นเหตุผลหนึ่ง)</span></div><div><b>${pct(cnt[3],n)}%</b><span>เคยเห็นโฆษณามาก่อน พอมาเห็นงานก็นึกออก จึงแวะเข้าร่วม</span></div><div><b>${pct(cnt[4],n)}%</b><span>ไม่รู้มาก่อนเลยจริง ๆ</span></div></div>`;
-  const oq=base.filter(r=>r.p2_why?.v==='other'&&r.p2_why.text).map(r=>r.p2_why.text);
-  if(oq.length) h+=`<div class="leg">ตัวอย่างคำตอบ "อื่น ๆ": ${oq.slice(0,5).map(t=>'“'+esc(t)+'”').join(' · ')}</div>`;
-  if(unk) h+=`<div class="leg">ยังไม่มีคำตอบข้อนี้ ${unk} คน (ตอบแบบสอบถามก่อนเพิ่มคำถามนี้ 24 พ.ย.)</div>`;
-  h+=`<div class="leg">1 ไอคอนคน = ${unit} คน</div>`;
+  const L=[['มาก',4,'#1b8552',r=>FEST.includes(r.p2_1.v),'มาเพราะงานนี้โดยเฉพาะ (ข้อ 2.1)'],
+   ['ปานกลาง',3,'#00837B',r=>r.p2_why?.v==='part','งานเป็นเหตุผลหนึ่งที่มา'],
+   ['พอได้',2,'#D3A600',r=>r.p2_why?.v==='forgot','เคยเห็นโฆษณา พอมาเห็นงานก็นึกออก จึงแวะเข้าร่วม'],
+   ['คิดว่าไม่มีผล',1,'#9aa3b8',r=>r.p2_why?.v==='knew'||r.p2_why?.v==='found','รู้ว่ามีงานแต่ไม่ใช่เหตุผลที่มา / ไม่รู้มาก่อน มาเจองานที่นี่']];
+  const cnt=L.map(l=>base.filter(l[3]).length), m=cnt.reduce((a,b)=>a+b,0), oth=base.filter(r=>r.p2_why?.v==='other').length, unk=n-m-oth;
+  const sc=m?L.reduce((a,l,i)=>a+l[1]*cnt[i],0)/m:0, mx=Math.max(1,...cnt), f=x=>x.toLocaleString('en-US');
+  let h=`<div class="qn">ข้อ 2.2.3</div><h3>งานอวดเมืองโคราชพาคนมาโคราชได้แค่ไหน</h3><div class="meta">ผู้ตอบข้อ 2.1 ทั้งหมด ${f(n)} คน · ให้คะแนน ${f(m)} คน</div>`;
+  h+=`<div style="display:grid;grid-template-columns:minmax(150px,200px) 1fr;gap:18px;align-items:center;margin-top:10px"><div style="background:#eaf7ef;border-radius:16px;padding:16px;text-align:center"><div style="font-size:13px;color:var(--muted)">คะแนนเฉลี่ย</div><b style="font-size:44px;color:#1b8552;line-height:1.1">${sc.toFixed(2)}</b><div style="font-size:13px;color:var(--muted)">เต็ม 4</div></div><div>`;
+  L.forEach((l,i)=>{const v=cnt[i];h+=`<div style="display:grid;grid-template-columns:110px 1fr 120px;gap:10px;align-items:center;margin:8px 0"><b style="font-size:15px">${l[0]} <small style="color:var(--muted);font-weight:500">(${l[1]})</small></b><div style="height:14px;background:#eef1f6;border-radius:99px;overflow:hidden"><i style="display:block;height:100%;width:${(v/mx*100).toFixed(1)}%;background:${l[2]};border-radius:99px"></i></div><span style="text-align:right"><b style="font-size:17px">${f(v)}</b> <small style="color:var(--muted)">${m?Math.round(v/m*100):0}%</small></span></div>`;});
+  h+=`</div></div><div class="leg" style="margin-top:10px">จัดระดับจากคำตอบเดิม: ${L.map(l=>`<b>${l[0]}</b> = ${l[4]}`).join(' · ')}</div>`;
+  if(oth) h+=`<div class="leg">ตอบ "อื่น ๆ" ${f(oth)} คน ไม่นำมาคิดคะแนน</div>`;
+  if(unk>0) h+=`<div class="leg">ยังไม่มีคำตอบข้อนี้ ${f(unk)} คน (ตอบแบบสอบถามก่อนเพิ่มคำถามนี้ 24 พ.ย.)</div>`;
   return `<div class="qc wide">${h}</div>`;
 }
 function gP_(r){const c=r.p2_7;return c?(c.v==='alone'?1:(+c.people||1)):1;}
@@ -2065,7 +2063,7 @@ function card(s){
     const box=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px"><div style="background:#e7f3ef;border-radius:12px;padding:10px 12px"><div style="font-size:13px;color:var(--muted)">รวมเคยเห็น (ทุกแบบ)</div><b style="font-size:22px;color:#2f7d6d">${f(sn)}</b> <span style="font-size:13px">คน · ${pc(sn)}%</span></div><div style="background:#f1f1f4;border-radius:12px;padding:10px 12px"><div style="font-size:13px;color:var(--muted)">ไม่เคยเห็นเลย</div><b style="font-size:22px">${f(nv)}</b> <span style="font-size:13px">คน · ${pc(nv)}%</span></div></div><div style="font-size:12.5px;color:var(--muted);margin-top:6px">รวมผู้ตอบข้อนี้ ${f(n)} คน</div>`;
     const k=g.lastIndexOf('</div>');return k>0?g.slice(0,k)+box+g.slice(k):g+box;}
   if(s.id==='p8_1') return recCard();
-  if(s.id==='p2_adwhy'&&!s._x){s._x=1;const g=card(s);s._x=0;return g+adWhyCross()+adFlowBlock(R.filter(r=>r.p2_ad&&r.p2_ad.v).map(r=>[FEST.includes(r.p2_1?.v)?'fest':(r.p2_why?.v||''),r.p2_ad.v,r.p2_adwhy?.v||'']),{w:1000,p45:(()=>{const q=R.filter(r=>r.p4_5&&r.p4_5.v);return q.length?Math.round(q.filter(r=>['else','notint','nohl'].includes(r.p4_5.v)).length/q.length*100)+'%':''})(),cls:'qc wide',h2:'font-size:17px;margin:0 0 2px;color:var(--ink)'});}
+  if(s.id==='p2_adwhy'&&!s._x){s._x=1;const g=card(s);s._x=0;return g+adWhyCross();}
   if(s.id==='p3_kpmem') return kpFunnel(s);
   if(/^p2_8_[1-5]$/.test(s.id)) return money2(s);
   if(s.id==='p1_4') return ageCard(s);
@@ -2477,21 +2475,7 @@ function ageCard(s){
   h+=`<div class="agx">${cnt.map((v,i)=>`<div class="ac ${v===mx?'top':''}"><b>${nf(v)}</b><small>${pct(v,n)}%</small><div class="abar"><i style="height:${(v/mx*100).toFixed(1)}%"></i></div><svg class="af" viewBox="0 0 24 32" fill="currentColor">${AGEF[i]}</svg><span>${B[i][0]}</span></div>`).join('')}</div>`;
   return `<div class="qc wide">${h}</div>`;
 }
-// 2.2.3 (was 2.2): sorted bars
-function impactCard(s){
-  const base=R.filter(r=>r.p2_1&&r.p2_1.v), n=base.length;
-  const K=[['มาเพราะงานนี้โดยเฉพาะ',IC.star,'#D34016',r=>FEST.includes(r.p2_1.v)],['งานเป็นเหตุผลหนึ่งที่มา',IC.yes,'#00837B',r=>r.p2_why?.v==='part'],['รู้ว่ามีงาน แต่ไม่ใช่เหตุผลที่มา',IC.house,'#003674',r=>r.p2_why?.v==='knew'],
-   ['เคยเห็นโฆษณามาก่อน พอมาเห็นงานก็นึกออก จึงแวะเข้าร่วม',IC.yes,'#1b8552',r=>r.p2_why?.v==='forgot'],['ไม่รู้มาก่อน มาเจองานที่นี่เลยเข้าร่วม',IC.palm,'#8F4FE0',r=>r.p2_why?.v==='found'],['อื่น ๆ (ระบุเอง)',DOTS,'#9aa3b8',r=>r.p2_why?.v==='other']];
-  const cnt=K.map(k=>base.filter(k[3]).length), unk=n-cnt.reduce((a,b)=>a+b,0);
-  let h=`<div class="qn">ข้อ 2.2.3</div><h3>คุณคิดว่างานอวดเมืองโคราช เทศกาล K-Battle พาคนมาโคราชได้แค่ไหน</h3><div class="meta">ผู้ตอบข้อ 2.1 ทั้งหมด ${nf(n)} คน · คนที่ตอบข้อ 2.1 ว่ามาเข้าร่วมเทศกาล นับเป็น "มาเพราะงานนี้โดยเฉพาะ" · เรียงจากมากไปน้อย</div>`;
-  h+=rdList(K.map((k,i)=>({t:k[0],v:cnt[i],c:k[2],ic:k[1]})).filter(r=>r.v||r.t!=='อื่น ๆ (ระบุเอง)').sort((a,b)=>b.v-a.v),n,{one:1});
-  h+=`<div class="stat3 sm"><div><b>${pct(cnt[0]+cnt[1],n)}%</b><span>มาโคราชเพราะงาน (โดยเฉพาะ + เป็นเหตุผลหนึ่ง)</span></div><div><b>${pct(cnt[3],n)}%</b><span>เคยเห็นโฆษณา พอมาเห็นงานก็นึกออก</span></div><div><b>${pct(cnt[4],n)}%</b><span>ไม่รู้มาก่อนเลยจริง ๆ</span></div></div>`;
-  const oq=base.filter(r=>r.p2_why?.v==='other'&&r.p2_why.text).map(r=>r.p2_why.text);
-  if(oq.length) h+=`<div class="leg">ตัวอย่างคำตอบ "อื่น ๆ": ${oq.slice(0,3).map(t=>'“'+esc(t)+'”').join(' · ')}</div>`;
-  if(unk) h+=`<div class="leg">ยังไม่มีคำตอบข้อนี้ ${nf(unk)} คน (ตอบแบบสอบถามก่อนเพิ่มคำถามนี้ 24 พ.ย.)</div>`;
-  return `<div class="qc wide">${h}</div>`;
-}
-// 2.4 nights: one stacked bar + compact legend
+// 2.2.3: see impactCard above (4 levels + score, NUENG 8 Dec)
 function nights2(s){
   const ans=answered(s.id), nr=ans.length, PN=[]; ans.forEach(r=>pplNights(r).forEach(([v,c])=>{for(let i=0;i<c;i++)PN.push(v);}));
   const n=PN.length, loc=PN.filter(v=>v==='local').length, nn=PN.map(v=>+v), st=nn.filter(x=>x>0), day=n-st.length-loc, tot=st.reduce((a,b)=>a+b,0);

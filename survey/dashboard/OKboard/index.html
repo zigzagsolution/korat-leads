@@ -1749,10 +1749,8 @@ function kpFunnel(s){ // 3.4 membership funnel + system cross-check
   const lo=n-e-m, K3=[['lineonly','แอดไลน์อย่างเดียว','ยังไม่ได้สมัครสมาชิกสะสมแต้ม',lo,'#5d72a0',IC.phone],['member','สมัครสมาชิกแล้ว','ยังไม่ได้สะสมแต้ม',m,'#00837B',IC.yes],['earn','สมัครและสะสมแต้มแล้ว','ส่งสลิป/สะสมแต้มในระบบ',e,'#D34016',IC.gift]];
   h+=`<div class="kpst">${K3.map(([k,t,,v,c])=>v?`<i title="${t} ${v}" style="flex:${Math.max(v,n*.015)};background:${c}"></i>`:'').join('')}</div><div class="kpax"><span>0</span><span>ผู้ตอบทั้งหมด ${n.toLocaleString('en-US')} คน (แอดไลน์แล้ว 100%)</span></div>`;
   h+=`<div class="tgrid c3" style="margin-top:12px">${K3.map(([k,t,sub,v,c,ic],i)=>`<div class="tt ${v?'':'z'}" style="--d:${(i*.08).toFixed(2)}s"><div class="ti" style="background:${c}">${SV(ic)}</div><div class="tl">${t}<div style="font-size:12px;color:var(--muted)">${sub}</div></div><div class="tv">${v.toLocaleString('en-US')}<small>คน · ${pct(v,n)}%</small></div></div>`).join('')}</div>`;
-  const sys=ans.filter(r=>r._kp==='credited'||r._kp==='member'||r._kp==='not_member'||r._kp==='already');
-  if(sys.length){const sm=sys.filter(r=>r._kp!=='not_member'), self=r=>['earn','member'].includes(r[s.id].v), agree=sys.filter(r=>self(r)===(r._kp!=='not_member')).length;
-    h+=`<div class="stat3" style="margin-top:14px"><div><b>${pct(sm.length,sys.length)}%</b><span>เป็นสมาชิกตามระบบ KORAT POINT (${sys.length} คนที่ระบบเช็กได้)</span></div><div><b>${pct(agree,sys.length)}%</b><span>คำตอบตรงกับระบบ</span></div><div><b>${sys.length-agree}</b><span>คนที่ตอบไม่ตรงกับระบบ</span></div></div>`;}
-  else h+=`<div class="leg" style="margin-top:10px">ผลเช็กสมาชิกจากระบบ KORAT POINT จะขึ้นคู่กันเมื่อมีข้อมูลจากระบบ</div>`;
+  /* NUENG 9 Dec: system numbers from the Korat Point file (1 Dec), not the per-respondent cross-check */
+  h+=`<div class="grp2" style="margin-top:16px">ตัวเลขจริงจากระบบ KORAT POINT (ณ 1 ธ.ค. 2569)</div><div class="stat3" style="margin-top:8px"><div><b>3,400</b><span>สมาชิก KORAT POINT ทั้งหมด (สมัครช่วงงาน 3,305)</span></div><div><b>2,848</b><span>สมาชิกที่สะสมแต้มแล้ว (ยังมีแต้มในระบบ)</span></div><div><b>2,803</b><span>สมาชิกที่เช็กอิน GPS ในงาน</span></div></div><div class="leg">3 ช่องด้านบน = สิ่งที่ผู้ตอบแบบสอบถามตอบเอง · แถวนี้ = ยอดทั้งระบบ KORAT POINT</div>`;
   return `<div class="qc">${h}</div>`;
 }
 function impactCard(s){ // 2.2.3 — NUENG 8 Dec: show as 4 levels มาก/ปานกลาง/พอได้/ไม่มีผล + average score (old answers grouped, rule shown under the chart)
@@ -2136,7 +2134,7 @@ function card(s){
   } else if(s.type==='contact'){
     const gave=R.filter(r=>r[s.id]&&r[s.id].v).length, ok=R.filter(r=>r[s.id]&&r[s.id].ok).length;
     h=h.replace(/ตอบ \d+ จาก/,'ตอบ '+gave+' จาก');
-    h+=`<div class="stat3"><div><b>${gave}</b><span>คนให้ช่องทางติดต่อ</span></div><div><b>${ok}</b><span>คนยินยอมให้ติดต่อ</span></div></div><div class="meta">ไม่แสดงชื่อ เบอร์ และอีเมลบนบอร์ด ตาม PDPA</div><button class="dl" style="margin-top:10px" onclick="ctCsv()">ดาวน์โหลดรายชื่อผู้ยินยอมให้ติดต่อ (.csv)</button>`;
+    h+=`<div class="stat3"><div><b>${gave}</b><span>คนให้ช่องทางติดต่อ</span></div><div><b>${ok}</b><span>คนยินยอมให้ติดต่อ</span></div></div><div class="meta">ไม่แสดงชื่อ เบอร์ และอีเมลบนบอร์ด ตาม PDPA</div>`;
   }
   return `<div class="qc ${wide?'wide':''}">${h}</div>`;
 }

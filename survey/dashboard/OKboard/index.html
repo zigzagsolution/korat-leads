@@ -543,7 +543,7 @@ button.dl{border:0;background:var(--navy);color:#fff;border-radius:10px;padding:
 .dd5>div:first-child i{background:linear-gradient(180deg,#F0703A,#D34016)}
 .dd5 .pg5{display:flex;gap:2px;height:12px;margin-top:4px}.dd5 .pg5 u{width:9px;height:11px;border-radius:2px;background:#E4E6F0;border-top:3px solid #8F4FE0}
 .dd5 small{font-size:13px;color:var(--ink);font-weight:600;white-space:nowrap}
-.dd5n{flex-basis:100%;font-size:12.5px;color:var(--muted);margin-top:-4px}
+.dd5n{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px;padding:10px 12px;border:1.5px solid #8F4FE0;border-radius:14px;background:#f5f0fd;font-size:14px;color:var(--ink,#0b1f3a)}.dd5n .dd5h{color:#6c35bf;font-size:14.5px;margin-right:4px}.dd5n span{background:#fff;border-radius:99px;padding:3px 11px;border:1px solid #d9c9f7}.dd5n span b{color:#6c35bf}
 .hero2 .sub{font-size:14px;color:var(--muted);max-width:340px;padding-bottom:6px}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
 .cal .pg{border-radius:12px;overflow:hidden;border:1px solid var(--line);text-align:center;background:var(--surface)}
@@ -1894,7 +1894,7 @@ function datesCard(s){
   const dist={}; dn.forEach((k,i)=>dist[k]=(dist[k]||0)+PW[i]); const avgP=n?dn.reduce((t,k,i)=>t+k*PW[i],0)/n:0;
   let h=`<div class="qn">ข้อ 2.3</div><h3>${esc(tx(s.q))}</h3><div class="meta">ผู้ตอบ ${nf(nr)} คน ${lfTxt(nr,s)} · นับรวมคนที่มาด้วย (ข้อ 2.7) = <b>${nf(n)} คน</b> · เลือกได้หลายวัน</div>`;
   h+=`<div class="hero2"><div class="big an">${cu(avgP.toFixed(2),2)}<small>วัน</small></div><div class="sub" style="max-width:none">วันเฉลี่ยต่อคน<br>(รวมคนที่มาด้วย ${nf(n)} คน)</div>${(()=>{const B=[[1,1,'1 วัน'],[2,2,'2 วัน'],[3,3,'3 วัน'],[4,4,'4 วัน'],[5,99,'5+ วัน']], v=B.map(([lo,hi])=>Object.entries(dist).filter(([k])=>+k>=lo&&+k<=hi).reduce((t,[,x])=>t+x,0)), m=Math.max(1,...v), tail=Object.keys(dist).map(Number).filter(k=>k>=5).sort((a,b)=>a-b);
-  return `<div class="dd5">${B.map(([lo,,t],i)=>`<div class="an" style="--d:${(i*.07).toFixed(2)}s"><b>${nf(v[i])}</b><em>${v[i]&&pct(v[i],n)<1?'<1':pct(v[i],n)}%</em><i style="height:${Math.max(4,v[i]/m*100).toFixed(0)}%"></i><span class="pg5">${Array.from({length:Math.min(lo,5)},()=>'<u></u>').join('')}</span><small>${t}</small></div>`).join('')}</div>${tail.length?`<div class="dd5n">5 วันขึ้นไป: ${tail.map(k=>`${k} วัน ${nf(dist[k])} คน`).join(' · ')}</div>`:''}`;})()}</div><div class="cal">`;
+  return `<div class="dd5">${B.map(([lo,,t],i)=>`<div class="an" style="--d:${(i*.07).toFixed(2)}s"><b>${nf(v[i])}</b><em>${v[i]&&pct(v[i],n)<1?'<1':pct(v[i],n)}%</em><i style="height:${Math.max(4,v[i]/m*100).toFixed(0)}%"></i><span class="pg5">${Array.from({length:Math.min(lo,5)},()=>'<u></u>').join('')}</span><small>${t}</small></div>`).join('')}</div>${tail.length?`<div class="dd5n"><b class="dd5h">5 วันขึ้นไป</b>${tail.map(k=>`<span><b>${k} วัน</b> ${nf(dist[k])} คน</span>`).join('')}</div>`:''}`;})()}</div><div class="cal">`;
   DAYS.forEach(([d,w],i)=>{const v=cnt(d), fut=d>DATA_TO;
     h+=`<div class="pg an ${fut?'z':(v===mx?'on':'')}" style="--d:${i*.05}s"><div class="tp"></div><div class="d">${d}</div><div class="u">${w} พ.ย.</div><div class="c">${fut?'ยังไม่ถึงวัน':nf(v)+' คน'}</div></div>`;});
   return `<div class="qc wide">${h}</div></div>`;
@@ -2482,8 +2482,9 @@ function nights2(s){
   const PU=['#c9b3f5','#a98bef','#8F4FE0','#6c35bf','#4b2391'];
   const rows=[{t:'อยู่ในโคราช',v:loc,c:'#00837B',ic:IC.house},{t:'ไป-กลับวันเดียว',v:day,c:'#D34016',ic:IC.sun}].concat([1,2,3,4,5].map(k=>({t:'ค้าง '+k+' คืน',v:nn.filter(x=>x===k).length,c:PU[k-1],ic:IC.moon})));
   let h=`<div class="qn">ข้อ 2.4</div><h3>${esc(tx(s.q))}</h3><div class="meta">ผู้ตอบ ${nf(nr)} คน · นับรวมคนที่มาด้วย (ข้อ 2.7 และ 2.7.1) = <b>${nf(n)} คน</b></div>`;
-  h+=`<div class="stat3 sm"><div><b>${nf(st.length)}</b><span>คนค้างคืนในโคราช (${pct(st.length,n)}%)</span></div><div><b>${(st.length?tot/st.length:0).toFixed(1)}</b><span>คืน เฉลี่ยต่อคนที่ค้าง</span></div><div><b>${nf(tot)}</b><span>คืน-คน รวม</span></div></div>`;
+  /* NUENG 8 Dec: the nights breakdown leads; the 3 summary boxes go below, smaller */
   h+=rdSplit(rows,n);
+  h+=`<div class="stat3 sm n24s"><div><b>${nf(st.length)}</b><span>คนค้างคืนในโคราช (${pct(st.length,n)}%)</span></div><div><b>${(st.length?tot/st.length:0).toFixed(1)}</b><span>คืน เฉลี่ยต่อคนที่ค้าง</span></div><div><b>${nf(tot)}</b><span>คืน-คน รวม</span></div></div><style>.n24s{margin-top:16px!important}.n24s>div{background:#f6f5fa!important;padding:8px 12px!important}.n24s b{font-size:19px!important}.n24s span{font-size:12.5px!important}</style>`;
   return `<div class="qc wide">${h}</div>`;
 }
 // 2.7.2 transport, everyone in the group, icons + sorted

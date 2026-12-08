@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}.n24 .nr2{grid-template-columns:minmax(170px,260px) 120px 1fr 120px}
 @media (max-width:760px){.n24 .nr2{grid-template-columns:1fr auto;grid-template-areas:"lb b" "mo mo" "ct ct";row-gap:4px}.n24 .nr2 .lb{grid-area:lb}.n24 .nr2>b{grid-area:b}.n24 .nr2 .mo{display:none}.n24 .nr2 .ct{grid-area:ct}}
+.st4w{display:none!important} /* NUENG 8 Dec: 4.1 four-step boxes removed */
 </style>
 <title>แดชบอร์ดแบบสำรวจ</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1845,7 +1846,7 @@ const qElig=q=>{if(!q||typeof q.show!=='function')return R;return R.filter(r=>{t
 const lfTxt=(n,q)=>{const T=R.length,nf=x=>(+x).toLocaleString('en-US');let h=`จากผู้ตอบแบบสำรวจทั้งหมด ${nf(T)} คน`;if(n==null)return `<span class="lft">${h}</span>`;
   const E=(q&&q.show)?qElig(q):R, ne=T-E.length; let rs=''; try{rs=q&&BCN[q.id]?tx(BCN[q.id]):'';}catch(e){}
   if(q&&q.show===1){h+=' · ข้อนี้ถามเฉพาะผู้เข้าเงื่อนไข';}
-  else if(q&&q.show&&ne>0)h+=` · ไม่ต้องตอบ ${nf(ne)} คน (${rs||'ข้อนี้ถามเฉพาะผู้เข้าเงื่อนไข'})`;
+  else if(q&&q.show&&ne>0)h+=` (${rs||'ข้อนี้ถามเฉพาะผู้เข้าเงื่อนไข'})`;
   let sk=(q&&q.show===1)?0:Math.max(0,E.length-n);
   if(sk>0){const ad=q&&ADDQ[q.id], aid=q&&q.id; let pre=0; if(ad)pre=E.filter(r=>{const a=r[aid];const em=!a||a.v===undefined||a.v===''||(Array.isArray(a.v)&&!a.v.length);return em&&String(r._submitted||'')<ad;}).length;
     if(pre>0)h+=` · ตอบก่อนเพิ่มข้อนี้ (25 พ.ย.) ${nf(pre)} คน`; const rest=sk-pre;
@@ -2063,6 +2064,7 @@ function card(s){
     const box=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px"><div style="background:#e7f3ef;border-radius:12px;padding:10px 12px"><div style="font-size:13px;color:var(--muted)">รวมเคยเห็น (ทุกแบบ)</div><b style="font-size:22px;color:#2f7d6d">${f(sn)}</b> <span style="font-size:13px">คน · ${pc(sn)}%</span></div><div style="background:#f1f1f4;border-radius:12px;padding:10px 12px"><div style="font-size:13px;color:var(--muted)">ไม่เคยเห็นเลย</div><b style="font-size:22px">${f(nv)}</b> <span style="font-size:13px">คน · ${pc(nv)}%</span></div></div><div style="font-size:12.5px;color:var(--muted);margin-top:6px">รวมผู้ตอบข้อนี้ ${f(n)} คน</div>`;
     const k=g.lastIndexOf('</div>');return k>0?g.slice(0,k)+box+g.slice(k):g+box;}
   if(s.id==='p8_1') return recCard();
+  if(s.id==='p4_main') return ''; // NUENG 8 Dec: 4.3 card removed
   if(s.id==='p2_adwhy') return ''; // NUENG 8 Dec: 2.2.2 card + its cross analysis removed
   if(s.id==='p3_kpmem') return kpFunnel(s);
   if(/^p2_8_[1-5]$/.test(s.id)) return money2(s);

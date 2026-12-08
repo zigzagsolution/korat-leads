@@ -16,6 +16,7 @@
 .kpc{display:inline-block;min-width:56px;padding:1px 6px;border-radius:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 22%,transparent) var(--w),transparent var(--w))}
 .kpb{display:grid;grid-template-columns:minmax(120px,1.3fr) 2fr auto;gap:4px 10px;align-items:center;margin:7px 0;font-size:13.5px}.kpb .bg{height:10px;background:var(--bar-bg,#eee);border-radius:6px;overflow:hidden}.kpb .bg i{display:block;height:100%;border-radius:6px}.kpb b{text-align:right}.kpb small{grid-column:1/-1;margin-top:-4px;color:var(--muted);font-size:11.5px}
 .kp2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:760px){.kp2{grid-template-columns:1fr}}
+#dayt .leg{display:none!important} /* NUENG 9 Dec */
 </style>
 <title>แดชบอร์ดแบบสำรวจ</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -765,7 +766,6 @@ button.dl{border:0;background:var(--navy);color:#fff;border-radius:10px;padding:
   <section class="vis" id="econsec"></section>
   <section class="vis" id="grpsec">
   <h2><span class="dot" style="background:var(--navy)"></span>เทียบเป้าตามกลุ่มผู้มา × 3 แกน</h2>
-  <p class="lead">เป้าจากสไลด์ "200,000 Visitation มาจากไหน" · ตัวเลขในการ์ด = Visitation จากแบบสอบถาม แยกตามกลุ่มผู้มา รวมทุกกลุ่ม = ยอดส่วนแบบสอบถามในยอดรวมด้านบน</p>
   <div class="gcards" id="gcards"></div>
   <div class="card" id="gtab" style="margin-top:14px;display:none"></div>
 </section>
@@ -2417,7 +2417,7 @@ function ciTot(d){const g=ciGen(d),nm=ciNow(d),RA=window.__CIRA[d]||{},RP=window
   if(window.__TOPM==='r'){let VU=0;Object.keys(g.ev).forEach(k=>{VU+=ciU(g.ev[k],nm)+(+RA[k]||0);});return{u,n:u,V:VU,r:1};}
   return{u,n:ciP(g.arr,nm)+realP,V};}
 /* NUENG 8 Dec: daily bars + activity × day table add up to the Visitation total shown at the top of the same tab (k = 200,000); cells keep the QR check-in shares */
-function dTarget(){return +window.__VTOT||0;}
+function dTarget(){/* NUENG 9 Dec: daily + activity table keep the old total (without Korat Point members 3,400 + shops 370) */const V=+window.__VTOT||0;return V?Math.max(0,V-3400-370):0;}
 /* NUENG 8 Dec: table = survey 4.1 + QR check-ins of LINE IDs that did not answer (no duplicates) + hotel/slip.
    QR extra goes into activity×day cells by the check-in board's own split; hotel/slip into one row by day. */
 function xAlloc(){const S=window.__VSRC;if(!S||S.length<2||new URLSearchParams(location.search).get('day')||typeof ciActs!=='function')return null;
@@ -2581,7 +2581,7 @@ function rdDayt(){const dt=document.querySelector('#dayt .dt');if(!dt)return;con
 // run once after the board is rendered
 function topFix(){
   const ds=$('dailysec');if(ds){const h=ds.querySelector('h2');if(h)h.lastChild.textContent='Visitation รายวัน';const l=ds.querySelector('p.lead');if(l)l.textContent='Visitation รายวัน 20–29 พ.ย. 2569';
-    const lg=ds.querySelector('#dayt .leg');if(lg)lg.innerHTML='แท่งสีส้ม = สุดสัปดาห์ · แท่งสีเขียว = วันธรรมดา · ตัวเลขใหญ่ = Visitation (สัดส่วนจากเช็กอิน ปรับให้รวมเท่ายอดด้านบน) · ตัวเลขเล็ก = ยอดเช็กอินจริงของวันนั้น';lg&&(lg.dataset.ci=1);rdDayt();}
+    const lg=ds.querySelector('#dayt .leg');if(lg)lg.remove();lg&&(lg.dataset.ci=1);rdDayt();}
   try{const gs=$('grpsec');if(gs){gs.querySelectorAll('small').forEach(e=>{if(e.textContent.trim()==='ใกล้เป้า'){const p=e.previousSibling;if(p&&p.nodeName==='BR')p.remove();e.remove();}});
     gs.querySelectorAll('.st.g>.ic').forEach(e=>e.remove());
     gs.querySelectorAll('.pc').forEach(e=>{if(/ใกล้เป้า/.test(e.textContent)){const w=e.closest('.ax')||e;w.remove();}else if(/^✓/.test(e.textContent.trim()))e.textContent=e.textContent.replace(/^\s*✓\s*/,'');});}}catch(e){console.log('near',e);}
@@ -2726,7 +2726,7 @@ const TSOLO=SOLOTXT.concat([['ผู้ตอบ + คนที่มาด้�
 const TOPS=['visblock','econsec','grpsec','dailysec'];
 const topMsg=m=>m==='r'?`<b>แท็บผู้ตอบแบบสอบถาม</b> ตัวเลขจากแบบสอบถามนับเฉพาะผู้ตอบ ${nf(ORIG.length)} คน ไม่นับคนที่มาด้วย · ยอดจาก QR เช็กอิน โรงแรม และสลิป KORAT POINT เป็นข้อมูลจากแหล่งอื่น`
   :m==='k'?`<b>แท็บเทียบยอด 200,000 คน</b> ให้คนที่มารวม 200,000 คน (ขยาย × ${KF().toFixed(2)} · ประมาณ ไม่ใช่การนับจริง) · ข้อมูลรายคน (แผนลงทุน) และข้อมูลจริงจากแหล่งอื่น (โรงแรม QR สลิป) เทียบเป็น 200,000 คนไม่ได้ จึงไม่แสดง`:'';
-const dailyMsg=m=>m==='r'?`<b>แท็บผู้ตอบแบบสอบถาม</b> ยอดเช็กอินจริง นับเฉพาะคนที่สแกน QR เอง 1 คน = 1 คน ไม่นับคนที่มาด้วย`:'';
+const dailyMsg=m=>m==='r'?`<b>แท็บผู้ตอบแบบสอบถาม</b> ยอดเช็กอินจริง นับเฉพาะคนที่สแกน QR หรือ Link เช็กอินในไลน์เอง 1 คน = 1 คน ไม่นับคนที่มาด้วย`:'';
 const kMsg=()=>{const v=+window.__VTOT||0;return `<b>แท็บเทียบเป้า 200,000</b> ตัวเลขจริงชุดเดียวกับแท็บ “รวมคนที่มาด้วย”`+(v?` · Visitation รวม ${nf(v)} = ${(v/200000*100).toFixed(1)}% ของเป้า 200,000`:'');};
 function topDecor(){const m=window.__TOPM||'g';TOPS.forEach(id=>{const sec=document.getElementById(id);if(!sec)return;
   {const w=document.createTreeWalker(sec,NodeFilter.SHOW_TEXT);let t;while(t=w.nextNode()){if(t.parentElement&&t.parentElement.closest('.topm,script,style'))continue;if(t.__o!=null&&t.nodeValue===t.__sw)t.nodeValue=t.__o;if(m!=='r')continue;let v=t.nodeValue;const v0=v;TSOLO.forEach(([a,b2])=>{v=v.split(a).join(b2);});if(v!==v0){t.__o=v0;t.nodeValue=v;t.__sw=v;}}}/* NUENG 8 Dec: respondents wording swaps are undone on other tabs */

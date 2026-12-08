@@ -1751,7 +1751,7 @@ function kpFunnel(s){ // 3.4 membership funnel + system cross-check
   h+=`<div class="kpst">${K3.map(([k,t,,v,c])=>v?`<i title="${t} ${v}" style="flex:${Math.max(v,n*.015)};background:${c}"></i>`:'').join('')}</div><div class="kpax"><span>0</span><span>ผู้ตอบทั้งหมด ${n.toLocaleString('en-US')} คน (แอดไลน์แล้ว 100%)</span></div>`;
   h+=`<div class="tgrid c3" style="margin-top:12px">${K3.map(([k,t,sub,v,c,ic],i)=>`<div class="tt ${v?'':'z'}" style="--d:${(i*.08).toFixed(2)}s"><div class="ti" style="background:${c}">${SV(ic)}</div><div class="tl">${t}<div style="font-size:12px;color:var(--muted)">${sub}</div></div><div class="tv">${v.toLocaleString('en-US')}<small>คน · ${pct(v,n)}%</small></div></div>`).join('')}</div>`;
   /* NUENG 9 Dec: system numbers from the Korat Point file (1 Dec), not the per-respondent cross-check */
-  h+=`<div class="grp2" style="margin-top:16px">ตัวเลขจริงจากระบบ KORAT POINT (ณ 1 ธ.ค. 2569)</div><div class="stat3" style="margin-top:8px"><div><b>3,400</b><span>สมาชิก KORAT POINT ทั้งหมด (สมัครช่วงงาน 3,305)</span></div><div><b>2,848</b><span>สมาชิกที่สะสมแต้มแล้ว (ยังมีแต้มในระบบ)</span></div><div><b>2,803</b><span>สมาชิกที่เช็กอิน GPS ในงาน</span></div></div><div class="leg">3 ช่องด้านบน = สิ่งที่ผู้ตอบแบบสอบถามตอบเอง · แถวนี้ = ยอดทั้งระบบ KORAT POINT</div>`;
+  /* NUENG 9 Dec: Korat Point system row (3,400 / 2,848 / 2,803) removed */
   return `<div class="qc">${h}</div>`;
 }
 function impactCard(s){ // 2.2.3 — NUENG 8 Dec: show as 4 levels มาก/ปานกลาง/พอได้/ไม่มีผล + average score (old answers grouped, rule shown under the chart)

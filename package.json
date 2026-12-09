@@ -2,7 +2,7 @@
   "name": "loy-register",
   "private": true,
   "scripts": {
-    "build": "mkdir -p public/coupon public/orange public/return && cp src/form.html public/coupon/index.html && cp src/form.html public/orange/index.html && cp src/return.html public/return/index.html",
+    "build": "mkdir -p public/coupon public/orange public/return && cp src/form.html public/coupon/index.html && cp src/form.html public/orange/index.html && cp src/return.html public/return/index.html && mkdir -p public/admin && cp src/admin.html public/admin/index.html",
     "dev": "npm run build && wrangler dev",
     "db:local": "wrangler d1 migrations apply loy-register --local",
     "db:remote": "wrangler d1 migrations apply loy-register --remote",

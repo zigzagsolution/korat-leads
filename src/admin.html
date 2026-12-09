@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>หลังบ้าน ตลาดต้องชม</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:"Noto Sans Thai",sans-serif;background:#f3f5fa;color:#1d2438;font-size:14px}
+button,input,select{font:inherit}
+.hide{display:none!important}
+.top{background:linear-gradient(90deg,#0b1636,#1a2d6b);color:#fff;display:flex;align-items:center;gap:12px;padding:12px 24px;position:sticky;top:0;z-index:20}
+.top b{font-family:Prompt;font-size:18px;font-weight:700}
+.role{font-family:Prompt;font-size:12px;padding:2px 10px;border-radius:12px;background:#5fd4ff;color:#0b1636;white-space:nowrap}.role.st{background:#ffd27a}
+.top .sp{flex:1}.top .u{font-size:13px;opacity:.9}.top a{color:#fff;cursor:pointer;text-decoration:underline}
+.wrap{max-width:1240px;margin:0 auto;padding:18px 24px 40px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:8px 16px;border-radius:20px;background:#fff;border:1px solid #d9deea;font-family:Prompt;font-weight:500;color:#4a5370;cursor:pointer}
+.tab.on{background:#0e1c47;color:#fff;border-color:#0e1c47}
+.scope{background:#fff8e6;border:1px solid #ffd98a;color:#7a5200;border-radius:12px;padding:9px 14px;margin-bottom:14px;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.k{background:#fff;border-radius:14px;padding:14px 16px;border:1px solid #e3e7f0}
+.k span{color:#6b7390;font-size:13px}.k b{display:block;font-family:Prompt;font-size:28px;margin-top:2px;font-weight:700}.k i{font-style:normal;font-size:12px;color:#2a8a4a}
+.k.o b{color:#d8600a}.k.c b{color:#1a2d6b}.k.r b{color:#7a3fb0}.k.x b{color:#b0352a}.k.x i{color:#b0352a}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.box{background:#fff;border-radius:14px;border:1px solid #e3e7f0;padding:14px 16px;margin-bottom:14px}
+.box h3{font-family:Prompt;font-size:15px;margin-bottom:10px;font-weight:600}
+.bar{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px}
+.bar .n{width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar .t{flex:1;height:10px;background:#eef1f7;border-radius:6px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:#1a2d6b}.bar .t i.o{background:#ff8a1f}.bar .v{width:70px;text-align:right;font-weight:600}
+.f{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.f input,.f select{height:38px;border:1px solid #d3d9e6;border-radius:10px;padding:0 12px;background:#fff;max-width:100%}
+.f input[type=search]{flex:1;min-width:200px}
+.btn{height:38px;padding:0 16px;border-radius:10px;border:0;background:#0e1c47;color:#fff;font-family:Prompt;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn2{height:38px;padding:0 16px;border-radius:10px;border:1px solid #0e1c47;background:#fff;color:#0e1c47;font-family:Prompt;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn.red{background:#b0352a}.btn:disabled{opacity:.5}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;color:#6b7390;font-weight:500;padding:8px;border-bottom:1px solid #e3e7f0;white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid #f0f2f7;white-space:nowrap}
+tr.cl{cursor:pointer}tr.cl:hover td{background:#f7f9fd}tr.hd td{color:#9aa1b5;text-decoration:line-through}
+th.s{cursor:pointer;user-select:none}th.s:after{content:" ⇅";color:#b6bdd0;font-size:11px}
+th.s.up:after{content:" ▲";color:#0e1c47}th.s.dn:after{content:" ▼";color:#0e1c47}th.s.up,th.s.dn{color:#0e1c47;font-weight:600}
+td.n,th.n{text-align:right}
+.tag{display:inline-block;padding:1px 8px;border-radius:8px;font-size:12px;font-weight:600}
+.tA{background:#fff1e0;color:#c25400}.tC{background:#e6ecfb;color:#1a2d6b}.tO{background:#ffe9d2;color:#b54d00}.tR{background:#f1e8fb;color:#7a3fb0}.tG{background:#e3f5ea;color:#1f7a45}.tX{background:#eceef3;color:#6b7390}.tY{background:#fff3cf;color:#8a6200}
+.lnk{color:#1a5fd0;cursor:pointer}
+.pg{display:flex;justify-content:space-between;align-items:center;margin-top:10px;color:#6b7390;font-size:13px;gap:10px;flex-wrap:wrap}
+.pg select{height:32px;border:1px solid #d3d9e6;border-radius:8px;padding:0 8px;background:#fff}
+.pg button{border:0;background:none;color:#1a5fd0;cursor:pointer;padding:4px 6px}.pg button:disabled{color:#b6bdd0;cursor:default}
+.sw{display:inline-block;width:34px;height:20px;border-radius:10px;background:#2a9d5c;position:relative;vertical-align:middle;cursor:pointer;border:0}
+.sw i{position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}.sw.off{background:#c9cfdc}.sw.off i{right:auto;left:2px}.sw[disabled]{cursor:default;opacity:.8}
+.ov{position:fixed;inset:0;background:rgba(11,22,54,.35);z-index:30}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:#fff;box-shadow:-10px 0 40px rgba(0,0,0,.2);padding:22px 24px;z-index:31;overflow:auto}
+.drawer h3{font-family:Prompt;font-size:18px;font-weight:600}
+.kv{display:grid;grid-template-columns:130px 1fr;gap:8px 10px;margin:14px 0;font-size:14px}.kv span{color:#6b7390}.kv b{font-weight:600;word-break:break-all}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.imgs div{border:1px solid #e3e7f0;border-radius:10px;min-height:150px;display:flex;align-items:center;justify-content:center;color:#9aa1b5;background:#fafbfd;font-size:13px;overflow:hidden}
+.imgs img{max-width:100%;max-height:300px;display:block}
+.dlg{position:fixed;left:50%;top:60px;transform:translateX(-50%);background:#fff;border-radius:16px;width:min(540px,calc(100% - 24px));padding:22px 24px;box-shadow:0 20px 50px rgba(0,0,0,.25);z-index:31;max-height:calc(100vh - 80px);overflow:auto}
+.dlg h3{font-family:Prompt;font-size:18px;margin-bottom:8px;font-weight:600}
+.dlg label{display:block;font-size:13px;color:#6b7390;margin:10px 0 4px}
+.dlg input,.dlg select{width:100%;height:40px;border:1px solid #d3d9e6;border-radius:10px;padding:0 12px;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.note{background:#eef4ff;color:#23407a;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:14px}
+.warn{background:#fff7e8;color:#8a5a00;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:14px}
+.err{background:#fdecea;color:#9b2c22;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px}
+.act{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
+.code{font-family:monospace;font-size:20px;letter-spacing:2px;background:#f3f5fa;border-radius:10px;padding:10px 14px;margin-top:6px;user-select:all}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(#0b1636,#1a2d6b);padding:16px}
+.lc{background:#fff;border-radius:20px;width:400px;max-width:100%;padding:30px 30px 26px}
+.lc h2{font-family:Prompt;font-size:22px;margin:6px 0 4px}.lc p{color:#6b7390;font-size:13px}
+.lc input{width:100%;height:46px;border:1px solid #d3d9e6;border-radius:12px;padding:0 14px;margin-top:16px;text-transform:uppercase}
+.lc .btn{width:100%;height:46px;margin-top:12px;font-size:16px}
+.empty{color:#9aa1b5;text-align:center;padding:24px}
+.cards{display:none}
+.card{background:#fff;border:1px solid #e3e7f0;border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.card .r1{display:flex;justify-content:space-between;gap:8px;font-weight:600}.card .r2{color:#6b7390;font-size:12px;margin-top:3px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0e1c47;color:#fff;padding:10px 18px;border-radius:12px;z-index:40;font-size:14px}
+@media (max-width:760px){
+  .wrap{padding:14px}.top{padding:10px 14px;gap:8px}.top b{font-size:15px;white-space:nowrap}.top .u span{display:none}.role{font-size:11px;padding:2px 8px}
+  .kpis{grid-template-columns:1fr 1fr}.k b{font-size:24px}.grid{grid-template-columns:1fr}
+  .bar .n{width:130px}
+  .tw.mc{display:none}.cards{display:block}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(()=>{
+const $=(s,el=document)=>el.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=n=>Number(n||0).toLocaleString('th-TH');
+const TH=['','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const dTH=s=>{if(!s)return'';const[y,m,d]=s.slice(0,10).split('-');return `${+d} ${TH[+m]} ${(+y+543)%100}`};
+const thTime=iso=>{if(!iso)return'';const t=new Date(new Date(iso).getTime()+7*3600e3).toISOString();return{date:t.slice(0,10),hm:t.slice(11,16)}};
+const todayTH=()=>new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
+const FORM={coupon:{label:'รับคูปอง',tag:'tC',short:'คูปอง'},orange:{label:'รับส้ม',tag:'tO',short:'ส้ม'},return:{label:'ร้านค้าคืนคูปอง',tag:'tR',short:'คืนคูปอง'}};
+const REGION_SHORT={'ภาคเหนือ':'เหนือ','ภาคกลางและตะวันออก':'กลาง+ตะวันออก','ภาคตะวันออกเฉียงเหนือ':'อีสาน','ภาคใต้':'ใต้'};
+const REGIONS=Object.keys(REGION_SHORT);
+const ACTION={login:['เข้าสู่ระบบ','tX'],login_failed:['เข้าไม่สำเร็จ','tX'],export_csv:['ดาวน์โหลด CSV','tR'],view_entry:['ดูรายละเอียด','tY'],view_file:['ดูไฟล์','tY'],
+  hide:['ซ่อนรายการ','tC'],unhide:['เลิกซ่อน','tC'],market_edit:['แก้ตลาด','tC'],upsert:['นำเข้าตลาด','tC'],user_add:['เพิ่มผู้ใช้','tG'],user_edit:['แก้ผู้ใช้','tG'],
+  user_disable:['ปิดผู้ใช้','tG'],user_enable:['เปิดผู้ใช้','tG'],user_rekey:['ออกรหัสใหม่','tG']};
+
+let KEY=sessionStorage.getItem('ak')||'', USER=null, TAB='overview';
+const S={reg:{form:'coupon',q:'',region:'',market:'',date:todayTH(),remark:'',hidden:'0',sort:'time',dir:'desc',limit:25,page:1},
+  mk:{q:'',region:'',when:'',status:'',sort:'event_date',dir:'asc',limit:25,page:1},
+  log:{q:'',user:'',action:'',days:7,sort:'at',dir:'desc',limit:25,page:1},
+  ov:{date:todayTH(),region:'',market:''}};
+let MARKETS=null;
+
+async function api(path,opt={}){
+  const r=await fetch(path,{...opt,headers:{'x-admin-key':KEY,...(opt.body?{'content-type':'application/json'}:{}),...(opt.headers||{})}});
+  if(r.status===401){logout();throw new Error('auth')}
+  const ct=r.headers.get('content-type')||'';
+  if(!ct.includes('json')){if(!r.ok)throw new Error('ระบบขัดข้อง');return r}
+  const d=await r.json(); if(!d.ok)throw new Error(d.message||'ระบบขัดข้อง'); return d;
+}
+const qs=o=>new URLSearchParams(Object.entries(o).filter(([,v])=>v!==''&&v!=null)).toString();
+function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
+function logout(){sessionStorage.removeItem('ak');KEY='';USER=null;renderLogin()}
+
+// ---------- เข้าสู่ระบบ ----------
+function renderLogin(msg){
+  $('#app').innerHTML=`<div class="login"><form class="lc" id="lf"><span class="role">ตลาดต้องชม</span><h2>เข้าสู่หลังบ้าน</h2>
+  <p>ใช้รหัสที่แอดมินให้ รหัสของแต่ละคนไม่เหมือนกัน</p><input id="lk" autocomplete="off" placeholder="รหัสผู้ใช้ เช่น NTH-7K2Q-9MXA">
+  <button class="btn">เข้าสู่ระบบ</button>${msg?`<div class="err">${esc(msg)}</div>`:''}<p style="margin-top:14px">ระบบบันทึกการเข้าใช้ทุกครั้ง · ห้ามส่งต่อรหัสให้ผู้อื่น</p></form></div>`;
+  $('#lf').onsubmit=async e=>{e.preventDefault();const k=$('#lk').value.trim();if(!k)return;
+    const r=await fetch('/api/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:k})});
+    const d=await r.json().catch(()=>({}));
+    if(!d.ok)return renderLogin(d.message||'เข้าสู่ระบบไม่สำเร็จ');
+    KEY=k; sessionStorage.setItem('ak',KEY);USER=d.user;TAB='overview';shell()};
+  $('#lk').focus();
+}
+
+// ---------- โครงหน้า ----------
+const isAdmin=()=>USER&&USER.role==='admin';
+function shell(){
+  const tabs=[['overview','ภาพรวม'],['reg','รายการลงทะเบียน'],['markets','ตลาด']].concat(isAdmin()?[['users','ผู้ใช้'],['log','บันทึกการใช้งาน']]:[]);
+  $('#app').innerHTML=`<div class="top"><b>หลังบ้าน ตลาดต้องชม</b><span class="role ${isAdmin()?'':'st'}">${isAdmin()?'แอดมิน':'ทีมงาน · '+esc(USER.region)}</span><span class="sp"></span>
+  <span class="u"><span>${esc(USER.name)} · </span><a id="lo">ออกจากระบบ</a></span></div>
+  <div class="wrap"><div class="tabs" id="tabs">${tabs.map(([k,v])=>`<span class="tab ${k===TAB?'on':''}" data-t="${k}">${v}</span>`).join('')}</div>
+  ${isAdmin()?'':`<div class="scope">คุณเห็นเฉพาะข้อมูล <b>${esc(USER.region)}</b> · เบอร์โทรแสดงบางส่วน · ดาวน์โหลดและแก้ไขข้อมูลไม่ได้</div>`}
+  <div id="main"></div></div>`;
+  $('#lo').onclick=logout;
+  $('#tabs').onclick=e=>{const t=e.target.dataset.t;if(t){TAB=t;shell()}};
+  ({overview:viewOverview,reg:viewReg,markets:viewMarkets,users:viewUsers,log:viewLog})[TAB]().catch(err=>{if(err.message!=='auth')$('#main').innerHTML=`<div class="err">${esc(err.message)}</div>`});
+}
+async function loadMarkets(force){if(!MARKETS||force)MARKETS=(await api('/api/admin/market-list')).markets;return MARKETS}
+function regionSel(v,id){return isAdmin()?`<select id="${id}"><option value="">ทุกภาค</option>${REGIONS.map(r=>`<option ${r===v?'selected':''}>${r}</option>`).join('')}</select>`:''}
+function marketSel(v,id,region){const ms=(MARKETS||[]).filter(m=>!region||m.region===region);
+  return `<select id="${id}" style="max-width:260px"><option value="">${isAdmin()&&!region?'ทุกตลาด':'ทุกตลาดใน'+(region||USER.region||'')}</option>${ms.map(m=>`<option value="${esc(m.id)}" ${m.id===v?'selected':''}>${esc(m.id)} · ${esc(m.name)} (${dTH(m.event_date)})</option>`).join('')}</select>`}
+const kpi=(items)=>`<div class="kpis">${items.map(([a,b,i,c])=>`<div class="k ${c||''}"><span>${a}</span><b>${b}</b><i>${i||'&nbsp;'}</i></div>`).join('')}</div>`;
+function bars(list,o){const mx=Math.max(1,...list.map(x=>x[1]));return list.length?list.map(([n,v,lab])=>`<div class="bar"><span class="n" title="${esc(n)}">${esc(n)}</span><span class="t"><i class="${o?'o':''}" style="width:${v*100/mx}%"></i></span><span class="v">${lab??nf(v)}</span></div>`).join(''):'<div class="empty">ยังไม่มีข้อมูล</div>'}
+function pager(total,st,cb,unit='รายการ'){
+  const pages=Math.max(1,Math.ceil(total/st.limit)),a=total?(st.page-1)*st.limit+1:0,b=Math.min(total,st.page*st.limit);
+  const el=document.createElement('div');el.className='pg';
+  el.innerHTML=`<span>แสดง <select>${[25,50,100,500].map(n=>`<option ${n===st.limit?'selected':''}>${n}</option>`).join('')}</select> ${unit} · ${nf(a)}–${nf(b)} จาก ${nf(total)}</span>
+  <span><button data-p="${st.page-1}" ${st.page<=1?'disabled':''}>‹ ก่อนหน้า</button> หน้า ${st.page}/${pages} <button data-p="${st.page+1}" ${st.page>=pages?'disabled':''}>ถัดไป ›</button></span>`;
+  el.querySelector('select').onchange=e=>{st.limit=+e.target.value;st.page=1;cb()};
+  el.querySelectorAll('button').forEach(b=>b.onclick=()=>{st.page=+b.dataset.p;cb()});
+  return el;
+}
+function sortable(table,st,cb){table.querySelectorAll('th[data-s]').forEach(th=>{th.classList.add('s');if(th.dataset.s===st.sort)th.classList.add(st.dir==='asc'?'up':'dn');
+  th.onclick=()=>{if(st.sort===th.dataset.s)st.dir=st.dir==='asc'?'desc':'asc';else{st.sort=th.dataset.s;st.dir=th.dataset.d||'asc'}st.page=1;cb()}})}
+const debounce=(f,ms=350)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(...a),ms)}};
+
+// ---------- ภาพรวม ----------
+async function viewOverview(){
+  await loadMarkets();const st=S.ov;
+  const d=await api('/api/admin/stats?'+qs(st));
+  const F=d.forms,c=F.coupon,o=F.orange,r=F.return;
+  const regionLabel=isAdmin()?(st.region||'ทุกภาค'):USER.region;
+  $('#main').innerHTML=`<div class="f"><input type="date" id="od" value="${st.date}">${regionSel(st.region,'or')}${marketSel(st.market,'om',isAdmin()?st.region:USER.region)}
+  <span style="flex:1"></span>${isAdmin()?'<button class="btn" id="ocsv">ดาวน์โหลด CSV</button>':''}</div>
+  ${kpi([['ลงทะเบียนรับคูปอง',nf(c.day.n),`${dTH(d.date)} · รวม ${nf(c.all.n)}`,'c'],['ลงทะเบียนรับส้ม',nf(o.day.n),`${dTH(d.date)} · remark A ${nf(o.day.remark_a)} · รวม ${nf(o.all.n)}`,'o'],
+    ['ร้านค้าคืนคูปอง',nf(r.day.coupons),`ใบ · ${nf(r.day.shops)} ร้าน · ${nf(r.day.amount)} บาท`,'r'],['ตลาดที่จัดวันนี้',nf(d.markets_today.length),`${regionLabel} · จาก ${nf(d.markets_total)} ตลาด`,'']])}
+  <div class="grid">${d.by_region?`<div class="box"><h3>แยกตามภาค (${dTH(d.date)})</h3>${bars(d.by_region.map(x=>[x.region,x.coupon+x.orange,`${nf(x.coupon)} / ${nf(x.orange)}`]))}<p style="color:#9aa1b5;font-size:12px;margin-top:6px">ตัวเลข = คูปอง / ส้ม</p></div>`
+    :`<div class="box"><h3>ตลาดวันนี้ (ส้ม)</h3>${bars(d.markets_today.map(m=>[m.name,m.orange]),true)}</div>`}
+  <div class="box"><h3>ตลาดวันนี้ (คูปอง / ส้ม)</h3>${bars(d.markets_today.map(m=>[m.name,m.coupon+m.orange,`${nf(m.coupon)} / ${nf(m.orange)}`]))}</div></div>
+  <div class="box"><h3>รายการล่าสุด</h3><div id="rec"></div><p style="margin-top:8px"><a class="lnk" id="more">ดูรายการทั้งหมด ›</a></p></div>`;
+  const re=()=>{viewOverview().catch(()=>{})};
+  $('#od').onchange=e=>{st.date=e.target.value||todayTH();re()};
+  if($('#or'))$('#or').onchange=e=>{st.region=e.target.value;st.market='';re()};
+  $('#om').onchange=e=>{st.market=e.target.value;re()};
+  if($('#ocsv'))$('#ocsv').onclick=()=>{S.reg={...S.reg,date:st.date,region:st.region,market:st.market};TAB='reg';shell()};
+  $('#more').onclick=()=>{S.reg={...S.reg,date:st.date,region:st.region,market:st.market,page:1};TAB='reg';shell()};
+  // รายการล่าสุด: รวม 3 ฟอร์ม
+  const lists=await Promise.all(Object.keys(FORM).map(f=>api('/api/admin/list?'+qs({form:f,date:st.date,region:st.region,market:st.market,limit:25})).then(x=>x.rows)));
+  const rows=lists.flat().sort((a,b)=>b.created_at.localeCompare(a.created_at)).slice(0,10);
+  $('#rec').innerHTML=rows.length?regTable(rows,true):'<div class="empty">ยังไม่มีคนลงทะเบียนในวันที่เลือก</div>';
+  bindRows($('#rec'),rows);
+}
+
+// ---------- รายการลงทะเบียน ----------
+function regTable(rows,mixed){
+  const A=isAdmin(),f=mixed?null:S.reg.form;
+  const h=`<tr><th data-s="time" data-d="desc">เวลา</th>${mixed?'<th>ฟอร์ม</th>':''}<th data-s="code">รหัส</th><th data-s="name">${f==='return'?'ชื่อ / ร้าน':'ชื่อ-นามสกุล'}</th><th data-s="phone">เบอร์</th>
+   ${f==='return'?'<th data-s="count" class="n">คูปอง (ใบ)</th><th data-s="amount" class="n">ยอดเงิน</th>':''}<th data-s="market">ตลาด</th><th data-s="province">จังหวัด</th>
+   ${A&&(mixed||f==='orange')?'<th data-s="remark">remark</th>':''}${A&&f!=='return'?'<th>uid LINE</th>':''}<th>ลายเซ็น/รูป</th></tr>`;
+  const b=rows.map((r,i)=>{const t=thTime(r.created_at);return `<tr class="cl ${r.hidden?'hd':''}" data-i="${i}"><td>${t.date!==todayTH()?dTH(t.date)+' ':''}${t.hm}</td>${mixed?`<td><span class="tag ${FORM[r.form].tag}">${FORM[r.form].short}</span></td>`:''}
+    <td>${esc(r.ref_code)}</td><td>${esc(r.name)}${r.hidden?' <span class="tag tX">ซ่อน</span>':''}</td><td>${esc(r.phone)}</td>
+    ${f==='return'?`<td class="n">${nf(r.coupon_count)}</td><td class="n">${nf(r.amount)}</td>`:''}<td>${esc(r.market_name)}</td><td>${esc(r.province||'')}</td>
+    ${A&&(mixed||f==='orange')?`<td>${r.remark?'<span class="tag tA">'+esc(r.remark)+'</span>':'–'}</td>`:''}${A&&f!=='return'?`<td style="color:#6b7390">${r.line_uid?esc(r.line_uid.slice(0,10))+'…':'–'}</td>`:''}
+    <td><span class="lnk">ลายเซ็น</span>${r.has_photo?' · <span class="lnk">รูป</span>':''}</td></tr>`}).join('');
+  const cards=rows.map((r,i)=>{const t=thTime(r.created_at);return `<div class="card" data-i="${i}"><div class="r1"><span>${esc(r.name)} ${r.remark&&A?'<span class="tag tA">A</span>':''}</span><span class="tag ${FORM[r.form].tag}">${FORM[r.form].short}</span></div>
+    <div class="r2">${esc(r.ref_code)} · ${esc(r.phone)} · ${esc(r.market_name)} · ${t.hm}${r.form==='return'?` · ${nf(r.coupon_count)} ใบ ${nf(r.amount)} บ.`:''}</div></div>`}).join('');
+  return `<div class="tw mc"><table>${h}${b}</table></div><div class="cards">${cards}</div>`;
+}
+function bindRows(el,rows){el.querySelectorAll('[data-i]').forEach(x=>x.onclick=()=>openEntry(rows[+x.dataset.i]))}
+async function viewReg(){
+  await loadMarkets();const st=S.reg,A=isAdmin();
+  $('#main').innerHTML=`<div class="tabs" id="ft">${Object.entries(FORM).map(([k,v])=>`<span class="tab ${k===st.form?'on':''}" data-f="${k}">${v.label}</span>`).join('')}</div>
+  <div id="rk"></div><div class="box"><div class="f"><input type="search" id="rq" placeholder="ค้นหาชื่อ เบอร์ หรือรหัส${A?' / uid':''}" value="${esc(st.q)}">
+  ${regionSel(st.region,'rr')}${marketSel(st.market,'rm',A?st.region:USER.region)}<input type="date" id="rd" value="${st.date}" title="เว้นว่าง = ทุกวัน"><button class="btn2" id="rall" title="ดูทุกวัน">ทุกวัน</button>
+  ${A&&st.form==='orange'?`<select id="rrm"><option value="">ทุก remark</option><option value="A" ${st.remark==='A'?'selected':''}>remark A</option><option value="none" ${st.remark==='none'?'selected':''}>ไม่มี remark</option></select>`:''}
+  ${A?`<select id="rh"><option value="0" ${st.hidden==='0'?'selected':''}>ไม่แสดงที่ซ่อน</option><option value="all" ${st.hidden==='all'?'selected':''}>แสดงที่ซ่อนด้วย</option><option value="1" ${st.hidden==='1'?'selected':''}>เฉพาะที่ซ่อน</option></select>`:''}
+  <span style="flex:1"></span>${A?'<button class="btn" id="rcsv">ดาวน์โหลด CSV</button>':''}</div><div id="rt"></div></div>`;
+  $('#ft').onclick=e=>{const f=e.target.dataset.f;if(f){st.form=f;st.page=1;if(f!=='orange')st.remark='';if(st.sort==='remark'||st.sort==='count'||st.sort==='amount')st.sort='time';viewReg()}};
+  $('#rq').oninput=debounce(e=>{st.q=e.target.value.trim();st.page=1;loadReg()});
+  if($('#rr'))$('#rr').onchange=e=>{st.region=e.target.value;st.market='';st.page=1;viewReg()};
+  $('#rm').onchange=e=>{st.market=e.target.value;st.page=1;loadReg()};
+  $('#rd').onchange=e=>{st.date=e.target.value;st.page=1;loadReg()};
+  $('#rall').onclick=()=>{st.date='';$('#rd').value='';st.page=1;loadReg()};
+  if($('#rrm'))$('#rrm').onchange=e=>{st.remark=e.target.value;st.page=1;loadReg()};
+  if($('#rh'))$('#rh').onchange=e=>{st.hidden=e.target.value;st.page=1;loadReg()};
+  if($('#rcsv'))$('#rcsv').onclick=downloadCsv;
+  await loadReg();
+}
+async function loadReg(){
+  const st=S.reg,f=st.form;
+  const d=await api('/api/admin/list?'+qs({form:f,q:st.q,region:st.region,market:st.market,date:st.date,remark:st.remark,hidden:st.hidden,sort:st.sort,dir:st.dir,limit:st.limit,page:st.page}));
+  const s=d.summary,day=st.date?dTH(st.date):'ทุกวัน',last=s.last?thTime(s.last.created_at):null;
+  const avg=s.day.markets?Math.round(s.day.n/s.day.markets):0;
+  let items;
+  if(f==='return')items=[['คูปองที่คืน ('+day+')',nf(s.day.coupons),`ใบ · ${nf(s.day.n)} รายการ`,'r'],['ยอดเงิน',nf(s.day.amount),`บาท · รวมทุกวัน ${nf(s.all.amount)} บาท`,'o'],['ร้านค้า',nf(s.day.shops),`ร้าน (นับจากเบอร์) · ${nf(s.day.markets)} ตลาด`,'c'],['คูปองที่คืนทั้งหมด',nf(s.all.coupons),`ใบ · ${nf(s.all.n)} รายการ`,'']];
+  else items=[[`ลงทะเบียน${FORM[f].label} (${day})`,nf(s.day.n),`รวมทั้งหมด ${nf(s.all.n)} คน`,f==='orange'?'o':'c'],
+    ...(f==='orange'&&isAdmin()?[['remark A (LINE ซ้ำ)',nf(s.day.remark_a),s.day.n?Math.round(s.day.remark_a*100/s.day.n)+'% ของ'+(st.date?'วันที่เลือก':'ทั้งหมด'):'','r']]:[]),
+    ['ตลาดที่มีคนลง',nf(s.day.markets),avg?`เฉลี่ย ${nf(avg)} คน/ตลาด`:'','c'],['คนล่าสุด',last?last.hm:'–',last?esc(s.last.market_name)+(last.date!==todayTH()?' · '+dTH(last.date):''):'','']];
+  if(isAdmin())items.push(['ซ่อนไว้',nf(s.hidden),'ไม่นับในยอด','x']);
+  $('#rk').innerHTML=kpi(items);
+  const el=$('#rt');el.innerHTML=d.rows.length?regTable(d.rows.map(r=>({...r,form:f})),false):'<div class="empty">ไม่พบรายการ</div>';
+  if(d.rows.length){sortable(el.querySelector('table'),st,loadReg);bindRows(el,d.rows.map(r=>({...r,form:f})))}
+  el.appendChild(pager(d.total,st,loadReg));
+}
+async function downloadCsv(){
+  const st=S.reg;try{const r=await api('/api/admin/export?'+qs({form:st.form,q:st.q,region:st.region,market:st.market,date:st.date,remark:st.remark,hidden:st.hidden}));
+  const b=await r.blob(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`${st.form}-${st.date||'ทุกวัน'}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}catch(e){if(e.message!=='auth')toast(e.message)}
+}
+async function openEntry(row){
+  const d=await api('/api/admin/entry?'+qs({form:row.form,id:row.id})).catch(e=>{toast(e.message);return null});if(!d)return;
+  const e=d.entry,A=isAdmin(),t=thTime(e.created_at);
+  const ov=document.createElement('div');ov.className='ov';const dr=document.createElement('div');dr.className='drawer';
+  const close=()=>{ov.remove();dr.remove();dr.querySelectorAll('img').forEach(i=>URL.revokeObjectURL(i.src))};ov.onclick=close;
+  dr.innerHTML=`<h3>${esc(e.name)} ${e.remark&&A?'<span class="tag tA">'+esc(e.remark)+'</span>':''} ${e.hidden?'<span class="tag tX">ซ่อนไว้</span>':''}</h3>
+  <p style="color:#6b7390;margin-top:2px">${FORM[e.form].label} · ${esc(e.ref_code)}</p>
+  <div class="kv"><span>ตลาด</span><b>${esc(e.market_name)}</b><span>จังหวัด / ภาค</span><b>${esc(e.province||'')} · ${esc(e.region||'')}</b>
+  <span>เบอร์โทร</span><b>${esc(e.phone)}</b><span>เวลา</span><b>${dTH(t.date)} ${t.hm} น.</b>
+  ${e.form==='return'?`<span>จำนวนคูปอง</span><b>${nf(e.coupon_count)} ใบ (ใบละ ${nf(e.coupon_value)} บาท)</b><span>ยอดเงิน</span><b>${nf(e.amount)} บาท</b>`:''}
+  ${A&&e.form!=='return'?`<span>uid ที่บันทึก</span><b style="font-weight:500">${esc(e.line_uid||'–')}${e.remark==='A'?' (จำลอง)':''}</b>${e.form==='orange'?`<span>uid LINE จริง</span><b style="font-weight:500">${esc(e.real_line_uid||'–')}${e.real_uid_count>1?` (ลงไว้ ${e.real_uid_count} รายการ)`:''}</b>`:''}${e.line_name?`<span>ชื่อใน LINE</span><b style="font-weight:500">${esc(e.line_name)}</b>`:''}`:''}</div>
+  <div class="imgs"><div id="isig">กำลังโหลดลายเซ็น…</div>${e.has_photo?'<div id="iph">กำลังโหลดรูป…</div>':''}</div>
+  ${e.remark==='A'&&A?'<div class="note">remark A = LINE นี้เคยลงทะเบียนรับส้มแล้ว ระบบบันทึก uid จำลองแทน</div>':''}
+  <div class="act">${A?`<button class="btn2" id="hb">${e.hidden?'เลิกซ่อน':'ซ่อนรายการนี้'}</button>`:''}<button class="btn" id="cb">ปิด</button></div>`;
+  document.body.append(ov,dr);dr.querySelector('#cb').onclick=close;
+  const img=async(kind,id)=>{try{const r=await api('/api/admin/entry-file?'+qs({form:e.form,id:e.id,kind}));const u=URL.createObjectURL(await r.blob());dr.querySelector('#'+id).innerHTML=`<img src="${u}" alt="">`}catch(x){dr.querySelector('#'+id).textContent='โหลดไม่สำเร็จ'}};
+  img('sig','isig');if(e.has_photo)img('photo','iph');
+  if(A)dr.querySelector('#hb').onclick=async()=>{
+    if(!e.hidden&&!confirm('ซ่อนรายการ '+e.ref_code+'? (ไม่ลบข้อมูล และเลิกซ่อนได้)'))return;
+    await api('/api/admin/hide',{method:'POST',body:JSON.stringify({form:e.form,id:e.id,hidden:!e.hidden})});toast(e.hidden?'เลิกซ่อนแล้ว':'ซ่อนแล้ว');close();
+    ({overview:viewOverview,reg:loadReg})[TAB]?.()};
+}
+
+// ---------- ตลาด ----------
+async function viewMarkets(){
+  const all=await loadMarkets(true),st=S.mk,A=isAdmin(),today=todayTH();
+  const end=m=>m.end_date||m.event_date;
+  const scoped=all.filter(m=>!A||!st.region||m.region===st.region);
+  const isToday=m=>today>=m.event_date&&today<=end(m),done=m=>end(m)<today,up=m=>m.event_date>today;
+  const regs=r=>REGIONS.map(x=>[REGION_SHORT[x],scoped.filter(m=>m.region===x&&r(m)).length]).filter(x=>x[1]).map(x=>x.join(' ')).join(' · ');
+  const nextUp=scoped.filter(up).map(m=>m.event_date).sort();
+  const maxDate=scoped.map(end).sort().pop();
+  const doneSum=scoped.filter(done).reduce((a,m)=>a+m.coupon+m.orange,0);
+  const closed=scoped.filter(m=>!m.active);
+  $('#main').innerHTML=kpi([[A?'ตลาดทั้งหมด':'ตลาดใน'+USER.region,nf(scoped.length),A?regs(()=>true):'', 'c'],['จัดวันนี้',nf(scoped.filter(isToday).length),regs(isToday)||dTH(today),'o'],
+    ['จัดไปแล้ว',nf(scoped.filter(done).length),`ลงทะเบียนรวม ${nf(doneSum)} คน`,'r'],['รอจัด',nf(nextUp.length),maxDate?'ถึง '+dTH(maxDate):'',''],
+    ...(A?[['ปิดรับลงทะเบียน',nf(closed.length),closed.slice(0,3).map(m=>m.id).join(', ')||'–','x']]:[])])
+  +`<div class="box"><div class="f"><input type="search" id="mq" placeholder="ค้นหาชื่อตลาด จังหวัด หรือรหัส" value="${esc(st.q)}">${regionSel(st.region,'mr')}
+  <select id="mw"><option value="">ทุกวัน</option><option value="today" ${st.when==='today'?'selected':''}>จัดวันนี้</option><option value="up" ${st.when==='up'?'selected':''}>รอจัด</option><option value="done" ${st.when==='done'?'selected':''}>จัดไปแล้ว</option></select>
+  ${A?`<select id="ms"><option value="">ทุกสถานะ</option><option value="1" ${st.status==='1'?'selected':''}>เปิดรับ</option><option value="0" ${st.status==='0'?'selected':''}>ปิดรับ</option></select>`:''}
+  <span style="flex:1"></span>${A?'<button class="btn2" id="mimp">นำเข้าจาก Excel</button><button class="btn" id="madd">+ เพิ่มตลาด</button>':''}</div><div id="mt"></div></div>`;
+  const draw=()=>{
+    let rows=scoped.filter(m=>{const s=st.q.toLowerCase();return(!s||(m.name+' '+m.province+' '+m.id).toLowerCase().includes(s))&&(!st.when||(st.when==='today'?isToday(m):st.when==='up'?up(m):done(m)))&&(!st.status||String(m.active)===st.status)});
+    const k=st.sort,dir=st.dir==='asc'?1:-1;rows.sort((a,b)=>{const x=a[k],y=b[k];return(typeof x==='number'?x-y:String(x??'').localeCompare(String(y??''),'th'))*dir||a.event_date.localeCompare(b.event_date)});
+    const total=rows.length;rows=rows.slice((st.page-1)*st.limit,st.page*st.limit);
+    const el=$('#mt');el.innerHTML=total?`<div class="tw"><table><tr><th data-s="id">รหัส</th><th data-s="name">ชื่อตลาด</th><th data-s="province">จังหวัด</th><th data-s="region">ภาค</th><th data-s="event_date">วันที่จัด</th>
+      <th data-s="coupon" data-d="desc" class="n">คูปอง</th><th data-s="orange" data-d="desc" class="n">ส้ม</th><th data-s="returned" data-d="desc" class="n">คืนคูปอง (ใบ)</th><th>${A?'เปิดรับลงทะเบียน':'สถานะ'}</th>${A?'<th></th>':''}</tr>
+      ${rows.map(m=>`<tr><td>${esc(m.id)}</td><td><b>${esc(m.name)}</b></td><td>${esc(m.province)}</td><td>${esc(REGION_SHORT[m.region]||m.region||'–')}</td><td>${dTH(m.event_date)}${m.end_date?' – '+dTH(m.end_date):''}</td>
+      <td class="n">${nf(m.coupon)}</td><td class="n">${nf(m.orange)}</td><td class="n">${nf(m.returned)}</td>
+      <td>${A?`<button class="sw ${m.active?'':'off'}" data-a="${esc(m.id)}"><i></i></button> ${m.active?'เปิด':'ปิด'}`:`<span class="tag ${isToday(m)?'tG':done(m)?'tX':'tY'}">${isToday(m)?'วันนี้':done(m)?'จัดแล้ว':'รอจัด'}</span>`}</td>
+      ${A?`<td><a class="lnk" data-e="${esc(m.id)}">แก้ไข</a></td>`:''}</tr>`).join('')}</table></div>`:'<div class="empty">ไม่พบตลาด</div>';
+    if(total)sortable(el.querySelector('table'),st,draw);el.appendChild(pager(total,st,draw,'ตลาด'));
+    el.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const m=all.find(x=>x.id===b.dataset.a);
+      if(!confirm(`${m.active?'ปิด':'เปิด'}รับลงทะเบียน ${m.id} ${m.name}?`))return;await api('/api/admin/market-active',{method:'POST',body:JSON.stringify({id:m.id,active:!m.active})});toast('บันทึกแล้ว');viewMarkets()});
+    el.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>marketDlg(all.find(x=>x.id===b.dataset.e)));
+  };
+  $('#mq').oninput=debounce(e=>{st.q=e.target.value.trim();st.page=1;draw()},200);
+  if($('#mr'))$('#mr').onchange=e=>{st.region=e.target.value;st.page=1;viewMarkets()};
+  $('#mw').onchange=e=>{st.when=e.target.value;st.page=1;draw()};
+  if($('#ms'))$('#ms').onchange=e=>{st.status=e.target.value;st.page=1;draw()};
+  if($('#madd'))$('#madd').onclick=()=>marketDlg(null);
+  if($('#mimp'))$('#mimp').onclick=importDlg;
+  draw();
+}
+function dlg(html){const ov=document.createElement('div');ov.className='ov';const d=document.createElement('div');d.className='dlg';d.innerHTML=html;document.body.append(ov,d);const close=()=>{ov.remove();d.remove()};ov.onclick=close;return{d,close}}
+function marketDlg(m){
+  const used=m?m.coupon+m.orange+m.returned:0;
+  const {d,close}=dlg(`<h3>${m?'แก้ไขตลาด · '+esc(m.id):'เพิ่มตลาด'}</h3>
+  <label>ชื่อตลาด</label><input id="xn" value="${esc(m?.name||'')}">
+  <div class="two"><div><label>จังหวัด</label><input id="xp" value="${esc(m?.province||'')}"></div><div><label>รหัส</label><input id="xi" value="${esc(m?.id||'')}" ${m?'disabled':''} placeholder="เช่น NY76"></div></div>
+  <div class="two"><div><label>ภาค</label><select id="xr"><option value="">– เลือกภาค –</option>${REGIONS.map(r=>`<option ${m?.region===r?'selected':''}>${r}</option>`).join('')}</select></div><div></div></div>
+  <div class="two"><div><label>วันเริ่ม</label><input type="date" id="xd" value="${m?.event_date||''}"></div><div><label>วันสิ้นสุด (ถ้าจัดหลายวัน)</label><input type="date" id="xe" value="${m?.end_date||''}"></div></div>
+  <label style="display:flex;align-items:center;gap:8px;color:#1d2438;font-size:14px;margin-top:14px"><input type="checkbox" id="xa" style="width:auto;height:auto" ${!m||m.active?'checked':''}> เปิดรับลงทะเบียน</label>
+  ${used?`<div class="warn">ตลาดนี้มีรายการลงทะเบียนแล้ว ${nf(used)} รายการ ถ้าแก้ชื่อ รายการเดิมยังเก็บชื่อเก่าไว้ · ลบตลาดไม่ได้ ใช้ปิดรับแทน</div>`:''}
+  <div id="xerr"></div><div class="act"><button class="btn2" id="xc">ยกเลิก</button><button class="btn" id="xs">บันทึก</button></div>`);
+  d.querySelector('#xc').onclick=close;
+  d.querySelector('#xs').onclick=async()=>{const v=id=>d.querySelector(id).value.trim();
+    const body=[{id:m?m.id:v('#xi').toUpperCase(),name:v('#xn'),province:v('#xp'),region:v('#xr'),event_date:v('#xd'),end_date:v('#xe')||null,active:d.querySelector('#xa').checked?1:0}];
+    if(!m&&MARKETS.some(x=>x.id===body[0].id)){d.querySelector('#xerr').innerHTML='<div class="err">รหัสนี้มีอยู่แล้ว</div>';return}
+    try{await api('/api/admin/market-save',{method:'POST',body:JSON.stringify(body)});close();toast('บันทึกแล้ว');viewMarkets()}catch(e){d.querySelector('#xerr').innerHTML=`<div class="err">${esc(e.message)}</div>`}};
+}
+// นำเข้าจาก Excel/CSV: คอลัมน์ รหัส, ชื่อตลาด, จังหวัด, ภาค, วันที่, วันสิ้นสุด (ถ้ามี)
+function importDlg(){
+  const {d,close}=dlg(`<h3>นำเข้าตลาดจาก Excel</h3><p style="color:#6b7390;font-size:13px">ไฟล์ .xlsx หรือ .csv แถวแรกเป็นหัวตาราง: <b>รหัส, ชื่อตลาด, จังหวัด, ภาค, วันที่, วันสิ้นสุด</b> (วันสิ้นสุดเว้นว่างได้) · รหัสที่มีอยู่แล้วจะถูกแก้ตามไฟล์</p>
+  <p style="margin-top:8px"><a class="lnk" id="tpl">ดาวน์โหลดไฟล์ตัวอย่าง (รายชื่อตลาดปัจจุบัน)</a></p>
+  <label>เลือกไฟล์</label><input type="file" id="xf" accept=".xlsx,.xls,.csv"><div id="xpv"></div>
+  <div class="act"><button class="btn2" id="xc">ยกเลิก</button><button class="btn" id="xs" disabled>นำเข้า</button></div>`);
+  let rows=[];d.querySelector('#xc').onclick=close;
+  d.querySelector('#tpl').onclick=()=>{const head='รหัส,ชื่อตลาด,จังหวัด,ภาค,วันที่,วันสิ้นสุด';
+    const lines=MARKETS.map(m=>[m.id,m.name,m.province,m.region||'',m.event_date,m.end_date||''].map(x=>/[",\n]/.test(x)?'"'+x.replace(/"/g,'""')+'"':x).join(','));
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+[head,...lines].join('\n')],{type:'text/csv'}));a.download='markets.csv';a.click()};
+  d.querySelector('#xf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const pv=d.querySelector('#xpv');pv.innerHTML='<p style="margin-top:10px">กำลังอ่านไฟล์…</p>';
+    try{
+      if(!window.XLSX)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js';s.onload=ok;s.onerror=()=>no(new Error('โหลดตัวอ่าน Excel ไม่ได้'));document.head.appendChild(s)});
+      const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true});const raw=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:'',raw:true});
+      const pick=(r,...ks)=>{for(const k of Object.keys(r)){const kk=k.trim().toLowerCase();if(ks.includes(kk))return r[k]}return''};
+      const dt=v=>{if(v instanceof Date){const t=new Date(v.getTime()-v.getTimezoneOffset()*6e4);return t.toISOString().slice(0,10)}v=String(v).trim();if(!v)return'';
+        let m=v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return `${+m[1]>2400?m[1]-543:m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+        m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);if(m){let y=+m[3];if(y<100)y+=y>50?1957:2000;if(y>2400)y-=543;return `${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}return v};
+      rows=raw.map(r=>({id:String(pick(r,'รหัส','id')).trim().toUpperCase(),name:String(pick(r,'ชื่อตลาด','ชื่อ','name')).trim(),province:String(pick(r,'จังหวัด','province')).trim(),
+        region:String(pick(r,'ภาค','region')).trim(),event_date:dt(pick(r,'วันที่','วันเริ่ม','event_date')),end_date:dt(pick(r,'วันสิ้นสุด','end_date'))||null})).filter(r=>r.id||r.name);
+      const bad=rows.filter(r=>!r.id||!r.name||!r.province||!/^\d{4}-\d{2}-\d{2}$/.test(r.event_date)||(r.region&&!REGIONS.includes(r.region)));
+      const nw=rows.filter(r=>!MARKETS.some(m=>m.id===r.id)).length;
+      pv.innerHTML=`<div class="${bad.length?'err':'note'}">อ่านได้ ${rows.length} แถว · ตลาดใหม่ ${nw} · แก้ของเดิม ${rows.length-nw}${bad.length?`<br>มี ${bad.length} แถวที่ข้อมูลไม่ครบหรือรูปแบบผิด เช่น ${esc(bad.slice(0,3).map(r=>r.id||r.name).join(', '))} · แก้ไฟล์แล้วเลือกใหม่`:''}</div>`;
+      d.querySelector('#xs').disabled=!!bad.length||!rows.length;
+    }catch(err){pv.innerHTML=`<div class="err">${esc(err.message)}</div>`}};
+  d.querySelector('#xs').onclick=async()=>{try{const r=await api('/api/admin/market-save',{method:'POST',body:JSON.stringify(rows)});close();toast(`นำเข้าแล้ว ${r.saved} ตลาด`);viewMarkets()}catch(e){d.querySelector('#xpv').innerHTML=`<div class="err">${esc(e.message)}</div>`}};
+}
+
+// ---------- ผู้ใช้ ----------
+async function viewUsers(){
+  const d=await api('/api/admin/users'),U=d.users,today=todayTH();
+  const act=U.filter(u=>u.active),staff=act.filter(u=>u.role==='staff');
+  const loggedToday=act.filter(u=>u.last_login&&thTime(u.last_login.replace(' ','T')+'Z').date===today).length;
+  const never=act.filter(u=>!u.last_login);
+  const missing=REGIONS.filter(r=>!staff.some(u=>u.region===r));
+  $('#main').innerHTML=kpi([['ผู้ใช้ทั้งหมด',nf(U.length),`ใช้งาน ${act.length} · ปิดแล้ว ${U.length-act.length}`,'c'],['แอดมิน',nf(act.filter(u=>u.role==='admin').length),'ทุกภาค','r'],
+    ['ทีมงาน',nf(staff.length),REGIONS.map(r=>[REGION_SHORT[r],staff.filter(u=>u.region===r).length]).filter(x=>x[1]).map(x=>x.join(' ')).join(' · ')||'ยังไม่มี','o'],
+    ['เข้าใช้วันนี้',nf(loggedToday),`จาก ${act.length} คน`,''],[never.length?'ยังไม่เคยเข้า':'ภาคที่ยังไม่มีทีมงาน',nf(never.length||missing.length),never.length?never.slice(0,2).map(u=>esc(u.name)).join(', '):missing.map(r=>REGION_SHORT[r]).join(', ')||'ครบทุกภาค','x']])
+  +`<div class="box"><div class="f"><span style="flex:1;color:#6b7390;font-size:13px">รหัสจะแสดงครั้งเดียวตอนสร้างหรือออกรหัสใหม่ ระบบไม่เก็บรหัสจริงไว้</span><button class="btn" id="uadd">+ เพิ่มผู้ใช้</button></div>
+  ${U.length?`<div class="tw"><table><tr><th>ชื่อ</th><th>ระดับ</th><th>ภาคที่ดูได้</th><th>เข้าใช้ล่าสุด</th><th>สถานะ</th><th></th></tr>
+  ${U.map(u=>{const t=u.last_login?thTime(u.last_login.replace(' ','T')+'Z'):null;return `<tr><td><b>${esc(u.name)}</b></td><td><span class="tag ${u.role==='admin'?'tC':'tY'}">${u.role==='admin'?'แอดมิน':'ทีมงาน'}</span></td>
+  <td>${u.role==='admin'?'ทุกภาค':esc(u.region)}</td><td>${t?(t.date===today?'วันนี้ ':dTH(t.date)+' ')+t.hm:'ยังไม่เคยเข้า'}</td>
+  <td><button class="sw ${u.active?'':'off'}" data-a="${u.id}" ${u.id===USER.id?'disabled':''}><i></i></button> ${u.active?'ใช้งาน':'ปิดแล้ว'}</td>
+  <td><a class="lnk" data-e="${u.id}">แก้ไข</a> · <a class="lnk" data-k="${u.id}">ออกรหัสใหม่</a></td></tr>`}).join('')}</table></div>`:'<div class="empty">ยังไม่มีผู้ใช้ · กด "+ เพิ่มผู้ใช้" เพื่อสร้างรหัสให้ทีมงาน</div>'}</div>`;
+  $('#uadd').onclick=()=>userDlg(null);
+  document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>userDlg(U.find(u=>u.id==b.dataset.e)));
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const u=U.find(x=>x.id==b.dataset.a);if(!confirm(`${u.active?'ปิด':'เปิด'}การใช้งานของ ${u.name}?`))return;
+    try{await api('/api/admin/user-update',{method:'POST',body:JSON.stringify({id:u.id,active:!u.active})});viewUsers()}catch(e){toast(e.message)}});
+  document.querySelectorAll('[data-k]').forEach(b=>b.onclick=async()=>{const u=U.find(x=>x.id==b.dataset.k);if(!confirm(`ออกรหัสใหม่ให้ ${u.name}? รหัสเดิมจะใช้ไม่ได้ทันที`))return;
+    const r=await api('/api/admin/user-rekey',{method:'POST',body:JSON.stringify({id:u.id})});showKey(u.name,r.key)});
+}
+function showKey(name,key){const {d,close}=dlg(`<h3>รหัสของ ${esc(name)}</h3><label>รหัสเข้าใช้ (แสดงครั้งเดียว คัดลอกเก็บไว้ก่อนปิด)</label><div class="code">${esc(key)}</div>
+  <div class="note">ส่งรหัสให้เจ้าของทางช่องทางส่วนตัว เข้าใช้ที่ ${esc(location.origin)}/admin/</div><div class="act"><button class="btn2" id="kc">คัดลอกรหัส</button><button class="btn" id="kx">ปิด</button></div>`);
+  d.querySelector('#kc').onclick=()=>{navigator.clipboard?.writeText(key);toast('คัดลอกแล้ว')};d.querySelector('#kx').onclick=()=>{close();viewUsers()}}
+function userDlg(u){
+  const {d,close}=dlg(`<h3>${u?'แก้ไขผู้ใช้':'เพิ่มผู้ใช้'}</h3><label>ชื่อที่แสดง</label><input id="un" value="${esc(u?.name||'')}" placeholder="เช่น ทีมเหนือ · ต้น">
+  <div class="two"><div><label>ระดับ</label><select id="ur"><option value="staff" ${u?.role!=='admin'?'selected':''}>ทีมงาน</option><option value="admin" ${u?.role==='admin'?'selected':''}>แอดมิน</option></select></div>
+  <div><label>ภาคที่ดูได้</label><select id="ug">${REGIONS.map(r=>`<option ${u?.region===r?'selected':''}>${r}</option>`).join('')}</select></div></div>
+  <div class="note" id="uno"></div><div id="uerr"></div><div class="act"><button class="btn2" id="uc">ยกเลิก</button><button class="btn" id="us">${u?'บันทึก':'บันทึกและสร้างรหัส'}</button></div>`);
+  const sync=()=>{const a=d.querySelector('#ur').value==='admin';d.querySelector('#ug').disabled=a;
+    d.querySelector('#uno').textContent=a?'แอดมินเห็นทุกภาค เบอร์เต็ม uid โหลด CSV แก้ตลาด ซ่อนรายการ และจัดการผู้ใช้ได้':`ทีมงานเห็นเฉพาะตลาดใน${d.querySelector('#ug').value} · เบอร์โทรแสดงบางส่วน · โหลด CSV และแก้ข้อมูลไม่ได้`};
+  d.querySelector('#ur').onchange=sync;d.querySelector('#ug').onchange=sync;sync();d.querySelector('#uc').onclick=close;
+  d.querySelector('#us').onclick=async()=>{const body={name:d.querySelector('#un').value.trim(),role:d.querySelector('#ur').value,region:d.querySelector('#ug').value};
+    try{if(u){await api('/api/admin/user-update',{method:'POST',body:JSON.stringify({id:u.id,...body})});close();toast('บันทึกแล้ว');viewUsers()}
+      else{const r=await api('/api/admin/users',{method:'POST',body:JSON.stringify(body)});close();showKey(body.name,r.key)}}catch(e){d.querySelector('#uerr').innerHTML=`<div class="err">${esc(e.message)}</div>`}};
+}
+
+// ---------- บันทึกการใช้งาน ----------
+async function viewLog(){
+  const st=S.log;
+  $('#main').innerHTML=`<div id="lk"></div><div class="box"><div class="f"><input type="search" id="lq" placeholder="ค้นหารายละเอียด" value="${esc(st.q)}"><select id="lu"><option value="">ทุกคน</option></select>
+  <select id="la"><option value="">ทุกการกระทำ</option><option value="login">เข้าสู่ระบบ</option><option value="login_failed">เข้าไม่สำเร็จ</option><option value="export">ดาวน์โหลด CSV</option><option value="edit">แก้ตลาด / ซ่อนรายการ</option><option value="view">ดูรายละเอียด</option><option value="users">จัดการผู้ใช้</option></select>
+  <select id="ld"><option value="1">วันนี้</option><option value="7">7 วันล่าสุด</option><option value="30">30 วันล่าสุด</option><option value="365">ทั้งหมด</option></select></div><div id="lt"></div></div>`;
+  $('#la').value=st.action;$('#ld').value=st.days;
+  $('#lq').oninput=debounce(e=>{st.q=e.target.value.trim();st.page=1;loadLog()});
+  $('#lu').onchange=e=>{st.user=e.target.value;st.page=1;loadLog()};$('#la').onchange=e=>{st.action=e.target.value;st.page=1;loadLog()};$('#ld').onchange=e=>{st.days=+e.target.value;st.page=1;loadLog()};
+  await loadLog();
+}
+async function loadLog(){
+  const st=S.log,d=await api('/api/admin/log?'+qs(st)),s=d.summary;
+  $('#lk').innerHTML=kpi([['กิจกรรมวันนี้',nf(s.n),`ช่วงที่เลือก ${nf(d.total)} รายการ`,'c'],['เข้าสู่ระบบ',nf(s.logins),`${nf(s.login_users)} คน`,''],['ดาวน์โหลด CSV',nf(s.exports),'โดยแอดมินเท่านั้น','r'],['แก้ตลาด / ซ่อนรายการ',nf(s.edits),'วันนี้','o'],['เข้าไม่สำเร็จ',nf(s.failed),'รหัสผิด','x']]);
+  const lu=$('#lu');if(lu.options.length===1){d.actors.forEach(a=>lu.add(new Option(a,a)));lu.value=st.user}
+  const el=$('#lt');el.innerHTML=d.rows.length?`<div class="tw"><table><tr><th data-s="at" data-d="desc">เวลา</th><th data-s="actor">ผู้ใช้</th><th data-s="action">การกระทำ</th><th>รายละเอียด</th></tr>
+  ${d.rows.map(r=>{const t=thTime(r.at.replace(' ','T')+'Z'),a=ACTION[r.action]||[r.action,'tX'];return `<tr><td>${dTH(t.date)} ${t.hm}</td><td><b>${esc(r.actor||'–')}</b></td><td><span class="tag ${a[1]}">${a[0]}</span></td><td>${esc(r.detail||'–')}</td></tr>`}).join('')}</table></div>`:'<div class="empty">ไม่มีรายการ</div>';
+  if(d.rows.length)sortable(el.querySelector('table'),st,loadLog);el.appendChild(pager(d.total,st,loadLog));
+}
+
+// ---------- เริ่ม ----------
+(async()=>{if(!KEY)return renderLogin();try{USER=(await api('/api/admin/me')).user;shell()}catch(e){if(e.message!=='auth')renderLogin(e.message)}})();
+})();
+</script>
+</body>
+</html>

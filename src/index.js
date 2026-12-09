@@ -3,6 +3,8 @@
 // ห้ามซ้ำ: ชื่อ-สกุล และ LINE uid (ภายในตารางของฟอร์มนั้น) · เบอร์ซ้ำได้
 // ยกเว้นฟอร์มส้ม: LINE เดิมลงให้คนอื่นได้ ครั้งที่ 2 ขึ้นไปบันทึก uid จำลองจาก mock_line_uid + remark A
 
+import { authUser, adminRoutes, login as adminLogin } from './admin.js';
+
 const FORMS = {
   coupon: { table: 'reg_coupon', prefix: 'LK', photo: false },
   orange: { table: 'reg_orange', prefix: 'OR', photo: true },
@@ -394,8 +396,14 @@ export default {
       if (p === '/api/register/return' && req.method === 'POST') return await registerReturn(req, env);
       if ((m = p.match(/^\/api\/register\/(coupon|orange)$/)) && req.method === 'POST') return await register(req, env, m[1]);
       if ((m = p.match(/^\/api\/register\/(coupon|orange)\/me$/)) && req.method === 'POST') return await me(req, env, m[1]);
+      if (p === '/api/admin/login' && req.method === 'POST') return await adminLogin(req, env);
       if (p.startsWith('/api/admin/')) {
-        if (!isAdmin(req, env, url)) return fail(401, 'unauthorized', 'unauthorized');
+        const user = await authUser(req, env, url);
+        if (!user) return fail(401, 'unauthorized', 'กรุณาเข้าสู่ระบบใหม่');
+        const r = await adminRoutes(req, env, url, user);
+        if (r) return r;
+        // เส้นทางเดิม (CSV/ไฟล์/ตลาด) ใช้ได้เฉพาะแอดมิน
+        if (user.role !== 'admin') return fail(403, 'forbidden', 'สิทธิ์ของคุณทำรายการนี้ไม่ได้');
         if ((m = p.match(/^\/api\/admin\/(coupon|orange)\.csv$/))) return await exportCsv(env, m[1], url);
         if (p === '/api/admin/return.csv') return await exportReturnCsv(env, url);
         if (p === '/api/admin/file') return await adminFile(env, url);

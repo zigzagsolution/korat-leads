@@ -1,6 +1,7 @@
 // ฟอร์มลงทะเบียน งานลอยกระทง 100 ตลาด
 // 2 ฟอร์ม: coupon (ไม่มีรูป) / orange (มีรูปถ่ายตอนรับส้ม) เก็บคนละตาราง
 // ห้ามซ้ำ: ชื่อ-สกุล และ LINE uid (ภายในตารางของฟอร์มนั้น) · เบอร์ซ้ำได้
+// ยกเว้นฟอร์มส้ม: LINE เดิมลงให้คนอื่นได้ ครั้งที่ 2 ขึ้นไปบันทึก uid จำลองจาก mock_line_uid + remark A
 
 const FORMS = {
   coupon: { table: 'reg_coupon', prefix: 'LK', photo: false },
@@ -122,8 +123,13 @@ async function register(req, env, form) {
   const ex = await env.DB.prepare(
     `SELECT name_key, line_uid FROM ${F.table} WHERE name_key = ?1 OR (?2 IS NOT NULL AND line_uid = ?2) LIMIT 2`
   ).bind(key, line?.uid ?? null).all();
+  // ฟอร์มส้ม: LINE เดิมลงให้คนอื่นได้ -> ใช้ uid จำลองแทน + remark 'A' (uid จริงเก็บใน real_line_uid)
+  let useMock = false;
   for (const r of ex.results || []) {
-    if (line?.uid && r.line_uid === line.uid) return fail(409, 'dup_line', lineMsg);
+    if (line?.uid && r.line_uid === line.uid) {
+      if (form === 'orange') { useMock = true; continue; }
+      return fail(409, 'dup_line', lineMsg);
+    }
     if (r.name_key === key) return fail(409, 'dup_name', dupMsg, 'name');
   }
 
@@ -150,14 +156,17 @@ async function register(req, env, form) {
     'signature_key', 'consent_ver', 'consent_at', 'source', 'created_at', 'updated_at'];
   if (F.photo) cols.push('photo_key');
   cols.push('market_id', 'market_name');
+  if (form === 'orange') cols.push('remark', 'real_line_uid');
 
-  let code;
-  for (let attempt = 0; attempt < 4; attempt++) {
+  let code, mockUid = null;
+  for (let attempt = 0; attempt < 5; attempt++) {
     code = refCode(F.prefix);
-    const vals = [id, code, first, last, key, phone, line?.uid ?? null, line?.name ?? null,
+    if (useMock && !mockUid) mockUid = await claimMockUid(env, id);
+    const vals = [id, code, first, last, key, phone, mockUid ?? line?.uid ?? null, line?.name ?? null,
       sigKey, env.CONSENT_VER || 'v1', now, line?.uid ? 'liff' : 'web', now, now];
     if (F.photo) vals.push(photoKey);
     vals.push(market.id, market.name);
+    if (form === 'orange') vals.push(mockUid ? 'A' : null, line?.uid ?? null);
     try {
       await env.DB.prepare(
         `INSERT INTO ${F.table} (${cols.join(',')}) VALUES (${cols.map((_, i) => '?' + (i + 1)).join(',')})`
@@ -165,7 +174,10 @@ async function register(req, env, form) {
       break;
     } catch (e) {
       const m = String(e && e.message);
-      if (/UNIQUE/i.test(m) && /ref_code/.test(m) && attempt < 3) continue;
+      if (/UNIQUE/i.test(m) && /ref_code/.test(m) && attempt < 4) continue;
+      // LINE เดียวกันส่งพร้อมกัน 2 ครั้ง: ครั้งหลังเปลี่ยนไปใช้ uid จำลอง
+      if (form === 'orange' && !useMock && line?.uid && /UNIQUE/i.test(m) && /line_uid/.test(m) && attempt < 4) { useMock = true; continue; }
+      if (mockUid) await env.DB.prepare('UPDATE mock_line_uid SET used_ref = NULL, used_at = NULL WHERE used_ref = ?1').bind(id).run();
       await delFiles([sigKey, photoKey].filter(Boolean));
       if (/UNIQUE/i.test(m) && /line_uid/.test(m)) return fail(409, 'dup_line', lineMsg);
       if (/UNIQUE/i.test(m) && /name_key/.test(m)) return fail(409, 'dup_name', dupMsg, 'name');
@@ -176,6 +188,32 @@ async function register(req, env, form) {
   return json({ ok: true, ref_code: code, market_name: market.name, first_name: first, last_name: last, phone: maskPhone(phone), created_at: now });
 }
 
+// หยิบ uid จำลองตัวถัดไปที่ยังไม่ถูกใช้ (atomic) ถ้าหมดจะสร้างเพิ่มให้เอง · เหลือน้อยกว่า 1,000 จะเติมอีก 1,000
+async function claimMockUid(env, ref) {
+  const now = new Date().toISOString();
+  const claim = () => env.DB.prepare(`UPDATE mock_line_uid SET used_ref = ?1, used_at = ?2
+    WHERE id = (SELECT id FROM mock_line_uid WHERE used_ref IS NULL ORDER BY id LIMIT 1) AND used_ref IS NULL RETURNING line_uid`)
+    .bind(ref, now).first();
+  let r = await claim();
+  if (!r) { await topUpMock(env, 1000); r = await claim(); }
+  if (!r) throw new Error('mock uid unavailable');
+  const left = await env.DB.prepare('SELECT COUNT(*) AS n FROM mock_line_uid WHERE used_ref IS NULL').first();
+  if ((left?.n ?? 0) < 1000) await topUpMock(env, 1000);
+  return r.line_uid;
+}
+async function topUpMock(env, n) {
+  const stmts = [];
+  for (let i = 0; i < n; i += 100) {
+    const k = Math.min(100, n - i);
+    const vals = Array.from({ length: k }, () => {
+      const b = crypto.getRandomValues(new Uint8Array(16));
+      return "('U" + [...b].map((x) => x.toString(16).padStart(2, '0')).join('') + "')";
+    });
+    stmts.push(env.DB.prepare(`INSERT OR IGNORE INTO mock_line_uid (line_uid) VALUES ${vals.join(',')}`));
+  }
+  await env.DB.batch(stmts);
+}
+
 async function me(req, env, form) {
   const F = FORMS[form];
   const body = await req.json().catch(() => ({}));
@@ -183,6 +221,8 @@ async function me(req, env, form) {
   if (!line || line.invalid) return json({ ok: true, registered: false });
   const r = await env.DB.prepare(`SELECT ref_code, first_name, last_name, market_name, created_at FROM ${F.table} WHERE line_uid = ?1`)
     .bind(line.uid).first();
+  // ฟอร์มส้ม: LINE เดิมลงให้คนอื่นได้ จึงไม่ปิดฟอร์ม แค่บอกว่าเคยลงแล้ว
+  if (form === 'orange') return json({ ok: true, registered: false, seen: !!r });
   return json({ ok: true, registered: !!r, ...(r || {}) });
 }
 
@@ -299,6 +339,7 @@ async function exportCsv(env, form, url) {
   const { results } = await env.DB.prepare(`SELECT * FROM ${F.table} ORDER BY created_at`).all();
   const cols = ['ref_code', 'market_id', 'market_name', 'first_name', 'last_name', 'phone', 'line_uid', 'line_name', 'source', 'status', 'created_at', 'signature_key'];
   if (F.photo) cols.push('photo_key');
+  if (form === 'orange') cols.push('remark', 'real_line_uid');
   const base = url.origin + '/api/admin/file?k=';
   const lines = [cols.concat(['signature_url'], F.photo ? ['photo_url'] : []).join(',')];
   for (const r of results) {

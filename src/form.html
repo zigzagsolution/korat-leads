@@ -94,6 +94,8 @@ input:focus{border-color:var(--cyan)}
 .or .dk{color:#d8600a}
 /* ธีมส้มอ่อน: หน้าแลกรับส้มแม่สิน */
 html.or{background:#ffe9d2}
+.seen{display:none;margin:0 16px 12px;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.4;background:#fff;border:1px solid #ffc58a;color:#8a3d06}
+.seen.show{display:block}
 .or body{color:#4a2408;background:linear-gradient(#fff3e6,#ffe2c4 50%,#ffd3a8)}
 .or .hero:after{background:linear-gradient(rgba(255,243,230,0),rgba(255,243,230,.2) 45%,#fff3e6)}
 .or .eyb.p{background:linear-gradient(#ffb04a,#ff8a1f);color:#fff}
@@ -148,6 +150,7 @@ html.or{background:#ffe9d2}
 <div class="wrap">
   <div class="hero"><div class="bulbs"></div></div>
   <div class="ttl"><span class="eyb" id="eyb"></span><h1 id="h1"></h1><p id="sub">กรอกข้อมูลให้ครบ ใช้เวลาไม่ถึง 1 นาที</p></div>
+  <div class="seen" id="seen">LINE นี้เคยลงทะเบียนแล้ว ลงทะเบียนให้คนอื่นได้</div>
   <div class="alert" id="alert"><b id="alertT"></b><span id="alertD"></span></div>
 
   <form id="frm" novalidate>
@@ -367,7 +370,7 @@ async function initLine(){
     idToken = liff.getIDToken() || '';
     if(idToken){
       const r = await fetch('/api/register/'+FORM+'/me',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id_token:idToken})});
-      const d = await r.json(); if(d.registered) showDone(d,true);
+      const d = await r.json(); if(d.registered) showDone(d,true); else if(d.seen) $('seen').classList.add('show');
     }
   }catch(e){ console.warn('liff',e); }
   finally{ $('load').classList.remove('show'); $('loadT').textContent='กำลังส่งข้อมูล…'; }

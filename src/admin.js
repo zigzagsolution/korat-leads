@@ -419,6 +419,14 @@ export async function adminRoutes(req, env, url, user) {
   if (p === '/api/admin/entry') return await entry(env, user, q);
   if (p === '/api/admin/entry-file') return await file(env, user, q);
   if (p === '/api/admin/market-list') return await markets(env, user, q);
+  // ทุกคนเปลี่ยนรหัสของตัวเองได้ (ยกเว้นแอดมินหลักจาก env ที่เปลี่ยนในระบบไม่ได้)
+  if (p === '/api/admin/my-rekey' && M === 'POST') {
+    if (!user.id) return fail(400, 'invalid', 'รหัสแอดมินหลักเปลี่ยนในหน้านี้ไม่ได้ ใช้ "ผู้ใช้" สร้างรหัสส่วนตัวแทน');
+    const key = newKey(user.role, user.region);
+    await env.DB.prepare('UPDATE admin_users SET key_hash = ?1 WHERE id = ?2').bind(await sha256(key), user.id).run();
+    await log(env, user, 'user_rekey', user.name + ' (เปลี่ยนเอง)');
+    return json({ ok: true, key });
+  }
   if (!admin) return deny();
   if (p === '/api/admin/export') return await exportCsv(env, user, q);
   if (p === '/api/admin/hide' && M === 'POST') return await hide(req, env, user);

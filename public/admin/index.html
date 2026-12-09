@@ -141,11 +141,15 @@ const isAdmin=()=>USER&&USER.role==='admin';
 function shell(){
   const tabs=[['overview','ภาพรวม'],['reg','รายการลงทะเบียน'],['markets','ตลาด']].concat(isAdmin()?[['users','ผู้ใช้'],['log','บันทึกการใช้งาน']]:[]);
   $('#app').innerHTML=`<div class="top"><b>หลังบ้าน ตลาดต้องชม</b><span class="role ${isAdmin()?'':'st'}">${isAdmin()?'แอดมิน':'ทีมงาน · '+esc(USER.region)}</span><span class="sp"></span>
-  <span class="u"><span>${esc(USER.name)} · </span><a id="lo">ออกจากระบบ</a></span></div>
+  <span class="u"><span>${esc(USER.name)} · </span>${USER.id?'<a id="ck">เปลี่ยนรหัส</a> · ':''}<a id="lo">ออกจากระบบ</a></span></div>
   <div class="wrap"><div class="tabs" id="tabs">${tabs.map(([k,v])=>`<span class="tab ${k===TAB?'on':''}" data-t="${k}">${v}</span>`).join('')}</div>
   ${isAdmin()?'':`<div class="scope">คุณเห็นเฉพาะข้อมูล <b>${esc(USER.region)}</b> · เบอร์โทรแสดงบางส่วน · ดาวน์โหลดและแก้ไขข้อมูลไม่ได้</div>`}
   <div id="main"></div></div>`;
   $('#lo').onclick=logout;
+  if($('#ck'))$('#ck').onclick=async()=>{if(!confirm('สร้างรหัสใหม่ให้ตัวเอง? รหัสเดิมจะใช้ไม่ได้ทันที'))return;
+    const r=await api('/api/admin/my-rekey',{method:'POST',body:'{}'});KEY=r.key;sessionStorage.setItem('ak',KEY);
+    const {d,close}=dlg(`<h3>รหัสใหม่ของคุณ</h3><label>คัดลอกเก็บไว้ก่อนปิด (แสดงครั้งเดียว)</label><div class="code">${esc(r.key)}</div><div class="act"><button class="btn2" id="kc">คัดลอกรหัส</button><button class="btn" id="kx">ปิด</button></div>`);
+    d.querySelector('#kc').onclick=()=>{navigator.clipboard?.writeText(r.key);toast('คัดลอกแล้ว')};d.querySelector('#kx').onclick=close};
   $('#tabs').onclick=e=>{const t=e.target.dataset.t;if(t){TAB=t;shell()}};
   ({overview:viewOverview,reg:viewReg,markets:viewMarkets,users:viewUsers,log:viewLog})[TAB]().catch(err=>{if(err.message!=='auth')$('#main').innerHTML=`<div class="err">${esc(err.message)}</div>`});
 }

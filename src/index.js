@@ -221,8 +221,8 @@ async function me(req, env, form) {
   if (!line || line.invalid) return json({ ok: true, registered: false });
   const r = await env.DB.prepare(`SELECT ref_code, first_name, last_name, market_name, created_at FROM ${F.table} WHERE line_uid = ?1`)
     .bind(line.uid).first();
-  // ฟอร์มส้ม: LINE เดิมลงให้คนอื่นได้ จึงไม่ปิดฟอร์ม แค่บอกว่าเคยลงแล้ว
-  if (form === 'orange') return json({ ok: true, registered: false, seen: !!r });
+  // ฟอร์มส้ม: LINE เดิมลงให้คนอื่นได้ จึงเปิดฟอร์มเปล่าให้กรอกเสมอ
+  if (form === 'orange') return json({ ok: true, registered: false });
   return json({ ok: true, registered: !!r, ...(r || {}) });
 }
 

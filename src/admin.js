@@ -36,31 +36,68 @@ async function log(env, user, action, detail, form = null, regId = null) {
 }
 
 // ---------- ยืนยันตัวตน ----------
+const IDLE_DAYS = 7;
+const KICK = {
+  idle: 'ไม่ได้ใช้งานเกิน 7 วัน กรุณาเข้าสู่ระบบใหม่',
+  rekey: 'มีการเปลี่ยนรหัส กรุณาเข้าสู่ระบบใหม่ด้วยรหัสใหม่',
+  disabled: 'บัญชีนี้ถูกปิดใช้งาน กรุณาติดต่อแอดมิน',
+  gone: 'กรุณาเข้าสู่ระบบใหม่',
+};
+const ENV_ADMIN = { id: 0, name: 'แอดมินหลัก', role: 'admin', region: null };
+const keyFp = async (u, env) => (u.id ? await sha256('fp:' + u.key_hash) : await sha256('fp:' + (env.ADMIN_KEY || '')));
+
+// คืน { user } หรือ { kick: เหตุผล }
 export async function authUser(req, env, url) {
+  // รหัสแอดมินหลัก (env) ยังใช้ได้ทาง header x-admin-key หรือ ?key= สำหรับสคริปต์/ลิงก์ CSV เดิม
   const raw = req.headers.get('x-admin-key') || url.searchParams.get('key');
-  if (!raw) return null;
-  if (env.ADMIN_KEY && raw === env.ADMIN_KEY) return { id: 0, name: 'แอดมินหลัก', role: 'admin', region: null };
-  // ?key= ใช้ได้เฉพาะรหัสแอดมินหลัก (ลิงก์ CSV เดิม) รหัสรายคนต้องส่งทาง header
-  if (!req.headers.get('x-admin-key')) return null;
-  const u = await env.DB.prepare('SELECT id, name, role, region FROM admin_users WHERE key_hash = ?1 AND active = 1')
-    .bind(await sha256(normKey(raw))).first();
-  return u || null;
+  if (raw && env.ADMIN_KEY && raw === env.ADMIN_KEY) return { user: ENV_ADMIN };
+  const tok = req.headers.get('x-admin-session');
+  if (!tok) return { kick: 'gone' };
+  const s = await env.DB.prepare(
+    "SELECT id, user_id, key_fp, revoked, last_seen < datetime('now', ?2) AS idle, last_seen < datetime('now', '-10 minutes') AS stale FROM admin_sessions WHERE token_hash = ?1")
+    .bind(await sha256('s:' + tok), `-${IDLE_DAYS} days`).first();
+  if (!s) return { kick: 'gone' };
+  let u = s.user_id ? await env.DB.prepare('SELECT id, name, role, region, key_hash, active FROM admin_users WHERE id = ?1').bind(s.user_id).first() : { ...ENV_ADMIN, active: 1 };
+  let why = s.revoked || (s.idle ? 'idle' : null);
+  if (!why && (!u || !u.active)) why = 'disabled';
+  if (!why && s.key_fp !== (await keyFp(u, env))) why = 'rekey';
+  if (why) {
+    await env.DB.prepare('DELETE FROM admin_sessions WHERE id = ?1').bind(s.id).run();
+    if (why === 'idle') await log(env, u, 'session_expired', 'ไม่ได้ใช้งานเกิน 7 วัน');
+    return { kick: KICK[why] ? why : 'gone' };
+  }
+  if (s.stale) await env.DB.prepare("UPDATE admin_sessions SET last_seen = datetime('now') WHERE id = ?1").bind(s.id).run();
+  return { user: { id: u.id, name: u.name, role: u.role, region: u.region, sid: s.id } };
+}
+export const kickMessage = (why) => KICK[why] || KICK.gone;
+
+// ยกเลิกบัตรผ่านทุกเครื่องของผู้ใช้คนหนึ่ง
+async function revokeAll(env, actor, userId, why, name) {
+  const r = await env.DB.prepare('UPDATE admin_sessions SET revoked = ?1 WHERE user_id = ?2 AND revoked IS NULL').bind(why, userId).run();
+  const n = r.meta?.changes || 0;
+  if (n) await log(env, actor, 'sessions_revoked', `${name}: ${n} เครื่อง (${why === 'rekey' ? 'เปลี่ยนรหัส' : 'ปิดผู้ใช้'})`);
 }
 
 async function login(req, env) {
   const body = await req.json().catch(() => ({}));
-  const raw = String(body.key || '');
+  const raw = String(body.key || '').trim();
+  const remember = body.remember ? 1 : 0;
   let u = null;
-  if (env.ADMIN_KEY && raw === env.ADMIN_KEY) u = { id: 0, name: 'แอดมินหลัก', role: 'admin', region: null };
-  else if (raw) u = await env.DB.prepare('SELECT id, name, role, region FROM admin_users WHERE key_hash = ?1 AND active = 1')
+  if (env.ADMIN_KEY && raw === env.ADMIN_KEY) u = { ...ENV_ADMIN };
+  else if (raw) u = await env.DB.prepare('SELECT id, name, role, region, key_hash FROM admin_users WHERE key_hash = ?1 AND active = 1')
     .bind(await sha256(normKey(raw))).first();
   if (!u) {
     await log(env, null, 'login_failed', null);
     return fail(401, 'bad_key', 'รหัสไม่ถูกต้อง หรือถูกปิดใช้งานแล้ว');
   }
+  const tok = [...crypto.getRandomValues(new Uint8Array(32))].map((x) => x.toString(16).padStart(2, '0')).join('');
+  await env.DB.prepare('INSERT INTO admin_sessions (user_id, token_hash, key_fp, remember, ua) VALUES (?1,?2,?3,?4,?5)')
+    .bind(u.id, await sha256('s:' + tok), await keyFp(u, env), remember, (req.headers.get('user-agent') || '').slice(0, 200)).run();
+  // เก็บกวาดบัตรที่หมดอายุนานแล้ว
+  await env.DB.prepare("DELETE FROM admin_sessions WHERE last_seen < datetime('now', '-30 days') OR (revoked IS NOT NULL AND last_seen < datetime('now', '-8 days'))").run();
   if (u.id) await env.DB.prepare("UPDATE admin_users SET last_login = datetime('now') WHERE id = ?1").bind(u.id).run();
-  await log(env, u, 'login', null);
-  return json({ ok: true, user: u });
+  await log(env, u, 'login', remember ? 'จำการเข้าสู่ระบบไว้' : 'ไม่จำ (ปิดแท็บแล้วออก)');
+  return json({ ok: true, token: tok, user: { id: u.id, name: u.name, role: u.role, region: u.region } });
 }
 
 // ---------- ตัวช่วยสร้าง query ตามฟอร์ม + สิทธิ์ ----------
@@ -334,6 +371,7 @@ async function updateUser(req, env, user) {
   await env.DB.prepare('UPDATE admin_users SET name = ?1, role = ?2, region = ?3, active = ?4 WHERE id = ?5')
     .bind(cleanText(next.name).slice(0, 60), next.role, next.role === 'staff' ? next.region : null, active, u.id).run();
   await log(env, user, b.active !== undefined && !!b.active !== !!u.active ? (active ? 'user_enable' : 'user_disable') : 'user_edit', cleanText(next.name));
+  if (!active && u.active) await revokeAll(env, user, u.id, 'disabled', u.name);
   return json({ ok: true });
 }
 async function rekeyUser(req, env, user) {
@@ -343,14 +381,15 @@ async function rekeyUser(req, env, user) {
   const key = newKey(u.role, u.region);
   await env.DB.prepare('UPDATE admin_users SET key_hash = ?1 WHERE id = ?2').bind(await sha256(key), u.id).run();
   await log(env, user, 'user_rekey', u.name);
+  await revokeAll(env, user, u.id, 'rekey', u.name);
   return json({ ok: true, key });
 }
 
 // ---------- บันทึกการใช้งาน ----------
 const LOG_GROUPS = {
-  login: ["'login'"], login_failed: ["'login_failed'"], export: ["'export_csv'"],
+  login: ["'login'", "'logout'", "'session_expired'", "'sessions_revoked'"], login_failed: ["'login_failed'"], export: ["'export_csv'"],
   edit: ["'market_edit'", "'hide'", "'unhide'", "'upsert'"], view: ["'view_entry'", "'view_file'"],
-  users: ["'user_add'", "'user_edit'", "'user_disable'", "'user_enable'", "'user_rekey'"],
+  users: ["'user_add'", "'user_edit'", "'user_disable'", "'user_enable'", "'user_rekey'", "'sessions_revoked'"],
 };
 async function auditLog(env, q) {
   const w = [], b = [];
@@ -413,7 +452,12 @@ export async function adminRoutes(req, env, url, user) {
   const p = url.pathname, q = url.searchParams, M = req.method;
   const admin = user.role === 'admin';
   const deny = () => fail(403, 'forbidden', 'สิทธิ์ของคุณทำรายการนี้ไม่ได้');
-  if (p === '/api/admin/me') return json({ ok: true, user });
+  if (p === '/api/admin/me') return json({ ok: true, user: { id: user.id, name: user.name, role: user.role, region: user.region } });
+  if (p === '/api/admin/logout' && M === 'POST') {
+    if (user.sid) await env.DB.prepare('DELETE FROM admin_sessions WHERE id = ?1').bind(user.sid).run();
+    await log(env, user, 'logout', null);
+    return json({ ok: true });
+  }
   if (p === '/api/admin/stats') return await stats(env, user, q);
   if (p === '/api/admin/list') return await list(env, user, q);
   if (p === '/api/admin/entry') return await entry(env, user, q);
@@ -425,6 +469,7 @@ export async function adminRoutes(req, env, url, user) {
     const key = newKey(user.role, user.region);
     await env.DB.prepare('UPDATE admin_users SET key_hash = ?1 WHERE id = ?2').bind(await sha256(key), user.id).run();
     await log(env, user, 'user_rekey', user.name + ' (เปลี่ยนเอง)');
+    await revokeAll(env, user, user.id, 'rekey', user.name);
     return json({ ok: true, key });
   }
   if (!admin) return deny();

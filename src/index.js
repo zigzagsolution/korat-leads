@@ -3,7 +3,7 @@
 // ห้ามซ้ำ: ชื่อ-สกุล และ LINE uid (ภายในตารางของฟอร์มนั้น) · เบอร์ซ้ำได้
 // ยกเว้นฟอร์มส้ม: LINE เดิมลงให้คนอื่นได้ ครั้งที่ 2 ขึ้นไปบันทึก uid จำลองจาก mock_line_uid + remark A
 
-import { authUser, adminRoutes, login as adminLogin } from './admin.js';
+import { authUser, adminRoutes, kickMessage, login as adminLogin } from './admin.js';
 
 const FORMS = {
   coupon: { table: 'reg_coupon', prefix: 'LK', photo: false },
@@ -398,8 +398,9 @@ export default {
       if ((m = p.match(/^\/api\/register\/(coupon|orange)\/me$/)) && req.method === 'POST') return await me(req, env, m[1]);
       if (p === '/api/admin/login' && req.method === 'POST') return await adminLogin(req, env);
       if (p.startsWith('/api/admin/')) {
-        const user = await authUser(req, env, url);
-        if (!user) return fail(401, 'unauthorized', 'กรุณาเข้าสู่ระบบใหม่');
+        const a = await authUser(req, env, url);
+        if (!a.user) return fail(401, a.kick, kickMessage(a.kick));
+        const user = a.user;
         const r = await adminRoutes(req, env, url, user);
         if (r) return r;
         // เส้นทางเดิม (CSV/ไฟล์/ตลาด) ใช้ได้เฉพาะแอดมิน

@@ -74,6 +74,12 @@ td.n,th.n{text-align:right}
 .lc h2{font-family:Prompt;font-size:22px;margin:6px 0 4px}.lc p{color:#6b7390;font-size:13px}
 .lc input{width:100%;height:46px;border:1px solid #d3d9e6;border-radius:12px;padding:0 14px;margin-top:16px;text-transform:uppercase}
 .lc .btn{width:100%;height:46px;margin-top:12px;font-size:16px}
+.lc .pw{position:relative}.lc .pw input{padding-right:70px;letter-spacing:.5px}
+.lc .eye{position:absolute;right:8px;top:24px;height:30px;border:0;background:#eef1f7;color:#13265a;border-radius:9px;padding:0 10px;font:600 12.5px 'Noto Sans Thai';cursor:pointer}
+.lc .rm{display:flex;gap:10px;align-items:flex-start;margin-top:14px;cursor:pointer;text-align:left}
+.lc .rm input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:#13265a;text-transform:none}
+.lc .rm b{display:block;font-size:14.5px;color:#0b1636}.lc .rm i{display:block;font-style:normal;font-size:12.5px;color:#6b7390;line-height:1.45;margin-top:2px}
+.lc .ok{margin-top:12px;background:#e8f7ee;color:#17693b;border-radius:10px;padding:9px 12px;font-size:13.5px}
 .empty{color:#9aa1b5;text-align:center;padding:24px}
 .cards{display:none}
 .card{background:#fff;border:1px solid #e3e7f0;border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
@@ -103,9 +109,12 @@ const REGION_SHORT={'ภาคเหนือ':'เหนือ','ภาคก�
 const REGIONS=Object.keys(REGION_SHORT);
 const ACTION={login:['เข้าสู่ระบบ','tX'],login_failed:['เข้าไม่สำเร็จ','tX'],export_csv:['ดาวน์โหลด CSV','tR'],view_entry:['ดูรายละเอียด','tY'],view_file:['ดูไฟล์','tY'],
   hide:['ซ่อนรายการ','tC'],unhide:['เลิกซ่อน','tC'],market_edit:['แก้ตลาด','tC'],upsert:['นำเข้าตลาด','tC'],user_add:['เพิ่มผู้ใช้','tG'],user_edit:['แก้ผู้ใช้','tG'],
-  user_disable:['ปิดผู้ใช้','tG'],user_enable:['เปิดผู้ใช้','tG'],user_rekey:['ออกรหัสใหม่','tG']};
+  user_disable:['ปิดผู้ใช้','tG'],user_enable:['เปิดผู้ใช้','tG'],user_rekey:['ออกรหัสใหม่','tG'],
+  logout:['ออกจากระบบ','tX'],session_expired:['หมดเวลา 7 วัน','tX'],sessions_revoked:['เตะออกทุกเครื่อง','tG']};
 
-let KEY=sessionStorage.getItem('ak')||'', USER=null, TAB='overview';
+// บัตรผ่าน: ติก "จำไว้" เก็บใน localStorage (อยู่จนไม่ได้ใช้ 7 วัน) ไม่ติกเก็บใน sessionStorage (ปิดแท็บแล้วออก) ไม่เก็บรหัสจริง
+sessionStorage.removeItem('ak');
+let TOK=localStorage.getItem('as')||sessionStorage.getItem('as')||'', USER=null, TAB='overview';
 const S={reg:{form:'coupon',q:'',region:'',market:'',date:todayTH(),remark:'',hidden:'0',sort:'time',dir:'desc',limit:25,page:1},
   mk:{q:'',region:'',when:'',status:'',sort:'event_date',dir:'asc',limit:25,page:1},
   log:{q:'',user:'',action:'',days:7,sort:'at',dir:'desc',limit:25,page:1},
@@ -113,26 +122,34 @@ const S={reg:{form:'coupon',q:'',region:'',market:'',date:todayTH(),remark:'',hi
 let MARKETS=null;
 
 async function api(path,opt={}){
-  const r=await fetch(path,{...opt,headers:{'x-admin-key':KEY,...(opt.body?{'content-type':'application/json'}:{}),...(opt.headers||{})}});
-  if(r.status===401){logout();throw new Error('auth')}
+  const r=await fetch(path,{...opt,headers:{'x-admin-session':TOK,...(opt.body?{'content-type':'application/json'}:{}),...(opt.headers||{})}});
+  if(r.status===401){const d=await r.json().catch(()=>({}));if(TOK){dropTok();renderLogin(d.message||'กรุณาเข้าสู่ระบบใหม่')}throw new Error('auth')}
   const ct=r.headers.get('content-type')||'';
   if(!ct.includes('json')){if(!r.ok)throw new Error('ระบบขัดข้อง');return r}
   const d=await r.json(); if(!d.ok)throw new Error(d.message||'ระบบขัดข้อง'); return d;
 }
 const qs=o=>new URLSearchParams(Object.entries(o).filter(([,v])=>v!==''&&v!=null)).toString();
 function toast(t){const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
-function logout(){sessionStorage.removeItem('ak');KEY='';USER=null;renderLogin()}
+function dropTok(){localStorage.removeItem('as');sessionStorage.removeItem('as');TOK='';USER=null}
+async function logout(){try{await fetch('/api/admin/logout',{method:'POST',headers:{'x-admin-session':TOK}})}catch(e){}dropTok();renderLogin()}
 
 // ---------- เข้าสู่ระบบ ----------
-function renderLogin(msg){
-  $('#app').innerHTML=`<div class="login"><form class="lc" id="lf"><span class="role">ตลาดต้องชม</span><h2>เข้าสู่หลังบ้าน</h2>
-  <p>ใช้รหัสที่แอดมินให้ รหัสของแต่ละคนไม่เหมือนกัน</p><input id="lk" autocomplete="off" placeholder="รหัสผู้ใช้ เช่น NTH-7K2Q-9MXA">
-  <button class="btn">เข้าสู่ระบบ</button>${msg?`<div class="err">${esc(msg)}</div>`:''}<p style="margin-top:14px">ระบบบันทึกการเข้าใช้ทุกครั้ง · ห้ามส่งต่อรหัสให้ผู้อื่น</p></form></div>`;
-  $('#lf').onsubmit=async e=>{e.preventDefault();const k=$('#lk').value.trim();if(!k)return;
-    const r=await fetch('/api/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:k})});
+function renderLogin(msg,info){
+  $('#app').innerHTML=`<div class="login"><form class="lc" id="lf" method="post" action="/admin/"><span class="role">ตลาดต้องชม</span><h2>เข้าสู่หลังบ้าน</h2>
+  <p>ใช้รหัสที่แอดมินให้ รหัสของแต่ละคนไม่เหมือนกัน</p>
+  <input type="text" name="username" autocomplete="username" value="หลังบ้านตลาดต้องชม" hidden readonly>
+  <div class="pw"><input id="lk" type="password" name="password" autocomplete="current-password" autocapitalize="characters" spellcheck="false" placeholder="รหัสผู้ใช้ เช่น NTH-7K2Q-9MXA"><button type="button" class="eye" id="eye" aria-label="แสดงรหัส">แสดง</button></div>
+  <label class="rm"><input type="checkbox" id="rm"><span><b>จำการเข้าสู่ระบบไว้</b><i>ไม่ต้องใส่รหัสใหม่ จนกว่าจะไม่ได้ใช้เกิน 7 วัน · ไม่ควรติกบนเครื่องที่ใช้ร่วมกับคนอื่น</i></span></label>
+  <button class="btn" type="submit">เข้าสู่ระบบ</button>${msg?`<div class="err">${esc(msg)}</div>`:''}${info?`<div class="ok">${info}</div>`:''}<p style="margin-top:14px">ระบบบันทึกการเข้าใช้ทุกครั้ง · ห้ามส่งต่อรหัสให้ผู้อื่น</p></form></div>`;
+  $('#eye').onclick=()=>{const i=$('#lk'),t=i.type==='password';i.type=t?'text':'password';$('#eye').textContent=t?'ซ่อน':'แสดง'};
+  $('#lf').onsubmit=async e=>{e.preventDefault();const k=$('#lk').value.trim();if(!k)return;const remember=$('#rm').checked;
+    const r=await fetch('/api/admin/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({key:k,remember})});
     const d=await r.json().catch(()=>({}));
     if(!d.ok)return renderLogin(d.message||'เข้าสู่ระบบไม่สำเร็จ');
-    KEY=k; sessionStorage.setItem('ak',KEY);USER=d.user;TAB='overview';shell()};
+    TOK=d.token;(remember?localStorage:sessionStorage).setItem('as',TOK);USER=d.user;TAB='overview';
+    // ให้เบราว์เซอร์ถามบันทึกรหัส (Chrome/Edge)
+    try{if(window.PasswordCredential&&navigator.credentials)navigator.credentials.store(new PasswordCredential({id:'หลังบ้านตลาดต้องชม',password:k}))}catch(x){}
+    history.replaceState(null,'','/admin/');shell()};
   $('#lk').focus();
 }
 
@@ -147,9 +164,9 @@ function shell(){
   <div id="main"></div></div>`;
   $('#lo').onclick=logout;
   if($('#ck'))$('#ck').onclick=async()=>{if(!confirm('สร้างรหัสใหม่ให้ตัวเอง? รหัสเดิมจะใช้ไม่ได้ทันที'))return;
-    const r=await api('/api/admin/my-rekey',{method:'POST',body:'{}'});KEY=r.key;sessionStorage.setItem('ak',KEY);
-    const {d,close}=dlg(`<h3>รหัสใหม่ของคุณ</h3><label>คัดลอกเก็บไว้ก่อนปิด (แสดงครั้งเดียว)</label><div class="code">${esc(r.key)}</div><div class="act"><button class="btn2" id="kc">คัดลอกรหัส</button><button class="btn" id="kx">ปิด</button></div>`);
-    d.querySelector('#kc').onclick=()=>{navigator.clipboard?.writeText(r.key);toast('คัดลอกแล้ว')};d.querySelector('#kx').onclick=close};
+    const r=await api('/api/admin/my-rekey',{method:'POST',body:'{}'});dropTok();
+    const {d,close}=dlg(`<h3>รหัสใหม่ของคุณ</h3><label>คัดลอกเก็บไว้ก่อนปิด (แสดงครั้งเดียว) ทุกเครื่องที่เข้าระบบไว้จะถูกออกจากระบบ รวมเครื่องนี้ด้วย</label><div class="code">${esc(r.key)}</div><div class="act"><button class="btn2" id="kc">คัดลอกรหัส</button><button class="btn" id="kx">ไปหน้าเข้าสู่ระบบ</button></div>`);
+    document.querySelector('.ov').onclick=null;d.querySelector('#kc').onclick=()=>{navigator.clipboard?.writeText(r.key);toast('คัดลอกแล้ว')};d.querySelector('#kx').onclick=()=>{close();renderLogin(null,'เปลี่ยนรหัสแล้ว กรุณาเข้าสู่ระบบด้วยรหัสใหม่')}};
   $('#tabs').onclick=e=>{const t=e.target.dataset.t;if(t){TAB=t;shell()}};
   ({overview:viewOverview,reg:viewReg,markets:viewMarkets,users:viewUsers,log:viewLog})[TAB]().catch(err=>{if(err.message!=='auth')$('#main').innerHTML=`<div class="err">${esc(err.message)}</div>`});
 }
@@ -423,7 +440,7 @@ async function loadLog(){
 }
 
 // ---------- เริ่ม ----------
-(async()=>{if(!KEY)return renderLogin();try{USER=(await api('/api/admin/me')).user;shell()}catch(e){if(e.message!=='auth')renderLogin(e.message)}})();
+(async()=>{if(!TOK)return renderLogin();try{USER=(await api('/api/admin/me')).user;shell()}catch(e){if(e.message!=='auth')renderLogin(e.message)}})();
 })();
 </script>
 </body>

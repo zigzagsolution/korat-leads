@@ -141,6 +141,28 @@ html.or{background:#ffe9d2}
 .or .perf:before{left:-28px}.or .perf:after{right:-28px}
 .or .done .code{margin:0;padding:12px 16px 14px;text-align:center}
 @media (prefers-reduced-motion:reduce){.load i{animation:none}}
+
+/* หน้าต่างเลือกตลาดเต็มจอ */
+.shov{position:fixed;inset:0;background:rgba(3,8,25,.6);z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}
+.sh{position:fixed;left:0;right:0;bottom:0;top:6vh;z-index:61;background:#13265a;border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.5);display:flex;flex-direction:column;transform:translateY(105%);transition:transform .25s ease;max-width:560px;margin:0 auto}
+.shon .shov{opacity:1;pointer-events:auto}.shon .sh{transform:none}
+.sh .gr{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.3);margin:10px auto 4px;flex:none}
+.sh .shh{display:flex;align-items:center;justify-content:space-between;padding:6px 18px 10px;flex:none}
+.sh .shh b{font-family:Prompt;font-weight:600;font-size:20px;color:var(--gold2)}
+.sh .shh button{border:0;background:rgba(255,255,255,.1);color:#fff;font:600 15px 'Noto Sans Thai';padding:7px 16px;border-radius:18px;cursor:pointer}
+.sh .sr{margin:0 18px;position:relative;flex:none}
+.sh .sr input{width:100%;height:50px;border-radius:14px;border:1.5px solid rgba(79,214,255,.7);background:rgba(255,255,255,.06);color:#fff;font:16px 'Noto Sans Thai';padding:0 14px 0 44px;outline:0}
+.sh .sr svg{position:absolute;left:14px;top:14px;width:22px;height:22px;stroke:var(--mute);fill:none;stroke-width:2;pointer-events:none}
+.sh .shd{padding:12px 18px 6px;font-size:13.5px;color:var(--mute);flex:none}
+.sh .dd{position:static;display:block;flex:1;min-height:0;max-height:none;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border:0;border-radius:0;box-shadow:none;background:none;padding:0 10px 24px}
+.sh .dd div[data-i]{display:flex;align-items:center;gap:12px;padding:15px 12px;font-size:17px;font-weight:600;border-bottom:1px solid rgba(232,194,122,.12);border-radius:0}
+.sh .dd div[data-i]:active{background:rgba(255,179,71,.16);border-radius:12px}
+.sh .dd .pin{flex:none;width:38px;height:38px;border-radius:12px;background:rgba(255,179,71,.15);display:flex;align-items:center;justify-content:center}
+.sh .dd .pin svg{width:20px;height:20px;stroke:var(--org);fill:none;stroke-width:2}
+.sh .dd .nm{flex:1;min-width:0}.sh .dd .nm small{font-weight:400}
+.sh .dd .ar{color:var(--mute);font-size:22px;font-weight:400}
+.sh .dd .none{padding:24px 12px;text-align:center;border:0}
+.mk input{cursor:pointer}
 </style>
 <style>
 .unit{position:relative}.unit input{padding-right:58px}.unit span{position:absolute;right:16px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:15px;pointer-events:none}
@@ -149,7 +171,7 @@ html.or{background:#ffe9d2}
 .two2 .f{min-width:0}
 input.auto{background:rgba(255,179,71,.12)!important;border-color:rgba(255,179,71,.5)!important;color:var(--gold2)!important;font-weight:700}
 .l small{font-weight:400;color:var(--mute);font-size:12px}
-.dd div .tg{float:right;font-size:12px;font-weight:600;color:#0b1636;background:var(--cyan);border-radius:10px;padding:1px 8px;margin:3px 0 0 8px}
+.dd div .tg{flex:none;font-size:12px;font-weight:600;color:#0b1636;background:var(--cyan);border-radius:10px;padding:1px 8px;margin:3px 0 0 8px}
 .dd div .tg.o{background:rgba(232,194,122,.25);color:var(--gold2)}
 .dd .grp{font-size:12.5px;color:var(--mute);background:rgba(255,255,255,.03);padding:7px 14px;cursor:default}
 </style>
@@ -162,8 +184,8 @@ input.auto{background:rgba(255,179,71,.12)!important;border-color:rgba(255,179,7
 
   <form id="frm" novalidate>
     <div class="f" data-f="market"><label class="l" for="mkI">ตลาด <i>*</i></label>
-      <div class="mk" id="mk"><input id="mkI" type="text" autocomplete="off" placeholder="พิมพ์ค้นหาชื่อตลาด / จังหวัด (ทุกวัน)" role="combobox" aria-expanded="false" aria-controls="dd">
-        <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><button type="button" class="x" id="mkX" aria-label="ล้าง">✕</button><div class="dd" id="dd" role="listbox"></div></div>
+      <div class="mk" id="mk"><input id="mkI" type="text" autocomplete="off" placeholder="แตะเพื่อเลือกตลาด (ค้นหาได้ทุกวัน)" aria-haspopup="dialog" aria-expanded="false">
+        <svg class="chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg><button type="button" class="x" id="mkX" aria-label="ล้าง">✕</button></div>
       <div class="mkday" id="mkDay"></div><div class="msg">กรุณาเลือกตลาด</div></div>
     <div class="f" data-f="name"><label class="l" for="nm">ชื่อ-นามสกุล หรือชื่อร้าน <i>*</i></label><input id="nm" type="text" maxlength="100" placeholder="เช่น ร้านป้าแดง ขนมไทย" autocomplete="organization"><div class="msg">กรุณากรอกชื่อ-นามสกุล หรือชื่อร้าน</div></div>
     <div class="f" data-f="phone"><label class="l" for="ph">เบอร์โทรศัพท์ <i>*</i></label><input id="ph" type="tel" inputmode="numeric" maxlength="12" placeholder="08X-XXX-XXXX" autocomplete="tel"><div class="msg">กรุณากรอกเบอร์โทร 9-10 หลัก ขึ้นต้นด้วย 0</div></div>
@@ -187,6 +209,12 @@ input.auto{background:rgba(255,179,71,.12)!important;border-color:rgba(255,179,7
     <div class="foot">แคปหน้าจอนี้เก็บไว้ แสดงรหัสกับเจ้าหน้าที่ตอนรับเงิน</div>
   </div>
 </div>
+<div id="shw"><div class="shov" id="shov"></div>
+<div class="sh" id="sh" role="dialog" aria-modal="true" aria-labelledby="shT"><div class="gr"></div>
+  <div class="shh"><b id="shT">เลือกตลาด</b><button type="button" id="shX">ปิด</button></div>
+  <div class="sr"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="mkQ" type="search" autocomplete="off" placeholder="ค้นหาชื่อตลาด หรือจังหวัด" enterkeyhint="search"></div>
+  <div class="shd" id="shD"></div>
+  <div class="dd" id="dd" role="listbox"></div></div></div>
 <div class="load" id="load"><i></i><span>กำลังส่งข้อมูล…</span></div>
 <script>
 (function(){
@@ -203,28 +231,36 @@ const isToday = (m)=>TODAY>=m.event_date && TODAY<=(m.end_date||m.event_date);
 let MK=[], mkSel=null, hi=-1;
 const mk=$('mk'), mkI=$('mkI'), dd=$('dd');
 function mkList(){
-  const q = norm(mkSel?'':mkI.value);
+  const q = norm(mkQ.value);
   let L, head='';
   if(!q){ L = MK.filter(isToday); }
   else { L = MK.filter(m=>norm(m.name).includes(q)||norm(m.province).includes(q)); L.sort((a,b)=>(isToday(b)-isToday(a))||b.event_date.localeCompare(a.event_date)); head = L.length?'<div class="grp">ผลค้นหาจากทุกวัน</div>':''; }
-  dd.innerHTML = head + (L.length ? L.slice(0,60).map((m,i)=>'<div role="option" data-i="'+MK.indexOf(m)+'" class="'+(i===hi?'hi':'')+'">'+esc(m.name)+(q?'<span class="tg'+(isToday(m)?'':' o')+'">'+(isToday(m)?'วันนี้':esc(dShort(m.event_date)))+'</span>':'')+'<small>จ.'+esc(m.province)+'</small></div>').join('')
+  dd.innerHTML = head + (L.length ? L.slice(0,60).map((m,i)=>'<div role="option" data-i="'+MK.indexOf(m)+'" class="'+(i===hi?'hi':'')+'">'+PIN+'<span class="nm">'+esc(m.name)+'<small>จ.'+esc(m.province)+'</small></span>'+(q?'<span class="tg'+(isToday(m)?'':' o')+'">'+(isToday(m)?'วันนี้':esc(dShort(m.event_date)))+'</span>':'<span class="ar">›</span>')+'</div>').join('')
     : '<div class="none">'+(q?'ไม่พบตลาดที่ค้นหา':'วันนี้ไม่มีตลาด · พิมพ์ชื่อเพื่อค้นหาตลาดวันอื่น')+'</div>');
   return L;
 }
-function mkOpen(){ if(mkSel) return; hi=-1; mkList(); mk.classList.add('open'); mkI.setAttribute('aria-expanded','true'); }
-function mkClose(){ mk.classList.remove('open'); mkI.setAttribute('aria-expanded','false'); }
 function mkPick(m){ mkSel=m; mkI.value=m.name+' · จ.'+m.province; mkI.readOnly=true; mk.classList.add('sel'); mkClose(); clr('market'); $('mkDay').textContent='ตลาดวันที่ '+dShort(m.event_date)+(m.end_date&&m.end_date!==m.event_date?' – '+dShort(m.end_date):''); }
-function mkClear(){ mkSel=null; mkI.value=''; mkI.readOnly=false; mk.classList.remove('sel'); setDay(); mkI.focus(); mkOpen(); }
-mkI.addEventListener('focus',mkOpen); mkI.addEventListener('click',mkOpen);
-mkI.addEventListener('input',()=>{hi=-1;mkList();mk.classList.add('open');});
-mkI.addEventListener('keydown',e=>{ if(mkSel) return; const L=mkList();
-  if(e.key==='ArrowDown'){hi=Math.min(L.length-1,hi+1);mkList();e.preventDefault();}
-  else if(e.key==='ArrowUp'){hi=Math.max(0,hi-1);mkList();e.preventDefault();}
-  else if(e.key==='Enter'){ if(L.length===1||hi>=0) mkPick(L[Math.max(hi,0)]); e.preventDefault(); }
-  else if(e.key==='Escape') mkClose(); });
-dd.addEventListener('pointerdown',e=>{const o=e.target.closest('[data-i]'); if(o){e.preventDefault(); mkPick(MK[+o.dataset.i]);}});
-document.addEventListener('pointerdown',e=>{ if(!mk.contains(e.target)) mkClose(); });
+function mkClear(){ mkSel=null; mkI.value=''; mk.classList.remove('sel'); setDay(); mkOpen(); }
 $('mkX').onclick=mkClear;
+// ---------- หน้าต่างเลือกตลาดเต็มจอ: แตะ (ไม่ใช่ลาก) จึงเลือก ----------
+const mkQ = $('mkQ'), shw = $('shw');
+const PIN = '<span class="pin"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span>';
+function shInfo(L){ const q=mkQ.value.trim(); $('shD').textContent = q ? 'พบ '+L.length+' ตลาด' : ($('mkDay').textContent.split(' · ')[0]||''); }
+function mkOpen(){ hi=-1; mkQ.value=''; shInfo(mkList()); shw.classList.add('shon'); mk.classList.add('open'); mkI.setAttribute('aria-expanded','true');
+  document.body.style.overflow='hidden'; dd.scrollTop=0; if(!history.state||!history.state.sh) history.pushState({sh:1},''); }
+function mkClose(fromPop){ if(!shw.classList.contains('shon')) return; shw.classList.remove('shon'); mk.classList.remove('open'); mkI.setAttribute('aria-expanded','false');
+  document.body.style.overflow=''; mkQ.blur(); if(!fromPop && history.state && history.state.sh) history.back(); }
+window.addEventListener('popstate', ()=>mkClose(true));
+mkI.readOnly = true; mkI.setAttribute('inputmode','none');
+mkI.addEventListener('click', e=>{ e.preventDefault(); mkOpen(); });
+mkI.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '||e.key==='ArrowDown'){ e.preventDefault(); mkOpen(); } });
+mkQ.addEventListener('input', ()=>{ hi=-1; shInfo(mkList()); dd.scrollTop=0; });
+mkQ.addEventListener('keydown', e=>{ const L=mkList();
+  if(e.key==='Enter'){ e.preventDefault(); if(L.length===1) mkPick(L[0]); else mkQ.blur(); }
+  else if(e.key==='Escape') mkClose(); });
+dd.addEventListener('click', e=>{ const o=e.target.closest('[data-i]'); if(o) mkPick(MK[+o.dataset.i]); });
+$('shov').onclick = ()=>mkClose(); $('shX').onclick = ()=>mkClose();
+
 function setDay(){ const n=MK.filter(isToday).length; const dt=new Date(TODAY+'T00:00:00+07:00').toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok',day:'numeric',month:'long',year:'numeric'});
   $('mkDay').textContent = (n?'ตลาดที่เปิดวันที่ '+dt+' ('+n+' ตลาด)':'วันที่ '+dt+' ไม่มีตลาด')+' · พิมพ์ค้นหาเพื่อดูตลาดวันอื่น'; }
 async function loadMarkets(){ try{ const d=await (await fetch('/api/markets?all=1')).json(); MK=d.markets||[]; }catch(e){ MK=[]; } if(!mkSel) setDay(); }

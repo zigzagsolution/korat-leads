@@ -2846,5 +2846,7 @@ if(!window.__RMKI){window.__RMKI=1;
 </script>
 
 
-</body>
+<script>/* NUENG 11 Dec: no sub-question numbers (e.g. ข้อ 2.2.3) in card corners; main-level labels stay */
+(function(){const re=/\d+\.\d/;let t=0;function hq(){t=0;document.querySelectorAll('.qn').forEach(q=>{if(!q.__nq&&re.test(q.textContent)){q.__nq=1;q.style.display='none'}})}
+hq();new MutationObserver(()=>{if(!t)t=setTimeout(hq,60)}).observe(document.documentElement,{childList:true,subtree:true});})();</script></body>
 </html>

@@ -123,16 +123,20 @@ async function register(req, env, form) {
 
   // เช็กซ้ำก่อน (ให้ตอบเร็ว) แล้วให้ UNIQUE index เป็นตัวตัดสินจริงตอน insert
   const ex = await env.DB.prepare(
-    `SELECT name_key, line_uid FROM ${F.table} WHERE name_key = ?1 OR (?2 IS NOT NULL AND line_uid = ?2) LIMIT 2`
+    `SELECT r.name_key, r.line_uid, r.market_name, r.created_at, m.province FROM ${F.table} r LEFT JOIN markets m ON m.id = r.market_id
+     WHERE r.name_key = ?1 OR (?2 IS NOT NULL AND r.line_uid = ?2) LIMIT 2`
   ).bind(key, line?.uid ?? null).all();
+  // แจ้งว่าเคยลงไว้เมื่อไร ที่ตลาดไหน (ไม่ส่งเบอร์ / รหัสอ้างอิง / ข้อมูลส่วนตัวอื่น)
+  const dup = (error, msg, r, field) =>
+    json({ ok: false, error, message: msg, field, prev: { at: r.created_at, market: r.market_name, province: r.province || null } }, 409);
   // ฟอร์มส้ม: LINE เดิมลงให้คนอื่นได้ -> ใช้ uid จำลองแทน + remark 'A' (uid จริงเก็บใน real_line_uid)
   let useMock = false;
   for (const r of ex.results || []) {
     if (line?.uid && r.line_uid === line.uid) {
       if (form === 'orange') { useMock = true; continue; }
-      return fail(409, 'dup_line', lineMsg);
+      return dup('dup_line', lineMsg, r);
     }
-    if (r.name_key === key) return fail(409, 'dup_name', dupMsg, 'name');
+    if (r.name_key === key) return dup('dup_name', dupMsg, r, 'name');
   }
 
   const id = crypto.randomUUID();

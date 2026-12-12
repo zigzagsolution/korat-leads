@@ -192,19 +192,23 @@ const debounce=(f,ms=350)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()
 // ---------- ภาพรวม ----------
 async function viewOverview(){
   await loadMarkets();const st=S.ov;
-  const d=await api('/api/admin/stats?'+qs(st));
+  const d=await api('/api/admin/stats?'+qs({...st,date:st.date||'all'}));
+  const ALL=!st.date, dl=ALL?'ทุกวัน':dTH(d.date), mkT=ALL?'ตลาด (รวมทุกวัน)':'ตลาดวันนี้';
+  const mkList=ALL?d.markets_today.filter(m=>m.coupon+m.orange>0).slice(0,15):d.markets_today;
   const F=d.forms,c=F.coupon,o=F.orange,r=F.return;
   const regionLabel=isAdmin()?(st.region||'ทุกภาค'):USER.region;
-  $('#main').innerHTML=`<div class="f"><input type="date" id="od" value="${st.date}">${regionSel(st.region,'or')}${marketSel(st.market,'om',isAdmin()?st.region:USER.region)}
+  $('#main').innerHTML=`<div class="f"><input type="date" id="od" value="${st.date}" ${ALL?'style="opacity:.45"':''}><button class="${ALL?'btn':'btn2'}" id="oall">ทุกวัน</button>${regionSel(st.region,'or')}${marketSel(st.market,'om',isAdmin()?st.region:USER.region)}
   <span style="flex:1"></span>${isAdmin()?'<button class="btn" id="ocsv">ดาวน์โหลด CSV</button>':''}</div>
-  ${kpi([['ลงทะเบียนรับคูปอง',nf(c.day.n),`${dTH(d.date)} · รวม ${nf(c.all.n)}`,'c'],['ลงทะเบียนรับส้ม',nf(o.day.n),`${dTH(d.date)} · remark A ${nf(o.day.remark_a)} · รวม ${nf(o.all.n)}`,'o'],
-    ['ร้านค้าคืนคูปอง',nf(r.day.coupons),`ใบ · ${nf(r.day.shops)} ร้าน · ${nf(r.day.amount)} บาท`,'r'],['ตลาดที่จัดวันนี้',nf(d.markets_today.length),`${regionLabel} · จาก ${nf(d.markets_total)} ตลาด`,'']])}
-  <div class="grid">${d.by_region?`<div class="box"><h3>แยกตามภาค (${dTH(d.date)})</h3>${bars(d.by_region.map(x=>[x.region,x.coupon+x.orange,`${nf(x.coupon)} / ${nf(x.orange)}`]))}<p style="color:#9aa1b5;font-size:12px;margin-top:6px">ตัวเลข = คูปอง / ส้ม</p></div>`
-    :`<div class="box"><h3>ตลาดวันนี้ (ส้ม)</h3>${bars(d.markets_today.map(m=>[m.name,m.orange]),true)}</div>`}
-  <div class="box"><h3>ตลาดวันนี้ (คูปอง / ส้ม)</h3>${bars(d.markets_today.map(m=>[m.name,m.coupon+m.orange,`${nf(m.coupon)} / ${nf(m.orange)}`]))}</div></div>
+  ${kpi([['ลงทะเบียนรับคูปอง',nf(c.day.n),ALL?'รวมทุกวัน':`${dl} · รวม ${nf(c.all.n)}`,'c'],['ลงทะเบียนรับส้ม',nf(o.day.n),`${dl} · remark A ${nf(o.day.remark_a)}${ALL?'':' · รวม '+nf(o.all.n)}`,'o'],
+    ['ร้านค้าคืนคูปอง',nf(r.day.coupons),`ใบ · ${nf(r.day.shops)} ร้าน · ${nf(r.day.amount)} บาท`,'r'],
+    ALL?['ตลาดที่มีคนลงทะเบียน',nf(d.markets_today.filter(m=>m.coupon+m.orange>0).length),`${regionLabel} · จาก ${nf(d.markets_total)} ตลาด`,'']:['ตลาดที่จัดวันนี้',nf(d.markets_today.length),`${regionLabel} · จาก ${nf(d.markets_total)} ตลาด`,'']])}
+  <div class="grid">${d.by_region?`<div class="box"><h3>แยกตามภาค (${dl})</h3>${bars(d.by_region.map(x=>[x.region,x.coupon+x.orange,`${nf(x.coupon)} / ${nf(x.orange)}`]))}<p style="color:#9aa1b5;font-size:12px;margin-top:6px">ตัวเลข = คูปอง / ส้ม</p></div>`
+    :`<div class="box"><h3>${mkT} (ส้ม)</h3>${bars(mkList.map(m=>[m.name,m.orange]),true)}</div>`}
+  <div class="box"><h3>${mkT} (คูปอง / ส้ม)${ALL?' · 15 อันดับแรก':''}</h3>${bars(mkList.map(m=>[m.name,m.coupon+m.orange,`${nf(m.coupon)} / ${nf(m.orange)}`]))}</div></div>
   <div class="box"><h3>รายการล่าสุด</h3><div id="rec"></div><p style="margin-top:8px"><a class="lnk" id="more">ดูรายการทั้งหมด ›</a></p></div>`;
   const re=()=>{viewOverview().catch(()=>{})};
   $('#od').onchange=e=>{st.date=e.target.value||todayTH();re()};
+  $('#oall').onclick=()=>{st.date=ALL?todayTH():'';re()};
   if($('#or'))$('#or').onchange=e=>{st.region=e.target.value;st.market='';re()};
   $('#om').onchange=e=>{st.market=e.target.value;re()};
   if($('#ocsv'))$('#ocsv').onclick=()=>{S.reg={...S.reg,date:st.date,region:st.region,market:st.market};TAB='reg';shell()};
@@ -212,7 +216,7 @@ async function viewOverview(){
   // รายการล่าสุด: รวม 3 ฟอร์ม
   const lists=await Promise.all(Object.keys(FORM).map(f=>api('/api/admin/list?'+qs({form:f,date:st.date,region:st.region,market:st.market,limit:25})).then(x=>x.rows)));
   const rows=lists.flat().sort((a,b)=>b.created_at.localeCompare(a.created_at)).slice(0,10);
-  $('#rec').innerHTML=rows.length?regTable(rows,true):'<div class="empty">ยังไม่มีคนลงทะเบียนในวันที่เลือก</div>';
+  $('#rec').innerHTML=rows.length?regTable(rows,true):`<div class="empty">ยังไม่มีคนลงทะเบียน${ALL?'':'ในวันที่เลือก'}</div>`;
   bindRows($('#rec'),rows);
 }
 

@@ -259,9 +259,11 @@ async function hide(req, env, user) {
 
 // ---------- ภาพรวม ----------
 async function stats(env, user, q) {
-  const date = D.test(q.get('date') || '') ? q.get('date') : todayTH();
+  // date=all = ทุกวัน (ไม่กรองวัน)
+  const allDays = q.get('date') === 'all';
+  const date = allDays ? '' : D.test(q.get('date') || '') ? q.get('date') : todayTH();
   const qq = new URLSearchParams(q); qq.set('date', date); qq.set('hidden', '0'); qq.delete('q');
-  const out = { ok: true, date, forms: {} };
+  const out = { ok: true, date: allDays ? 'all' : date, forms: {} };
   for (const form of Object.keys(FORMS)) {
     const day = listWhere(user, form, qq), all = listWhere(user, form, qq, { withDate: false });
     const extra = form === 'return' ? ', COALESCE(SUM(r.coupon_count),0) AS coupons, COALESCE(SUM(r.amount),0) AS amount, COUNT(DISTINCT r.phone) AS shops'
@@ -274,12 +276,14 @@ async function stats(env, user, q) {
   // ตลาดที่จัดในวันนั้น (ตามขอบเขต)
   const { w, b, region } = scope(user, qq);
   const mw = w.map((x) => x.replace('r.market_id', 'm.id'));
+  // ทุกวัน: ทุกตลาดในขอบเขต นับยอดรวมทุกวัน (?1 = '' ทำให้เงื่อนไขวันเป็นจริงเสมอ)
+  const dayCond = `(?1 = '' OR ${DAY} = ?1)`;
   const mk = await env.DB.prepare(`SELECT m.id, m.name, m.province, m.region,
-      (SELECT COUNT(*) FROM reg_coupon r WHERE r.market_id = m.id AND r.hidden = 0 AND ${DAY} = ?1) AS coupon,
-      (SELECT COUNT(*) FROM reg_orange r WHERE r.market_id = m.id AND r.hidden = 0 AND ${DAY} = ?1) AS orange,
-      (SELECT COALESCE(SUM(coupon_count),0) FROM reg_return r WHERE r.market_id = m.id AND r.hidden = 0 AND ${DAY} = ?1) AS returned
-    FROM markets m WHERE m.active = 1 AND ?1 BETWEEN m.event_date AND COALESCE(m.end_date, m.event_date)${mw.length ? ' AND ' + mw.join(' AND ') : ''}
-    ORDER BY coupon + orange DESC`).bind(date, ...b).all();
+      (SELECT COUNT(*) FROM reg_coupon r WHERE r.market_id = m.id AND r.hidden = 0 AND ${dayCond}) AS coupon,
+      (SELECT COUNT(*) FROM reg_orange r WHERE r.market_id = m.id AND r.hidden = 0 AND ${dayCond}) AS orange,
+      (SELECT COALESCE(SUM(coupon_count),0) FROM reg_return r WHERE r.market_id = m.id AND r.hidden = 0 AND ${dayCond}) AS returned
+    FROM markets m WHERE m.active = 1 AND (?1 = '' OR ?1 BETWEEN m.event_date AND COALESCE(m.end_date, m.event_date))${mw.length ? ' AND ' + mw.join(' AND ') : ''}
+    ORDER BY coupon + orange DESC, m.event_date`).bind(date, ...b).all();
   out.markets_today = mk.results;
   const mc = await env.DB.prepare(`SELECT COUNT(*) AS n FROM markets m WHERE m.active = 1${mw.length ? ' AND ' + mw.join(' AND ') : ''}`).bind(...b).first();
   out.markets_total = mc.n;
@@ -288,7 +292,7 @@ async function stats(env, user, q) {
         SUM(CASE WHEN t.f = 'c' THEN 1 ELSE 0 END) AS coupon, SUM(CASE WHEN t.f = 'o' THEN 1 ELSE 0 END) AS orange
       FROM (SELECT market_id, 'c' AS f, created_at, hidden FROM reg_coupon UNION ALL SELECT market_id, 'o', created_at, hidden FROM reg_orange) t
       JOIN markets m ON m.id = t.market_id
-      WHERE t.hidden = 0 AND date(datetime(t.created_at, '+7 hours')) = ?1 GROUP BY m.region`).bind(date).all();
+      WHERE t.hidden = 0 AND (?1 = '' OR date(datetime(t.created_at, '+7 hours')) = ?1) GROUP BY m.region`).bind(date).all();
     out.by_region = REGIONS.map((r) => rg.results.find((x) => x.region === r) || { region: r, coupon: 0, orange: 0 });
   }
   return json(out);

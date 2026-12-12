@@ -176,10 +176,10 @@ function marketSel(v,id,region){const ms=(MARKETS||[]).filter(m=>!region||m.regi
   return `<select id="${id}" style="max-width:260px"><option value="">${isAdmin()&&!region?'ทุกตลาด':'ทุกตลาดใน'+(region||USER.region||'')}</option>${ms.map(m=>`<option value="${esc(m.id)}" ${m.id===v?'selected':''}>${esc(m.id)} · ${esc(m.name)} (${dTH(m.event_date)})</option>`).join('')}</select>`}
 const kpi=(items)=>`<div class="kpis">${items.map(([a,b,i,c])=>`<div class="k ${c||''}"><span>${a}</span><b>${b}</b><i>${i||'&nbsp;'}</i></div>`).join('')}</div>`;
 function bars(list,o){const mx=Math.max(1,...list.map(x=>x[1]));return list.length?list.map(([n,v,lab])=>`<div class="bar"><span class="n" title="${esc(n)}">${esc(n)}</span><span class="t"><i class="${o?'o':''}" style="width:${v*100/mx}%"></i></span><span class="v">${lab??nf(v)}</span></div>`).join(''):'<div class="empty">ยังไม่มีข้อมูล</div>'}
-function pager(total,st,cb,unit='รายการ'){
+function pager(total,st,cb,unit='รายการ',sizes=[25,50,100,500]){
   const pages=Math.max(1,Math.ceil(total/st.limit)),a=total?(st.page-1)*st.limit+1:0,b=Math.min(total,st.page*st.limit);
   const el=document.createElement('div');el.className='pg';
-  el.innerHTML=`<span>แสดง <select>${[25,50,100,500].map(n=>`<option ${n===st.limit?'selected':''}>${n}</option>`).join('')}</select> ${unit} · ${nf(a)}–${nf(b)} จาก ${nf(total)}</span>
+  el.innerHTML=`<span>แสดง <select>${sizes.map(n=>`<option ${n===st.limit?'selected':''}>${n}</option>`).join('')}</select> ${unit} · ${nf(a)}–${nf(b)} จาก ${nf(total)}</span>
   <span><button data-p="${st.page-1}" ${st.page<=1?'disabled':''}>‹ ก่อนหน้า</button> หน้า ${st.page}/${pages} <button data-p="${st.page+1}" ${st.page>=pages?'disabled':''}>ถัดไป ›</button></span>`;
   el.querySelector('select').onchange=e=>{st.limit=+e.target.value;st.page=1;cb()};
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>{st.page=+b.dataset.p;cb()});
@@ -194,7 +194,7 @@ async function viewOverview(){
   await loadMarkets();const st=S.ov;
   const d=await api('/api/admin/stats?'+qs({...st,date:st.date||'all'}));
   const ALL=!st.date, dl=ALL?'ทุกวัน':dTH(d.date), mkT=ALL?'ตลาด (รวมทุกวัน)':'ตลาดวันนี้';
-  const mkList=ALL?d.markets_today.filter(m=>m.coupon+m.orange>0).slice(0,15):d.markets_today;
+  const mkList=d.markets_today;
   const F=d.forms,c=F.coupon,o=F.orange,r=F.return;
   const regionLabel=isAdmin()?(st.region||'ทุกภาค'):USER.region;
   $('#main').innerHTML=`<div class="f"><input type="date" id="od" value="${st.date}" ${ALL?'style="opacity:.45"':''}><button class="${ALL?'btn':'btn2'}" id="oall">ทุกวัน</button>${regionSel(st.region,'or')}${marketSel(st.market,'om',isAdmin()?st.region:USER.region)}
@@ -204,9 +204,15 @@ async function viewOverview(){
     ALL?['ตลาดที่มีคนลงทะเบียน',nf(d.markets_today.filter(m=>m.coupon+m.orange>0).length),`${regionLabel} · จาก ${nf(d.markets_total)} ตลาด`,'']:['ตลาดที่จัดวันนี้',nf(d.markets_today.length),`${regionLabel} · จาก ${nf(d.markets_total)} ตลาด`,'']])}
   <div class="grid">${d.by_region?`<div class="box"><h3>แยกตามภาค (${dl})</h3>${bars(d.by_region.map(x=>[x.region,x.coupon+x.orange,`${nf(x.coupon)} / ${nf(x.orange)}`]))}<p style="color:#9aa1b5;font-size:12px;margin-top:6px">ตัวเลข = คูปอง / ส้ม</p></div>`
     :`<div class="box"><h3>${mkT} (ส้ม)</h3>${bars(mkList.map(m=>[m.name,m.orange]),true)}</div>`}
-  <div class="box"><h3>${mkT} (คูปอง / ส้ม)${ALL?' · 15 อันดับแรก':''}</h3>${bars(mkList.map(m=>[m.name,m.coupon+m.orange,`${nf(m.coupon)} / ${nf(m.orange)}`]))}</div></div>
+  <div class="box"><h3>${mkT} (คูปอง / ส้ม)</h3><div id="mkb"></div></div></div>
   <div class="box"><h3>รายการล่าสุด</h3><div id="rec"></div><p style="margin-top:8px"><a class="lnk" id="more">ดูรายการทั้งหมด ›</a></p></div>`;
   const re=()=>{viewOverview().catch(()=>{})};
+  const mp=S.ovmk||(S.ovmk={limit:10,page:1}),mx=Math.max(1,...mkList.map(m=>m.coupon+m.orange));
+  const drawMk=()=>{const pages=Math.max(1,Math.ceil(mkList.length/mp.limit));if(mp.page>pages)mp.page=pages;
+    const from=(mp.page-1)*mp.limit,part=mkList.slice(from,from+mp.limit),box=$('#mkb');
+    box.innerHTML=part.length?part.map((m,i)=>{const v=m.coupon+m.orange;return `<div class="bar"><span class="n" title="${esc(m.name)}">${from+i+1}. ${esc(m.name)}</span><span class="t"><i style="width:${v*100/mx}%"></i></span><span class="v">${nf(m.coupon)} / ${nf(m.orange)}</span></div>`}).join(''):'<div class="empty">ยังไม่มีข้อมูล</div>';
+    if(mkList.length>10)box.appendChild(pager(mkList.length,mp,drawMk,'ตลาด',[10,25,50,100]));};
+  drawMk();
   $('#od').onchange=e=>{st.date=e.target.value||todayTH();re()};
   $('#oall').onclick=()=>{st.date=ALL?todayTH():'';re()};
   if($('#or'))$('#or').onchange=e=>{st.region=e.target.value;st.market='';re()};

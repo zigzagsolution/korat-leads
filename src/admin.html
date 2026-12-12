@@ -28,7 +28,7 @@ button,input,select{font:inherit}
 .box{background:#fff;border-radius:14px;border:1px solid #e3e7f0;padding:14px 16px;margin-bottom:14px}
 .rgm{margin-top:14px;border-top:1px solid #eef1f6;padding-top:12px}.rgm h4{font-family:Prompt;font-size:14px;font-weight:600;margin-bottom:6px}
 .rgm table{width:100%;border-collapse:collapse;font-size:13px}.rgm th{color:#8a91a6;font-weight:500;text-align:right;padding:5px 6px;border-bottom:1px solid #eef1f6}.rgm th:first-child,.rgm td:first-child{text-align:left}
-.rgm td{text-align:right;padding:6px;border-bottom:1px solid #f3f5f9;white-space:nowrap}.rgm td:nth-child(2){color:#16803c;font-weight:600}.rgm td:nth-child(3){color:#1f3a8a;font-weight:600}.rgm td:nth-child(4){color:#c2410c}
+.rgm td{text-align:right;padding:6px;border-bottom:1px solid #f3f5f9;white-space:nowrap}.rgm td:nth-child(2){color:#16803c;font-weight:600}.rgm td:nth-child(3){color:#c2410c}
 .rgm tr.tot td{font-weight:700;border-bottom:0}.rgm .pb{display:inline-block;width:60px;height:6px;border-radius:4px;background:#eef1f6;margin-right:6px;vertical-align:middle;overflow:hidden}.rgm .pb i{display:block;height:100%;background:#16803c}
 .rgm p{color:#9aa1b5;font-size:12px;margin-top:6px}
 .box h3{font-family:Prompt;font-size:15px;margin-bottom:10px;font-weight:600}
@@ -195,10 +195,10 @@ function sortable(table,st,cb){table.querySelectorAll('th[data-s]').forEach(th=>
 const debounce=(f,ms=350)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(...a),ms)}};
 
 // ---------- ภาพรวม ----------
-function rgMk(rs,all){const K=['mk_total','mk_held','mk_done'],t=rs.reduce((a,x)=>(K.forEach(k=>a[k]+=x[k]||0),a),{mk_total:0,mk_held:0,mk_done:0});
-  const row=(n,x,b)=>{const T=x.mk_total||0,H=x.mk_held||0,D=x.mk_done||0,p=T?Math.round(H*100/T):0;return `<tr${b?' class="tot"':''}><td>${n}</td><td>${nf(H)}</td><td>${nf(D)}</td><td>${nf(T-H)}</td><td>${nf(T)}</td><td><span class="pb"><i style="width:${p}%"></i></span>${p}%</td></tr>`};
-  return `<div class="rgm"><h4>ตลาดแต่ละภาค${all?' (ถึงวันนี้)':' (ถึงวันที่เลือก)'}</h4><table><thead><tr><th>ภาค</th><th>จัดแล้ว</th><th>มีคนลง</th><th>ยังไม่จัด</th><th>ทั้งหมด</th><th></th></tr></thead><tbody>${rs.map(x=>row(esc(x.region),x)).join('')}${row('รวม',t,1)}</tbody></table>
-  <p>จัดแล้ว = ถึงวันจัดแล้ว · มีคนลง = มีคนลงทะเบียนคูปองหรือส้มแล้วอย่างน้อย 1 คน · % = จัดแล้ว จากทั้งหมด</p></div>`}
+function rgMk(rs,all){const t=rs.reduce((a,x)=>({mk_total:a.mk_total+(x.mk_total||0),mk_done:a.mk_done+(x.mk_done||0)}),{mk_total:0,mk_done:0});
+  const row=(n,x,b)=>{const T=x.mk_total||0,D=x.mk_done||0,p=T?Math.round(D*100/T):0;return `<tr${b?' class="tot"':''}><td>${n}</td><td>${nf(D)}</td><td>${nf(T-D)}</td><td>${nf(T)}</td><td><span class="pb"><i style="width:${p}%"></i></span>${p}%</td></tr>`};
+  return `<div class="rgm"><h4>ตลาดแต่ละภาค${all?' (ถึงวันนี้)':' (ถึงวันที่เลือก)'}</h4><table><thead><tr><th>ภาค</th><th>จัดแล้ว</th><th>ยังไม่จัด</th><th>ทั้งหมด</th><th></th></tr></thead><tbody>${rs.map(x=>row(esc(x.region),x)).join('')}${row('รวม',t,1)}</tbody></table>
+  <p>จัดแล้ว = ถึงวันจัดแล้ว และมีคนลงทะเบียนคูปองหรือส้มแล้วอย่างน้อย 1 คน</p></div>`}
 async function viewOverview(){
   await loadMarkets();const st=S.ov;
   const d=await api('/api/admin/stats?'+qs({...st,date:st.date||'all'}));

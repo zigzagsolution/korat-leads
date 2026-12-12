@@ -1,13 +1,13 @@
 // ฟอร์มลงทะเบียน งานลอยกระทง 100 ตลาด
 // 2 ฟอร์ม: coupon (ไม่มีรูป) / orange (มีรูปถ่ายตอนรับส้ม) เก็บคนละตาราง
 // ห้ามซ้ำ: ชื่อ-สกุล และ LINE uid (ภายในตารางของฟอร์มนั้น) · เบอร์ซ้ำได้
-// ยกเว้นฟอร์มส้ม: LINE เดิมลงให้คนอื่นได้ ครั้งที่ 2 ขึ้นไปบันทึก uid จำลองจาก mock_line_uid + remark A
+// ฟอร์มคูปองและส้ม: LINE เดิมลงให้คนอื่นได้ ครั้งที่ 2 ขึ้นไปบันทึก uid จำลองจาก mock_line_uid + remark A (ชื่อ-สกุลยังห้ามซ้ำ)
 
 import { authUser, adminRoutes, kickMessage, login as adminLogin } from './admin.js';
 
 const FORMS = {
-  coupon: { table: 'reg_coupon', prefix: 'LK', photo: false },
-  orange: { table: 'reg_orange', prefix: 'OR', photo: true },
+  coupon: { table: 'reg_coupon', prefix: 'LK', photo: false, mock: true },
+  orange: { table: 'reg_orange', prefix: 'OR', photo: true, mock: true },
 };
 const MAX_SIG = 400 * 1024;
 const MAX_PHOTO = 1536 * 1024; // เผื่อกรณีเก็บใน D1 (จำกัดแถวละ 2MB)
@@ -129,11 +129,11 @@ async function register(req, env, form) {
   // แจ้งว่าเคยลงไว้เมื่อไร ที่ตลาดไหน (ไม่ส่งเบอร์ / รหัสอ้างอิง / ข้อมูลส่วนตัวอื่น)
   const dup = (error, msg, r, field) =>
     json({ ok: false, error, message: msg, field, prev: { at: r.created_at, market: r.market_name, province: r.province || null } }, 409);
-  // ฟอร์มส้ม: LINE เดิมลงให้คนอื่นได้ -> ใช้ uid จำลองแทน + remark 'A' (uid จริงเก็บใน real_line_uid)
+  // ฟอร์มคูปอง/ส้ม: LINE เดิมลงให้คนอื่นได้ -> ใช้ uid จำลองแทน + remark 'A' (uid จริงเก็บใน real_line_uid)
   let useMock = false;
   for (const r of ex.results || []) {
     if (line?.uid && r.line_uid === line.uid) {
-      if (form === 'orange') { useMock = true; continue; }
+      if (F.mock) { useMock = true; continue; }
       return dup('dup_line', lineMsg, r);
     }
     if (r.name_key === key) return dup('dup_name', dupMsg, r, 'name');
@@ -162,7 +162,7 @@ async function register(req, env, form) {
     'signature_key', 'consent_ver', 'consent_at', 'source', 'created_at', 'updated_at'];
   if (F.photo) cols.push('photo_key');
   cols.push('market_id', 'market_name');
-  if (form === 'orange') cols.push('remark', 'real_line_uid');
+  if (F.mock) cols.push('remark', 'real_line_uid');
 
   let code, mockUid = null;
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -172,7 +172,7 @@ async function register(req, env, form) {
       sigKey, env.CONSENT_VER || 'v1', now, line?.uid ? 'liff' : 'web', now, now];
     if (F.photo) vals.push(photoKey);
     vals.push(market.id, market.name);
-    if (form === 'orange') vals.push(mockUid ? 'A' : null, line?.uid ?? null);
+    if (F.mock) vals.push(mockUid ? 'A' : null, line?.uid ?? null);
     try {
       await env.DB.prepare(
         `INSERT INTO ${F.table} (${cols.join(',')}) VALUES (${cols.map((_, i) => '?' + (i + 1)).join(',')})`
@@ -182,7 +182,7 @@ async function register(req, env, form) {
       const m = String(e && e.message);
       if (/UNIQUE/i.test(m) && /ref_code/.test(m) && attempt < 4) continue;
       // LINE เดียวกันส่งพร้อมกัน 2 ครั้ง: ครั้งหลังเปลี่ยนไปใช้ uid จำลอง
-      if (form === 'orange' && !useMock && line?.uid && /UNIQUE/i.test(m) && /line_uid/.test(m) && attempt < 4) { useMock = true; continue; }
+      if (F.mock && !useMock && line?.uid && /UNIQUE/i.test(m) && /line_uid/.test(m) && attempt < 4) { useMock = true; continue; }
       if (mockUid) await env.DB.prepare('UPDATE mock_line_uid SET used_ref = NULL, used_at = NULL WHERE used_ref = ?1').bind(id).run();
       await delFiles([sigKey, photoKey].filter(Boolean));
       if (/UNIQUE/i.test(m) && /line_uid/.test(m)) return fail(409, 'dup_line', lineMsg);
@@ -227,8 +227,8 @@ async function me(req, env, form) {
   if (!line || line.invalid) return json({ ok: true, registered: false });
   const r = await env.DB.prepare(`SELECT ref_code, first_name, last_name, market_name, created_at FROM ${F.table} WHERE line_uid = ?1`)
     .bind(line.uid).first();
-  // ฟอร์มส้ม: LINE เดิมลงให้คนอื่นได้ จึงเปิดฟอร์มเปล่าให้กรอกเสมอ
-  if (form === 'orange') return json({ ok: true, registered: false });
+  // ฟอร์มคูปอง/ส้ม: LINE เดิมลงให้คนอื่นได้ จึงเปิดฟอร์มเปล่าให้กรอกเสมอ
+  if (F.mock) return json({ ok: true, registered: false });
   return json({ ok: true, registered: !!r, ...(r || {}) });
 }
 
@@ -345,7 +345,7 @@ async function exportCsv(env, form, url) {
   const { results } = await env.DB.prepare(`SELECT * FROM ${F.table} ORDER BY created_at`).all();
   const cols = ['ref_code', 'market_id', 'market_name', 'first_name', 'last_name', 'phone', 'line_uid', 'line_name', 'source', 'status', 'created_at', 'signature_key'];
   if (F.photo) cols.push('photo_key');
-  if (form === 'orange') cols.push('remark', 'real_line_uid');
+  if (F.mock) cols.push('remark', 'real_line_uid');
   const base = url.origin + '/api/admin/file?k=';
   const lines = [cols.concat(['signature_url'], F.photo ? ['photo_url'] : []).join(',')];
   for (const r of results) {

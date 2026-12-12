@@ -140,7 +140,7 @@ function listWhere(user, form, q, { withDate = true, withHidden = true } = {}) {
     b.push(like, like);
     if (digits.length >= 3) { parts.push('r.phone LIKE ?'); b.push('%' + digits + '%'); }
     if (F.line && user.role === 'admin') { parts.push('r.line_uid LIKE ?'); b.push(like); }
-    if (form === 'orange' && user.role === 'admin') { parts.push('r.real_line_uid LIKE ?'); b.push(like); }
+    if (form !== 'return' && user.role === 'admin') { parts.push('r.real_line_uid LIKE ?'); b.push(like); }
     w.push('(' + parts.join(' OR ') + ')');
   }
   return { sql: w.length ? ' WHERE ' + w.join(' AND ') : '', b };
@@ -160,7 +160,7 @@ function shapeRow(user, form, r) {
   if (form === 'return') Object.assign(o, { coupon_count: r.coupon_count, coupon_value: r.coupon_value, amount: r.amount });
   if (user.role === 'admin' && FORMS[form].line) {
     o.line_uid = r.line_uid; o.line_name = r.line_name;
-    if (form === 'orange') { o.remark = r.remark; o.real_line_uid = r.real_line_uid; }
+    if (form !== 'return') { o.remark = r.remark; o.real_line_uid = r.real_line_uid; }
   }
   return o;
 }
@@ -169,7 +169,7 @@ function selectCols(form) {
   let c = `r.id, r.ref_code, ${F.name} AS name, r.phone, r.market_id, r.market_name, r.created_at, r.signature_key, r.hidden, m.province, m.region`;
   if (F.photo) c += ', r.photo_key';
   if (F.line) c += ', r.line_uid, r.line_name';
-  if (form === 'orange') c += ', r.remark, r.real_line_uid';
+  if (form !== 'return') c += ', r.remark, r.real_line_uid';
   if (form === 'return') c += ', r.coupon_count, r.coupon_value, r.amount';
   return c;
 }
@@ -182,7 +182,7 @@ async function list(env, user, q) {
   let sortKey = q.get('sort') || 'time';
   let sortCol = SORTS[sortKey] === undefined ? 'r.created_at' : SORTS[sortKey];
   if (sortKey === 'name') sortCol = 'name';
-  if ((sortKey === 'remark' && (form !== 'orange' || user.role !== 'admin')) || ((sortKey === 'count' || sortKey === 'amount') && form !== 'return')) sortCol = 'r.created_at';
+  if ((sortKey === 'remark' && (form === 'return' || user.role !== 'admin')) || ((sortKey === 'count' || sortKey === 'amount') && form !== 'return')) sortCol = 'r.created_at';
   const dir = q.get('dir') === 'asc' ? 'ASC' : 'DESC';
   const limit = [25, 50, 100, 500].includes(+q.get('limit')) ? +q.get('limit') : 25;
   const page = Math.max(1, parseInt(q.get('page')) || 1);
@@ -195,7 +195,7 @@ async function list(env, user, q) {
   const day = listWhere(user, form, q2);
   const all = listWhere(user, form, q2, { withDate: false });
   const sumCols = form === 'return' ? ', COALESCE(SUM(r.coupon_count),0) AS coupons, COALESCE(SUM(r.amount),0) AS amount, COUNT(DISTINCT r.phone) AS shops' : '';
-  const remarkCol = form === 'orange' ? ", SUM(CASE WHEN r.remark = 'A' THEN 1 ELSE 0 END) AS remark_a" : '';
+  const remarkCol = form !== 'return' ? ", SUM(CASE WHEN r.remark = 'A' THEN 1 ELSE 0 END) AS remark_a" : '';
   const sDay = await env.DB.prepare(`SELECT COUNT(*) AS n, COUNT(DISTINCT r.market_id) AS markets${sumCols}${remarkCol}${FROM(form)}${day.sql}`).bind(...day.b).first();
   const sAll = await env.DB.prepare(`SELECT COUNT(*) AS n${sumCols}${FROM(form)}${all.sql}`).bind(...all.b).first();
   let hiddenN = 0;
@@ -218,8 +218,8 @@ async function entry(env, user, q) {
   const r = await env.DB.prepare(`SELECT ${selectCols(form)}${FROM(form)} WHERE r.id = ?1`).bind(q.get('id') || '').first();
   if (!r || (user.role === 'staff' && (r.region !== user.region || r.hidden))) return fail(404, 'not_found', 'ไม่พบรายการ');
   const o = shapeRow(user, form, r);
-  if (form === 'orange' && user.role === 'admin' && r.real_line_uid) {
-    o.real_uid_count = (await env.DB.prepare('SELECT COUNT(*) AS n FROM reg_orange WHERE real_line_uid = ?1').bind(r.real_line_uid).first()).n;
+  if (form !== 'return' && user.role === 'admin' && r.real_line_uid) {
+    o.real_uid_count = (await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${FORMS[form].t} WHERE real_line_uid = ?1`).bind(r.real_line_uid).first()).n;
   }
   await log(env, user, 'view_entry', r.ref_code, form, r.id);
   return json({ ok: true, entry: o });
@@ -267,7 +267,7 @@ async function stats(env, user, q) {
   for (const form of Object.keys(FORMS)) {
     const day = listWhere(user, form, qq), all = listWhere(user, form, qq, { withDate: false });
     const extra = form === 'return' ? ', COALESCE(SUM(r.coupon_count),0) AS coupons, COALESCE(SUM(r.amount),0) AS amount, COUNT(DISTINCT r.phone) AS shops'
-      : form === 'orange' ? ", SUM(CASE WHEN r.remark = 'A' THEN 1 ELSE 0 END) AS remark_a" : '';
+      : ", SUM(CASE WHEN r.remark = 'A' THEN 1 ELSE 0 END) AS remark_a";
     out.forms[form] = {
       day: await env.DB.prepare(`SELECT COUNT(*) AS n${extra}${FROM(form)}${day.sql}`).bind(...day.b).first(),
       all: await env.DB.prepare(`SELECT COUNT(*) AS n${extra}${FROM(form)}${all.sql}`).bind(...all.b).first(),
@@ -443,7 +443,7 @@ async function exportCsv(env, user, q) {
   const base = ['ref_code', 'created_at', 'market_id', 'market_name', 'province', 'region'];
   const cols = form === 'return'
     ? base.concat(['name', 'phone', 'coupon_count', 'coupon_value', 'amount', 'hidden', 'signature_key'])
-    : base.concat(['first_name', 'last_name', 'phone', 'line_uid', 'line_name', 'source', 'hidden', 'signature_key'], form === 'orange' ? ['photo_key', 'remark', 'real_line_uid'] : []);
+    : base.concat(['first_name', 'last_name', 'phone', 'line_uid', 'line_name', 'source', 'hidden', 'signature_key'], form === 'orange' ? ['photo_key', 'remark', 'real_line_uid'] : form === 'coupon' ? ['remark', 'real_line_uid'] : []);
   const lines = [cols.join(',')];
   for (const r of results) lines.push(cols.map((c) => csvCell(c === 'created_at' ? new Date(new Date(r[c]).getTime() + 7 * 3600e3).toISOString().slice(0, 19).replace('T', ' ') : r[c])).join(','));
   const label = [form, q.get('date') || 'ทุกวัน', q.get('region') || 'ทุกภาค', q.get('market') || ''].filter(Boolean).join(' · ');

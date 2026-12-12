@@ -293,7 +293,15 @@ async function stats(env, user, q) {
       FROM (SELECT market_id, 'c' AS f, created_at, hidden FROM reg_coupon UNION ALL SELECT market_id, 'o', created_at, hidden FROM reg_orange) t
       JOIN markets m ON m.id = t.market_id
       WHERE t.hidden = 0 AND (?1 = '' OR date(datetime(t.created_at, '+7 hours')) = ?1) GROUP BY m.region`).bind(date).all();
-    out.by_region = REGIONS.map((r) => rg.results.find((x) => x.region === r) || { region: r, coupon: 0, orange: 0 });
+    // ตลาดต่อภาค: ทั้งหมด / ลงแล้ว (มีคนลงทะเบียนคูปองหรือส้มอย่างน้อย 1 คน จนถึงวันที่เลือก)
+    const upTo = `(?1 = '' OR ${DAY} <= ?1)`;
+    const mr = await env.DB.prepare(`SELECT m.region, COUNT(*) AS mk_total,
+        SUM(CASE WHEN m.event_date <= ?2 THEN 1 ELSE 0 END) AS mk_held,
+        SUM(CASE WHEN EXISTS (SELECT 1 FROM reg_coupon r WHERE r.market_id = m.id AND r.hidden = 0 AND ${upTo})
+                   OR EXISTS (SELECT 1 FROM reg_orange r WHERE r.market_id = m.id AND r.hidden = 0 AND ${upTo}) THEN 1 ELSE 0 END) AS mk_done
+      FROM markets m WHERE m.active = 1 GROUP BY m.region`).bind(date, date || todayTH()).all();
+    out.by_region = REGIONS.map((r) => ({ region: r, coupon: 0, orange: 0, ...(rg.results.find((x) => x.region === r) || {}),
+      mk_total: 0, mk_held: 0, mk_done: 0, ...(mr.results.find((x) => x.region === r) || {}) }));
   }
   return json(out);
 }

@@ -26,6 +26,11 @@ button,input,select{font:inherit}
 .k.o b{color:#d8600a}.k.c b{color:#1a2d6b}.k.r b{color:#7a3fb0}.k.x b{color:#b0352a}.k.x i{color:#b0352a}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
 .box{background:#fff;border-radius:14px;border:1px solid #e3e7f0;padding:14px 16px;margin-bottom:14px}
+.rgm{margin-top:14px;border-top:1px solid #eef1f6;padding-top:12px}.rgm h4{font-family:Prompt;font-size:14px;font-weight:600;margin-bottom:6px}
+.rgm table{width:100%;border-collapse:collapse;font-size:13px}.rgm th{color:#8a91a6;font-weight:500;text-align:right;padding:5px 6px;border-bottom:1px solid #eef1f6}.rgm th:first-child,.rgm td:first-child{text-align:left}
+.rgm td{text-align:right;padding:6px;border-bottom:1px solid #f3f5f9;white-space:nowrap}.rgm td:nth-child(2){color:#16803c;font-weight:600}.rgm td:nth-child(3){color:#1f3a8a;font-weight:600}.rgm td:nth-child(4){color:#c2410c}
+.rgm tr.tot td{font-weight:700;border-bottom:0}.rgm .pb{display:inline-block;width:60px;height:6px;border-radius:4px;background:#eef1f6;margin-right:6px;vertical-align:middle;overflow:hidden}.rgm .pb i{display:block;height:100%;background:#16803c}
+.rgm p{color:#9aa1b5;font-size:12px;margin-top:6px}
 .box h3{font-family:Prompt;font-size:15px;margin-bottom:10px;font-weight:600}
 .bar{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:13px}
 .bar .n{width:200px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bar .t{flex:1;height:10px;background:#eef1f7;border-radius:6px;overflow:hidden}
@@ -190,6 +195,10 @@ function sortable(table,st,cb){table.querySelectorAll('th[data-s]').forEach(th=>
 const debounce=(f,ms=350)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>f(...a),ms)}};
 
 // ---------- ภาพรวม ----------
+function rgMk(rs,all){const K=['mk_total','mk_held','mk_done'],t=rs.reduce((a,x)=>(K.forEach(k=>a[k]+=x[k]||0),a),{mk_total:0,mk_held:0,mk_done:0});
+  const row=(n,x,b)=>{const T=x.mk_total||0,H=x.mk_held||0,D=x.mk_done||0,p=T?Math.round(H*100/T):0;return `<tr${b?' class="tot"':''}><td>${n}</td><td>${nf(H)}</td><td>${nf(D)}</td><td>${nf(T-H)}</td><td>${nf(T)}</td><td><span class="pb"><i style="width:${p}%"></i></span>${p}%</td></tr>`};
+  return `<div class="rgm"><h4>ตลาดแต่ละภาค${all?' (ถึงวันนี้)':' (ถึงวันที่เลือก)'}</h4><table><thead><tr><th>ภาค</th><th>จัดแล้ว</th><th>มีคนลง</th><th>ยังไม่จัด</th><th>ทั้งหมด</th><th></th></tr></thead><tbody>${rs.map(x=>row(esc(x.region),x)).join('')}${row('รวม',t,1)}</tbody></table>
+  <p>จัดแล้ว = ถึงวันจัดแล้ว · มีคนลง = มีคนลงทะเบียนคูปองหรือส้มแล้วอย่างน้อย 1 คน · % = จัดแล้ว จากทั้งหมด</p></div>`}
 async function viewOverview(){
   await loadMarkets();const st=S.ov;
   const d=await api('/api/admin/stats?'+qs({...st,date:st.date||'all'}));
@@ -202,7 +211,7 @@ async function viewOverview(){
   ${kpi([['ลงทะเบียนรับคูปอง',nf(c.day.n),ALL?'รวมทุกวัน':`${dl} · รวม ${nf(c.all.n)}`,'c'],['ลงทะเบียนรับส้ม',nf(o.day.n),`${dl} · remark A ${nf(o.day.remark_a)}${ALL?'':' · รวม '+nf(o.all.n)}`,'o'],
     ['ร้านค้าคืนคูปอง',nf(r.day.coupons),`ใบ · ${nf(r.day.shops)} ร้าน · ${nf(r.day.amount)} บาท`,'r'],
     ALL?['ตลาดที่มีคนลงทะเบียน',nf(d.markets_today.filter(m=>m.coupon+m.orange>0).length),`${regionLabel} · จาก ${nf(d.markets_total)} ตลาด`,'']:['ตลาดที่จัดวันนี้',nf(d.markets_today.length),`${regionLabel} · จาก ${nf(d.markets_total)} ตลาด`,'']])}
-  <div class="grid">${d.by_region?`<div class="box"><h3>แยกตามภาค (${dl})</h3>${bars(d.by_region.map(x=>[x.region,x.coupon+x.orange,`${nf(x.coupon)} / ${nf(x.orange)}`]))}<p style="color:#9aa1b5;font-size:12px;margin-top:6px">ตัวเลข = คูปอง / ส้ม</p></div>`
+  <div class="grid">${d.by_region?`<div class="box"><h3>แยกตามภาค (${dl})</h3>${bars(d.by_region.map(x=>[x.region,x.coupon+x.orange,`${nf(x.coupon)} / ${nf(x.orange)}`]))}<p style="color:#9aa1b5;font-size:12px;margin-top:6px">ตัวเลข = คูปอง / ส้ม</p>${rgMk(d.by_region,ALL)}</div>`
     :`<div class="box"><h3>${mkT} (ส้ม)</h3>${bars(mkList.map(m=>[m.name,m.orange]),true)}</div>`}
   <div class="box"><h3>${mkT} (คูปอง / ส้ม)</h3><div id="mkb"></div></div></div>
   <div class="box"><h3>รายการล่าสุด</h3><div id="rec"></div><p style="margin-top:8px"><a class="lnk" id="more">ดูรายการทั้งหมด ›</a></p></div>`;

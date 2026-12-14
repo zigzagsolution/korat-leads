@@ -477,10 +477,34 @@ async function viewExport(){
   $('#xm').onchange=e=>{st.market=e.target.value;re()};$('#xh').onchange=e=>{st.hidden=e.target.value;re()};
   const rng=st.from||st.to?`${st.from?dTH(st.from):'เริ่มต้น'} ถึง ${st.to?dTH(st.to):'ล่าสุด'}`:'ทุกวัน';
   api('/api/admin/export-xlsx?'+qs({...filt(),fields:'ref_code',count:1})).then(d=>{$('#xn').innerHTML=`พบ <b>${nf(d.n)}</b> รายการ · ${FORM[st.form].label} · ${rng} · ${st.region||'ทุกภาค'}${st.market?' · '+esc(st.market):''}`}).catch(()=>{});
-  $('#xgo').onclick=async()=>{const b=$('#xgo');b.disabled=true;b.textContent='กำลังสร้างไฟล์…';
-    try{const r=await api('/api/admin/export-xlsx?'+qs({...filt(),fields:fields().join(',')}));const bl=await r.blob(),a=document.createElement('a');
+  $('#xgo').onclick=async()=>{const b=$('#xgo'),F=fields(),IMG=F.filter(k=>k==='sig_img'||k==='photo_img');b.disabled=true;b.textContent='กำลังสร้างไฟล์…';
+    try{let bl;
+      if(IMG.length){bl=await xlsxWithImages(filt(),F,(n,t)=>{b.textContent=`กำลังใส่รูป ${nf(n)} / ${nf(t)}…`});if(!bl){b.disabled=false;b.textContent='ดาวน์โหลด Excel (.xlsx)';return}}
+      else bl=await (await api('/api/admin/export-xlsx?'+qs({...filt(),fields:F.join(',')}))).blob();
+      const a=document.createElement('a');
       a.href=URL.createObjectURL(bl);a.download=`${st.form}-${st.from||st.to?(st.from||"start")+"_"+(st.to||"latest"):"all"}.xlsx`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('ดาวน์โหลดแล้ว')}
     catch(e){if(e.message!=='auth')toast(e.message)}b.disabled=false;b.textContent='ดาวน์โหลด Excel (.xlsx)'};
+}
+
+// รูปจริงในเซลล์: ดึงข้อมูลแบบ JSON แล้วย่อรูปในเครื่อง (ไฟล์ไม่ใหญ่เกิน) ก่อนสร้าง .xlsx
+async function thumb(blob,mw,mh){
+  const bm=await createImageBitmap(blob),k=Math.min(1,mw/bm.width,mh/bm.height),w=Math.max(1,Math.round(bm.width*k)),h=Math.max(1,Math.round(bm.height*k));
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,h);x.drawImage(bm,0,0,w,h);bm.close&&bm.close();
+  const out=await new Promise(r=>c.toBlob(r,'image/jpeg',.78));return {data:new Uint8Array(await out.arrayBuffer()),w,h,ext:'jpeg'};
+}
+async function xlsxWithImages(filt,F,prog){
+  const d=await api('/api/admin/export-xlsx?'+qs({...filt,fields:F.join(','),fmt:'json'}));
+  const n=d.rows.length*F.filter(k=>k==='sig_img'||k==='photo_img').length;
+  if(d.rows.length>500&&!confirm(`มี ${nf(d.rows.length)} รายการ การใส่รูปจะใช้เวลานานและไฟล์ใหญ่ แนะนำให้กรองวันที่หรือตลาดก่อน\n\nต้องการทำต่อหรือไม่`))return null;
+  const jobs=[];d.rows.forEach((_,i)=>F.forEach((k,c)=>{if(k==='sig_img'||k==='photo_img')jobs.push({i,c,kind:k==='sig_img'?'sig':'photo'})}));
+  const imgs=[];let done=0,next=0;prog(0,n);
+  const work=async()=>{while(next<jobs.length){const j=jobs[next++];
+    try{const r=await api('/api/admin/entry-file?'+qs({form:filt.form,id:d.ids[j.i],kind:j.kind}));const t=await thumb(await r.blob(),j.kind==='sig'?220:200,j.kind==='sig'?90:200);imgs.push({row:j.i,col:j.c,...t})}
+    catch(e){if(e.message==='auth')throw e;d.rows[j.i][j.c]='(ไม่มีรูป)'}
+    prog(++done,n)}};
+  await Promise.all(Array.from({length:6},work));
+  const {xlsx}=await import('/admin/xlsx.js');
+  return new Blob([xlsx(d.sheet,d.headers,d.rows,imgs)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
 
 async function viewLog(){

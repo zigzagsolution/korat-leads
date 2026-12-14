@@ -476,8 +476,11 @@ const XF = {
   remark: ['remark', 'cu'], line_uid: ['uid LINE ที่บันทึก', 'cu'], real_line_uid: ['uid LINE จริง', 'cu'], line_name: ['ชื่อใน LINE', 'cu'],
   source: ['ช่องทาง', 'cu', (r) => r.source === 'liff' ? 'LINE' : r.source === 'web' ? 'เว็บ' : r.source || ''],
   hidden: ['ซ่อนไว้', 'all', (r) => r.hidden ? 'ซ่อน' : ''],
+  // รูปจริงในเซลล์: หลังบ้านดึงรูปมาย่อแล้วใส่ในไฟล์เอง (ส่งข้อมูลแบบ JSON)
+  sig_img: ['ลายเซ็น (รูป)', 'all', () => ''], photo_img: ['รูปรับส้ม (รูป)', 'or', () => ''],
 };
-export const XLSX_FIELDS = (form) => Object.entries(XF).filter(([, v]) => v[1] === 'all' || (v[1] === 'cu') === (form !== 'return')).map(([k, v]) => [k, v[0]]);
+const IMG_FIELDS = new Set(['sig_img', 'photo_img']);
+export const XLSX_FIELDS = (form) => Object.entries(XF).filter(([, v]) => v[1] === 'all' || (v[1] === 'or' ? form === 'orange' : (v[1] === 'cu') === (form !== 'return'))).map(([k, v]) => [k, v[0]]);
 async function exportXlsx(env, user, q) {
   const form = q.get('form');
   if (!FORMS[form]) return fail(400, 'bad_form', 'ฟอร์มไม่ถูกต้อง');
@@ -490,7 +493,11 @@ async function exportXlsx(env, user, q) {
   const rows = results.map((r) => fields.map((k) => (XF[k][2] ? XF[k][2](r) : r[k] ?? '')));
   const LBL = { coupon: 'รับคูปอง', orange: 'รับส้ม', return: 'คืนคูปอง' };
   const range = q.get('from') || q.get('to') ? `${q.get('from') || 'เริ่มต้น'} ถึง ${q.get('to') || 'ล่าสุด'}` : 'ทุกวัน';
+  const imgs = fields.filter((k) => IMG_FIELDS.has(k));
+  if (imgs.length && q.get('fmt') !== 'json') return fail(400, 'need_json', 'ฟิลด์รูปต้องส่งออกจากหน้าหลังบ้าน');
   await log(env, user, 'export_xlsx', `${LBL[form]} · ${range} · ${q.get('region') || 'ทุกภาค'}${q.get('market') ? ' · ' + q.get('market') : ''} (${rows.length} แถว) ฟิลด์: ${fields.map((k) => XF[k][0]).join(', ')}`, form);
+  if (q.get('fmt') === 'json')
+    return json({ ok: true, sheet: LBL[form], headers: fields.map((k) => XF[k][0]), fields, rows, ids: results.map((r) => r.id) });
   const body = xlsx(LBL[form], fields.map((k) => XF[k][0]), rows);
   const fname = `${form}-${(q.get('from') || 'all')}${q.get('to') ? '_' + q.get('to') : ''}.xlsx`;
   return new Response(body, {

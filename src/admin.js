@@ -4,6 +4,8 @@
 // เข้าระบบด้วยรหัสส่วนตัว (เก็บเป็น SHA-256) ส่งมาทาง header x-admin-key
 // env.ADMIN_KEY ยังใช้ได้เสมอในฐานะ "แอดมินหลัก"
 
+import { xlsx } from './xlsx.js';
+
 export const REGIONS = ['ภาคเหนือ', 'ภาคกลางและตะวันออก', 'ภาคตะวันออกเฉียงเหนือ', 'ภาคใต้'];
 const KEY_PREFIX = { 'ภาคเหนือ': 'NTH', 'ภาคกลางและตะวันออก': 'CEN', 'ภาคตะวันออกเฉียงเหนือ': 'NE', 'ภาคใต้': 'STH' };
 const CODE_CHARS = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
@@ -122,12 +124,16 @@ function listWhere(user, form, q, { withDate = true, withHidden = true } = {}) {
   const { w, b } = scope(user, q);
   const date = q.get('date') || '';
   if (withDate && D.test(date)) { w.push(`${DAY} = ?`); b.push(date); }
+  // ช่วงวันที่ (หน้าส่งออก Excel)
+  const from = q.get('from') || '', to = q.get('to') || '';
+  if (withDate && D.test(from)) { w.push(`${DAY} >= ?`); b.push(from); }
+  if (withDate && D.test(to)) { w.push(`${DAY} <= ?`); b.push(to); }
   const hidden = q.get('hidden') || '0';
   if (withHidden) {
     if (user.role !== 'admin' || hidden === '0') w.push('r.hidden = 0');
     else if (hidden === '1') w.push('r.hidden = 1');
   }
-  if (form === 'orange' && user.role === 'admin') {
+  if (form !== 'return' && user.role === 'admin') {
     const rm = q.get('remark') || '';
     if (rm === 'A') w.push("r.remark = 'A'");
     else if (rm === 'none') w.push('r.remark IS NULL');
@@ -398,7 +404,7 @@ async function rekeyUser(req, env, user) {
 
 // ---------- บันทึกการใช้งาน ----------
 const LOG_GROUPS = {
-  login: ["'login'", "'logout'", "'session_expired'", "'sessions_revoked'"], login_failed: ["'login_failed'"], export: ["'export_csv'"],
+  login: ["'login'", "'logout'", "'session_expired'", "'sessions_revoked'"], login_failed: ["'login_failed'"], export: ["'export_csv'", "'export_xlsx'"],
   edit: ["'market_edit'", "'hide'", "'unhide'", "'upsert'"], view: ["'view_entry'", "'view_file'"],
   users: ["'user_add'", "'user_edit'", "'user_disable'", "'user_enable'", "'user_rekey'", "'sessions_revoked'"],
 };
@@ -421,7 +427,7 @@ async function auditLog(env, q) {
   const today = "date(datetime(at, '+7 hours')) = date(datetime('now', '+7 hours'))";
   const sum = await env.DB.prepare(`SELECT COUNT(*) AS n,
       SUM(CASE WHEN action = 'login' THEN 1 ELSE 0 END) AS logins, COUNT(DISTINCT CASE WHEN action = 'login' THEN actor END) AS login_users,
-      SUM(CASE WHEN action = 'export_csv' THEN 1 ELSE 0 END) AS exports,
+      SUM(CASE WHEN action IN ('export_csv','export_xlsx') THEN 1 ELSE 0 END) AS exports,
       SUM(CASE WHEN action IN ('market_edit','hide','unhide','upsert') THEN 1 ELSE 0 END) AS edits,
       SUM(CASE WHEN action = 'login_failed' THEN 1 ELSE 0 END) AS failed
     FROM audit_log WHERE ${today}`).first();
@@ -457,6 +463,45 @@ async function exportCsv(env, user, q) {
   });
 }
 
+// ---------- ส่งออก Excel เลือกฟิลด์ได้ (แอดมินเท่านั้น) ----------
+const thTimeStr = (iso) => iso ? new Date(new Date(iso).getTime() + 7 * 3600e3).toISOString().slice(0, 19).replace('T', ' ') : '';
+const XF = {
+  ref_code: ['รหัสอ้างอิง', 'all'], created_at: ['วันเวลา', 'all', (r) => thTimeStr(r.created_at)],
+  reg_date: ['วันที่', 'all', (r) => thTimeStr(r.created_at).slice(0, 10)],
+  market_id: ['รหัสตลาด', 'all'], market_name: ['ตลาด', 'all'], province: ['จังหวัด', 'all'], region: ['ภาค', 'all'],
+  first_name: ['ชื่อ', 'cu'], last_name: ['นามสกุล', 'cu'], full_name: ['ชื่อ-นามสกุล', 'cu', (r) => `${r.first_name || ''} ${r.last_name || ''}`.trim()],
+  name: ['ชื่อร้าน / ผู้คืน', 'ret'], phone: ['เบอร์โทร', 'all'],
+  coupon_count: ['จำนวนคูปอง (ใบ)', 'ret', (r) => Number(r.coupon_count) || 0], coupon_value: ['มูลค่าต่อใบ', 'ret', (r) => Number(r.coupon_value) || 0],
+  amount: ['ยอดเงิน (บาท)', 'ret', (r) => Number(r.amount) || 0],
+  remark: ['remark', 'cu'], line_uid: ['uid LINE ที่บันทึก', 'cu'], real_line_uid: ['uid LINE จริง', 'cu'], line_name: ['ชื่อใน LINE', 'cu'],
+  source: ['ช่องทาง', 'cu', (r) => r.source === 'liff' ? 'LINE' : r.source === 'web' ? 'เว็บ' : r.source || ''],
+  hidden: ['ซ่อนไว้', 'all', (r) => r.hidden ? 'ซ่อน' : ''],
+};
+export const XLSX_FIELDS = (form) => Object.entries(XF).filter(([, v]) => v[1] === 'all' || (v[1] === 'cu') === (form !== 'return')).map(([k, v]) => [k, v[0]]);
+async function exportXlsx(env, user, q) {
+  const form = q.get('form');
+  if (!FORMS[form]) return fail(400, 'bad_form', 'ฟอร์มไม่ถูกต้อง');
+  const allowed = new Set(XLSX_FIELDS(form).map((x) => x[0]));
+  const fields = String(q.get('fields') || '').split(',').filter((k) => allowed.has(k));
+  if (!fields.length) return fail(400, 'no_fields', 'กรุณาเลือกอย่างน้อย 1 ฟิลด์');
+  const { sql, b } = listWhere(user, form, q);
+  const { results } = await env.DB.prepare(`SELECT r.*, m.province, m.region${FROM(form)}${sql} ORDER BY r.created_at`).bind(...b).all();
+  if (q.get('count') === '1') return json({ ok: true, n: results.length });
+  const rows = results.map((r) => fields.map((k) => (XF[k][2] ? XF[k][2](r) : r[k] ?? '')));
+  const LBL = { coupon: 'รับคูปอง', orange: 'รับส้ม', return: 'คืนคูปอง' };
+  const range = q.get('from') || q.get('to') ? `${q.get('from') || 'เริ่มต้น'} ถึง ${q.get('to') || 'ล่าสุด'}` : 'ทุกวัน';
+  await log(env, user, 'export_xlsx', `${LBL[form]} · ${range} · ${q.get('region') || 'ทุกภาค'}${q.get('market') ? ' · ' + q.get('market') : ''} (${rows.length} แถว) ฟิลด์: ${fields.map((k) => XF[k][0]).join(', ')}`, form);
+  const body = xlsx(LBL[form], fields.map((k) => XF[k][0]), rows);
+  const fname = `${form}-${(q.get('from') || 'all')}${q.get('to') ? '_' + q.get('to') : ''}.xlsx`;
+  return new Response(body, {
+    headers: {
+      'content-type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'content-disposition': `attachment; filename="${fname}"`,
+      'cache-control': 'no-store',
+    },
+  });
+}
+
 // ---------- เส้นทาง ----------
 // คืน Response หรือ null ถ้าไม่ใช่เส้นทางของหลังบ้านใหม่
 export async function adminRoutes(req, env, url, user) {
@@ -485,6 +530,8 @@ export async function adminRoutes(req, env, url, user) {
   }
   if (!admin) return deny();
   if (p === '/api/admin/export') return await exportCsv(env, user, q);
+  if (p === '/api/admin/export-xlsx') return await exportXlsx(env, user, q);
+  if (p === '/api/admin/export-fields') return json({ ok: true, fields: Object.fromEntries(Object.keys(FORMS).map((f) => [f, XLSX_FIELDS(f)])) });
   if (p === '/api/admin/hide' && M === 'POST') return await hide(req, env, user);
   if (p === '/api/admin/market-save' && M === 'POST') return await upsertMarkets(req, env, user);
   if (p === '/api/admin/market-active' && M === 'POST') return await marketActive(req, env, user);

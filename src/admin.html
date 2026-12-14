@@ -25,6 +25,11 @@ button,input,select{font:inherit}
 .k span{color:#6b7390;font-size:13px}.k b{display:block;font-family:Prompt;font-size:28px;margin-top:2px;font-weight:700}.k i{font-style:normal;font-size:12px;color:#2a8a4a}
 .k.o b{color:#d8600a}.k.c b{color:#1a2d6b}.k.r b{color:#7a3fb0}.k.x b{color:#b0352a}.k.x i{color:#b0352a}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.xf{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px 14px;margin:6px 0 12px}
+.xf label{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #e3e7f0;border-radius:10px;cursor:pointer;font-size:14px;background:#fafbfd}
+.xf label.on{border-color:#0e1c47;background:#eef2fb}.xf input{width:17px;height:17px;accent-color:#0e1c47}
+.xh{display:flex;align-items:center;gap:10px;margin:4px 0 2px;flex-wrap:wrap}.xh h3{margin:0}.xh a{font-size:13px;color:#1f4fd1;cursor:pointer}
+.xs{color:#6b7390;font-size:13px}.xg{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.xg span{color:#6b7390;font-size:13px}
 .box{background:#fff;border-radius:14px;border:1px solid #e3e7f0;padding:14px 16px;margin-bottom:14px}
 .rgm{margin-top:14px;border-top:1px solid #eef1f6;padding-top:12px}.rgm h4{font-family:Prompt;font-size:14px;font-weight:600;margin-bottom:6px}
 .rgm table{width:100%;border-collapse:collapse;font-size:13px}.rgm th{color:#8a91a6;font-weight:500;text-align:right;padding:5px 6px;border-bottom:1px solid #eef1f6}.rgm th:first-child,.rgm td:first-child{text-align:left}
@@ -112,7 +117,7 @@ const todayTH=()=>new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
 const FORM={coupon:{label:'รับคูปอง',tag:'tC',short:'คูปอง'},orange:{label:'รับส้ม',tag:'tO',short:'ส้ม'},return:{label:'ร้านค้าคืนคูปอง',tag:'tR',short:'คืนคูปอง'}};
 const REGION_SHORT={'ภาคเหนือ':'เหนือ','ภาคกลางและตะวันออก':'กลาง+ตะวันออก','ภาคตะวันออกเฉียงเหนือ':'อีสาน','ภาคใต้':'ใต้'};
 const REGIONS=Object.keys(REGION_SHORT);
-const ACTION={login:['เข้าสู่ระบบ','tX'],login_failed:['เข้าไม่สำเร็จ','tX'],export_csv:['ดาวน์โหลด CSV','tR'],view_entry:['ดูรายละเอียด','tY'],view_file:['ดูไฟล์','tY'],
+const ACTION={login:['เข้าสู่ระบบ','tX'],login_failed:['เข้าไม่สำเร็จ','tX'],export_csv:['ดาวน์โหลด CSV','tR'],export_xlsx:['ส่งออก Excel','tR'],view_entry:['ดูรายละเอียด','tY'],view_file:['ดูไฟล์','tY'],
   hide:['ซ่อนรายการ','tC'],unhide:['เลิกซ่อน','tC'],market_edit:['แก้ตลาด','tC'],upsert:['นำเข้าตลาด','tC'],user_add:['เพิ่มผู้ใช้','tG'],user_edit:['แก้ผู้ใช้','tG'],
   user_disable:['ปิดผู้ใช้','tG'],user_enable:['เปิดผู้ใช้','tG'],user_rekey:['ออกรหัสใหม่','tG'],
   logout:['ออกจากระบบ','tX'],session_expired:['หมดเวลา 7 วัน','tX'],sessions_revoked:['เตะออกทุกเครื่อง','tG']};
@@ -161,7 +166,7 @@ function renderLogin(msg,info){
 // ---------- โครงหน้า ----------
 const isAdmin=()=>USER&&USER.role==='admin';
 function shell(){
-  const tabs=[['overview','ภาพรวม'],['reg','รายการลงทะเบียน'],['markets','ตลาด']].concat(isAdmin()?[['users','ผู้ใช้'],['log','บันทึกการใช้งาน']]:[]);
+  const tabs=[['overview','ภาพรวม'],['reg','รายการลงทะเบียน'],['markets','ตลาด']].concat(isAdmin()?[['export','ส่งออก Excel'],['users','ผู้ใช้'],['log','บันทึกการใช้งาน']]:[]);
   $('#app').innerHTML=`<div class="top"><b>หลังบ้าน ตลาดต้องชม</b><span class="role ${isAdmin()?'':'st'}">${isAdmin()?'แอดมิน':'ทีมงาน · '+esc(USER.region)}</span><span class="sp"></span>
   <span class="u"><span>${esc(USER.name)} · </span>${USER.id?'<a id="ck">เปลี่ยนรหัส</a> · ':''}<a id="lo">ออกจากระบบ</a></span></div>
   <div class="wrap"><div class="tabs" id="tabs">${tabs.map(([k,v])=>`<span class="tab ${k===TAB?'on':''}" data-t="${k}">${v}</span>`).join('')}</div>
@@ -173,7 +178,7 @@ function shell(){
     const {d,close}=dlg(`<h3>รหัสใหม่ของคุณ</h3><label>คัดลอกเก็บไว้ก่อนปิด (แสดงครั้งเดียว) ทุกเครื่องที่เข้าระบบไว้จะถูกออกจากระบบ รวมเครื่องนี้ด้วย</label><div class="code">${esc(r.key)}</div><div class="act"><button class="btn2" id="kc">คัดลอกรหัส</button><button class="btn" id="kx">ไปหน้าเข้าสู่ระบบ</button></div>`);
     document.querySelector('.ov').onclick=null;d.querySelector('#kc').onclick=()=>{navigator.clipboard?.writeText(r.key);toast('คัดลอกแล้ว')};d.querySelector('#kx').onclick=()=>{close();renderLogin(null,'เปลี่ยนรหัสแล้ว กรุณาเข้าสู่ระบบด้วยรหัสใหม่')}};
   $('#tabs').onclick=e=>{const t=e.target.dataset.t;if(t){TAB=t;shell()}};
-  ({overview:viewOverview,reg:viewReg,markets:viewMarkets,users:viewUsers,log:viewLog})[TAB]().catch(err=>{if(err.message!=='auth')$('#main').innerHTML=`<div class="err">${esc(err.message)}</div>`});
+  ({overview:viewOverview,reg:viewReg,markets:viewMarkets,export:viewExport,users:viewUsers,log:viewLog})[TAB]().catch(err=>{if(err.message!=='auth')$('#main').innerHTML=`<div class="err">${esc(err.message)}</div>`});
 }
 async function loadMarkets(force){if(!MARKETS||force)MARKETS=(await api('/api/admin/market-list')).markets;return MARKETS}
 function regionSel(v,id){return isAdmin()?`<select id="${id}"><option value="">ทุกภาค</option>${REGIONS.map(r=>`<option ${r===v?'selected':''}>${r}</option>`).join('')}</select>`:''}
@@ -439,10 +444,49 @@ function userDlg(u){
 }
 
 // ---------- บันทึกการใช้งาน ----------
+// ---------- ส่งออก Excel (แอดมิน) ----------
+let XFIELDS=null;
+const XDEF={coupon:['ref_code','created_at','market_name','province','region','first_name','last_name','phone','remark'],orange:['ref_code','created_at','market_name','province','region','first_name','last_name','phone','remark'],return:['ref_code','created_at','market_name','province','region','name','phone','coupon_count','amount']};
+async function viewExport(){
+  if(!XFIELDS)XFIELDS=(await api('/api/admin/export-fields')).fields;
+  await loadMarkets();
+  const st=S.xp||(S.xp={form:'coupon',from:'',to:'',region:'',market:'',hidden:'0'});
+  const saved=JSON.parse(localStorage.getItem('xf_'+st.form)||'null');
+  const all=XFIELDS[st.form],sel=new Set(saved||XDEF[st.form]);
+  $('#main').innerHTML=`<div class="tabs" id="xft">${Object.entries(FORM).map(([k,v])=>`<span class="tab ${k===st.form?'on':''}" data-f="${k}">${v.label}</span>`).join('')}</div>
+  <div class="box"><h3>1. เลือกข้อมูล</h3><div class="f"><div class="xg"><span>ตั้งแต่</span><input type="date" id="xfr" value="${st.from}"><span>ถึง</span><input type="date" id="xto" value="${st.to}"></div>
+  <button class="${!st.from&&!st.to?'btn':'btn2'}" id="xall">ทุกวัน</button><button class="btn2" id="xtd">วันนี้</button>
+  ${regionSel(st.region,'xr')}${marketSel(st.market,'xm',st.region)}
+  <select id="xh"><option value="0" ${st.hidden==='0'?'selected':''}>ไม่รวมที่ซ่อน</option><option value="all" ${st.hidden==='all'?'selected':''}>รวมที่ซ่อน</option><option value="1" ${st.hidden==='1'?'selected':''}>เฉพาะที่ซ่อน</option></select></div>
+  <div class="xs" id="xn">กำลังนับ…</div></div>
+  <div class="box"><div class="xh"><h3>2. เลือกฟิลด์ที่ต้องการ</h3><a id="xa">เลือกทั้งหมด</a><a id="xc">ไม่เลือกเลย</a><a id="xd">ค่าเริ่มต้น</a></div>
+  <div class="xs">ระบบจำฟิลด์ที่ติกไว้ให้ครั้งหน้า (แยกตามฟอร์ม)</div>
+  <div class="xf" id="xf">${all.map(([k,l])=>`<label class="${sel.has(k)?'on':''}"><input type="checkbox" value="${k}" ${sel.has(k)?'checked':''}>${esc(l)}</label>`).join('')}</div>
+  <div class="f" style="margin:0"><button class="btn" id="xgo">ดาวน์โหลด Excel (.xlsx)</button><span class="xs" id="xsc"></span></div></div>`;
+  const fields=()=>[...$('#xf').querySelectorAll('input:checked')].map(x=>x.value);
+  const filt=()=>({form:st.form,from:st.from,to:st.to,region:st.region,market:st.market,hidden:st.hidden});
+  const upd=()=>{const f=fields();localStorage.setItem('xf_'+st.form,JSON.stringify(f));$('#xf').querySelectorAll('label').forEach(l=>l.classList.toggle('on',l.firstChild.checked));
+    $('#xsc').textContent=f.length?`เลือกไว้ ${f.length} จาก ${all.length} ฟิลด์`:'ยังไม่ได้เลือกฟิลด์';$('#xgo').disabled=!f.length};
+  const setAll=v=>{$('#xf').querySelectorAll('input').forEach(x=>x.checked=typeof v==='function'?v(x.value):v);upd()};
+  $('#xf').onchange=upd;$('#xa').onclick=()=>setAll(true);$('#xc').onclick=()=>setAll(false);$('#xd').onclick=()=>setAll(k=>XDEF[st.form].includes(k));upd();
+  const re=()=>viewExport().catch(()=>{});
+  $('#xft').onclick=e=>{const f=e.target.dataset.f;if(f){st.form=f;re()}};
+  $('#xfr').onchange=e=>{st.from=e.target.value;re()};$('#xto').onchange=e=>{st.to=e.target.value;re()};
+  $('#xall').onclick=()=>{st.from=st.to='';re()};$('#xtd').onclick=()=>{st.from=st.to=todayTH();re()};
+  if($('#xr'))$('#xr').onchange=e=>{st.region=e.target.value;st.market='';re()};
+  $('#xm').onchange=e=>{st.market=e.target.value;re()};$('#xh').onchange=e=>{st.hidden=e.target.value;re()};
+  const rng=st.from||st.to?`${st.from?dTH(st.from):'เริ่มต้น'} ถึง ${st.to?dTH(st.to):'ล่าสุด'}`:'ทุกวัน';
+  api('/api/admin/export-xlsx?'+qs({...filt(),fields:'ref_code',count:1})).then(d=>{$('#xn').innerHTML=`พบ <b>${nf(d.n)}</b> รายการ · ${FORM[st.form].label} · ${rng} · ${st.region||'ทุกภาค'}${st.market?' · '+esc(st.market):''}`}).catch(()=>{});
+  $('#xgo').onclick=async()=>{const b=$('#xgo');b.disabled=true;b.textContent='กำลังสร้างไฟล์…';
+    try{const r=await api('/api/admin/export-xlsx?'+qs({...filt(),fields:fields().join(',')}));const bl=await r.blob(),a=document.createElement('a');
+      a.href=URL.createObjectURL(bl);a.download=`${st.form}-${st.from||st.to?(st.from||"start")+"_"+(st.to||"latest"):"all"}.xlsx`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('ดาวน์โหลดแล้ว')}
+    catch(e){if(e.message!=='auth')toast(e.message)}b.disabled=false;b.textContent='ดาวน์โหลด Excel (.xlsx)'};
+}
+
 async function viewLog(){
   const st=S.log;
   $('#main').innerHTML=`<div id="lk"></div><div class="box"><div class="f"><input type="search" id="lq" placeholder="ค้นหารายละเอียด" value="${esc(st.q)}"><select id="lu"><option value="">ทุกคน</option></select>
-  <select id="la"><option value="">ทุกการกระทำ</option><option value="login">เข้าสู่ระบบ</option><option value="login_failed">เข้าไม่สำเร็จ</option><option value="export">ดาวน์โหลด CSV</option><option value="edit">แก้ตลาด / ซ่อนรายการ</option><option value="view">ดูรายละเอียด</option><option value="users">จัดการผู้ใช้</option></select>
+  <select id="la"><option value="">ทุกการกระทำ</option><option value="login">เข้าสู่ระบบ</option><option value="login_failed">เข้าไม่สำเร็จ</option><option value="export">ดาวน์โหลด CSV / Excel</option><option value="edit">แก้ตลาด / ซ่อนรายการ</option><option value="view">ดูรายละเอียด</option><option value="users">จัดการผู้ใช้</option></select>
   <select id="ld"><option value="1">วันนี้</option><option value="7">7 วันล่าสุด</option><option value="30">30 วันล่าสุด</option><option value="365">ทั้งหมด</option></select></div><div id="lt"></div></div>`;
   $('#la').value=st.action;$('#ld').value=st.days;
   $('#lq').oninput=debounce(e=>{st.q=e.target.value.trim();st.page=1;loadLog()});

@@ -17,6 +17,13 @@ API = 'https://api.apify.com/v2'
 QUERIES = ['อวดเมืองโคราช', 'อวดเมือง2569', 'K-BATTLE 2026', 'KBattle2026', 'ทีเส็บ โคราช']
 HASHTAGS = ['อวดเมืองโคราช', 'อวดเมือง2569', 'kbattle2026', 'kbattle']
 
+# เพจ FB ที่โพสต์เรื่องงานบ่อย (ค้นคำใน FB แบบไม่ล็อกอินได้ผลน้อย จึงเก็บจากเพจเหล่านี้ด้วย) — เพิ่มเพจได้ที่นี่
+FB_PAGES = ['CityExpoTH', 'tcebdmice', 'kbattlethailand', 'FTI.Korat', 'SounderKoratMusicFest', 'KoratNextStep',
+            'BASketballkorat', 'KoratPress', 'KORATCIVILIZECITY', 'WhatIskorat', 'PRmunicipalitykorat', 'Seealso.korat',
+            'koratgo.together', 'miceinthailand', 'mit.doubletap', 'koratway', 'Koratreporterok', 'Koratreporter',
+            'korat.top', 'KoratForumSkyscrapercity', 'koratprosperous', 'KONKORATOFFICIAL', 'Decibel.435', 'doodeeinth',
+            'momainaikorat', 'CentralKoratFanpage', 'velakorat', 'KoratPaoOfficial', 'khonburi.korat.muengtonnammoon']
+
 # กลุ่มคำ (ชิปบนหน้าแดชบอร์ด) — ต้องตรงกับ data.json "keywords"
 KW = [
     ('อวดเมืองโคราช', r'อวดเมือง\s*โคราช'),
@@ -83,7 +90,7 @@ def n_facebook(r):
     if not (pid or url):
         return None
     cm = []
-    for c in (r.get('top_comments') or []):
+    for c in (r.get('top_comments') or r.get('topComments') or []):
         t = c.get('text') or c.get('message') if isinstance(c, dict) else c
         if t:
             cm.append(str(t))
@@ -180,7 +187,10 @@ def jobs(days):
         'facebook': ('topapi/facebook-search-posts-scraper', dict(
             searchQueries=QUERIES, sortBy='recent', startDate=f'{days} days', mustContainQuery=False,
             keywordFilter='อวดเมือง, battle, ทีเส็บ, tceb', maxPostsPerQuery=60, maxItems=300,
-            includePostDetails=True, compact=True), 1.5),
+            includePostDetails=True, compact=True), 1.0),
+        'facebook_pages': ('apify/facebook-posts-scraper', dict(
+            startUrls=[{'url': f'https://www.facebook.com/{p}/'} for p in FB_PAGES], resultsLimit=20,
+            onlyPostsNewerThan=f'{days} days'), 1.5),
         'tiktok': ('clockworks/tiktok-scraper', dict(
             searchQueries=QUERIES, hashtags=HASHTAGS, resultsPerPage=30,
             shouldDownloadVideos=False, shouldDownloadCovers=False, shouldDownloadSubtitles=False,
@@ -328,6 +338,8 @@ def main():
         if not token:
             sys.exit('ไม่พบ APIFY_TOKEN — ใส่ใน Settings > Secrets and variables > Actions ของ repo ก่อน')
         want = list(jobs(a.days)) + ['news'] if a.platforms == 'all' else [p.strip() for p in a.platforms.split(',')]
+        if 'facebook' in want and 'facebook_pages' not in want:
+            want.insert(want.index('facebook') + 1, 'facebook_pages')
         cut = (dt.datetime.utcnow() - dt.timedelta(days=a.days + 1)).strftime('%Y-%m-%d')
         J, new, usd, errs = jobs(a.days), [], 0.0, []
         for p in want:
@@ -339,7 +351,7 @@ def main():
                     actor, inp, cap = J[p]
                     raw, u = run_actor(actor, inp, token, cap)
                     usd += u
-                    rows = [NORM[p](r) for r in raw]
+                    rows = [NORM[p.split('_')[0]](r) for r in raw]
                 new += [r for r in rows if r and (r.get('date') or '9') >= cut]
             except Exception as e:  # noqa: BLE001 — แพลตฟอร์มหนึ่งพัง ไม่ให้ทั้งรอบพัง
                 log('  ! ดึงไม่สำเร็จ', p, e)

@@ -68,19 +68,28 @@ main .wrap{padding-block:16px 40px}
 .gbox .gk{font-size:13px;font-weight:700;color:var(--or)}.gbox h2{margin:4px 0 6px;font:600 21px var(--d)}.gbox p{margin:0 0 14px;color:var(--mu);font-size:14px}
 #gpin{width:100%;font-size:22px;letter-spacing:6px;text-align:center;padding:12px;border-radius:12px;border:1.5px solid var(--ln);background:var(--soft)}
 #ggo{width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;background:var(--navy);color:#fff;font:600 16px var(--b)}
+.hbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.hbtn button,.hbtn a{font:600 14px var(--b);border-radius:10px;padding:8px 14px;border:1.5px solid rgba(255,255,255,.5);background:none;color:#fff;cursor:pointer;text-decoration:none}.hbtn .pri{background:var(--lime);color:var(--navy);border-color:var(--lime)}
+#pull{background:var(--sf);border:1px solid var(--ln);border-radius:16px;padding:16px 18px;margin-top:12px}#pull h2{margin:0 0 8px;font:600 18px var(--d)}#pull ol{margin:6px 0 10px;padding-left:20px}#pull li{margin:4px 0}#pull .go{display:inline-block;background:var(--navy);color:#fff;border-radius:12px;padding:11px 18px;font-weight:600;text-decoration:none}#pull table{border-collapse:collapse;width:100%;font-size:13px;margin-top:10px}#pull td,#pull th{border-bottom:1px solid var(--ln);padding:6px 4px;text-align:left}
 #gmsg{margin-top:10px;font-size:14px;min-height:20px}#gmsg.err{color:#c93c3c}
 @media(max-width:760px){.row2{display:grid;grid-template-columns:1fr 1fr}.kpi{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}h1{font-size:20px}.k b{font-size:22px}}
 </style></head><body>
 <div id="gate"><div class="gbox"><div class="gk">Social listening</div><h2>เทศกาลอวดเมือง โคราช 2569</h2><p>สำหรับทีมงาน กรุณาใส่รหัสเข้าดู</p>
 <input id="gpin" type="password" inputmode="numeric" autocomplete="off" placeholder="รหัส" aria-label="รหัสเข้าดู"><button id="ggo">เข้าดู</button><div id="gmsg" role="status"></div></div></div>
 <div id="app" hidden>
-<header><div class="wrap"><div class="tag">SOCIAL LISTENING</div><h1>คนพูดถึง อวดเมืองโคราช บนโซเชียล</h1><div class="sub" id="upd"></div></div></header>
+<header><div class="wrap"><div class="tag">SOCIAL LISTENING</div><h1>คนพูดถึง อวดเมืองโคราช บนโซเชียล</h1><div class="sub" id="upd"></div><div class="hbtn"><button class="pri" id="bPull">🔄 ดึงข้อมูลใหม่</button><button id="bCsv">⬇ โหลดเป็น Excel</button></div></div></header>
 <div class="bar"><div class="wrap">
 <form class="q" id="qf"><input id="q" type="search" placeholder="พิมพ์คำที่อยากหา เช่น ร้าน ที่จอดรถ คอนเสิร์ต" aria-label="ค้นคำ"><button>ค้น</button></form>
 <div class="chips" id="kw"></div>
 <div class="row2"><select id="cp" aria-label="ขอบเขต"><option value="1">ตรงแคมเปญ</option><option value="0">รวมโคราชทั่วไป</option></select><select id="pf" aria-label="แพลตฟอร์ม"></select><select id="rg" aria-label="ช่วงเวลา"><option value="0">ทุกช่วงเวลา</option><option value="7">7 วันล่าสุด</option><option value="30">30 วันล่าสุด</option><option value="90">90 วันล่าสุด</option></select><select id="sf" aria-label="อารมณ์"><option value="">ทุกอารมณ์</option><option value="p">😊 บวก</option><option value="n">😠 ลบ</option><option value="u">😐 กลาง</option></select><select id="so" aria-label="เรียง"><option value="new">ใหม่สุดก่อน</option><option value="eng">คนมีส่วนร่วมมากสุด</option></select></div>
 </div></div>
 <main><div class="wrap">
+<section id="pull" hidden><h2>ดึงข้อมูลใหม่ด้วยตัวเอง</h2>
+<ol><li>กดปุ่มด้านล่าง (เปิดหน้า GitHub ต้องล็อกอินบัญชี zigzagsolution)</li>
+<li>กดปุ่ม <b>Run workflow</b> ทางขวา เลือกย้อนหลังกี่วัน แล้วกด <b>Run workflow</b> สีเขียวอีกครั้ง</li>
+<li>รอประมาณ 10–15 นาที (ขึ้นเครื่องหมายถูกสีเขียว) แล้วกลับมารีเฟรชหน้านี้</li></ol>
+<a class="go" href="https://github.com/zigzagsolution/korat-leads/actions/workflows/social-pull.yml" target="_blank" rel="noopener">เปิดหน้ากดดึงข้อมูล ↗</a>
+<p class="note" style="margin-top:10px">ดึงจาก Facebook (โพสต์สาธารณะ เพจ และกลุ่มสาธารณะ), TikTok, Instagram, YouTube, X, Pantip และข่าว · ค่า Apify ต่อครั้งแสดงในตารางด้านล่าง · ดึงไม่ได้: โปรไฟล์ส่วนตัว กลุ่มปิด และ LINE</p>
+<table><thead><tr><th>ดึงเมื่อ</th><th>ย้อนหลัง</th><th>ได้ใหม่</th><th>ค่า Apify</th></tr></thead><tbody id="runs"></tbody></table></section>
 <div class="kpi"><div class="k"><b id="kN">0</b><span>โพสต์/ข่าวที่พบ</span></div><div class="k"><b id="kE">0</b><span>ไลก์+คอมเมนต์+แชร์ รวม</span></div><div class="k"><b id="kV">0</b><span>ยอดวิว (คลิป)</span></div><div class="k"><b id="kA">0</b><span>เพจ/บัญชีที่พูดถึง</span></div></div>
 <div class="card" style="margin-top:12px"><div class="sh"><h2>อารมณ์ของคนที่พูดถึง (บวก / ลบ / กลาง)</h2><select id="sm" aria-label="นับจาก"><option value="all">นับโพสต์ + คอมเมนต์</option><option value="c">นับเฉพาะคอมเมนต์</option><option value="p">นับเฉพาะโพสต์</option></select></div>
 <div class="sk"><div class="sb p"><b id="sP">0</b><span>😊 บวก</span></div><div class="sb n"><b id="sN">0</b><span>😠 ลบ</span></div><div class="sb u"><b id="sU">0</b><span>😐 กลาง</span></div></div>
@@ -97,7 +106,7 @@ main .wrap{padding-block:16px 40px}
 <script>
 const API='https://korat.mididigitalevent.workers.dev/api/survey/rows';
 const $=id=>document.getElementById(id);
-const PF={facebook:['Facebook','#1877F2'],tiktok:['TikTok','#111'],instagram:['Instagram','#C13584'],youtube:['YouTube','#E62117'],news:['ข่าว/เว็บ','#00837B'],x:['X','#333']};
+const PF={facebook:['Facebook','#1877F2'],tiktok:['TikTok','#111'],instagram:['Instagram','#C13584'],youtube:['YouTube','#E62117'],pantip:['Pantip','#5B4A9E'],news:['ข่าว/เว็บ','#00837B'],x:['X','#333']};
 const nf=n=>(n||0).toLocaleString('th-TH');
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let D={items:[],keywords:[]},kw='',shown=30,day='';const SL={p:'😊 บวก',n:'😠 ลบ',u:'😐 กลาง'},SC={p:'#1a9e5c',n:'#D34016',u:'#c3c9d6'};
@@ -112,7 +121,13 @@ async function start(){const r=await fetch('data.json?v='+Date.now());D=await r.
  $('upd').textContent=D.updated?'กวาดล่าสุด '+new Date(D.updated).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'})+' · '+nf(D.items.length)+' รายการ':'ยังไม่ได้กวาดข้อมูล';
  const ps=[...new Set(D.items.map(i=>i.platform))];$('pf').innerHTML='<option value="">ทุกแพลตฟอร์ม</option>'+ps.map(p=>`<option value="${p}">${(PF[p]||[p])[0]}</option>`).join('');
  const q0=new URLSearchParams(location.search).get('q');if(q0){$('q').value=q0;}
- draw();}
+ runsTbl();draw();}
+function runsTbl(){const r=(D.runs||[]).slice().reverse();const PN=k=>(PF[k]||[k])[0];
+ $('runs').innerHTML=r.length?r.map(x=>`<tr><td>${new Date(x.at).toLocaleString('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'})}</td><td>${x.source?'นำเข้าไฟล์':x.days+' วัน'}</td><td>${Object.entries(x.added||{}).map(([k,n])=>PN(k)+' '+nf(n)).join(', ')||'ไม่มีใหม่'}${x.failed&&x.failed.length?' <span style="color:#c93c3c">(ดึงไม่สำเร็จ: '+x.failed.map(PN).join(', ')+')</span>':''}</td><td>${x.usd?'$'+x.usd.toFixed(2):'-'}</td></tr>`).join(''):'<tr><td colspan="4">ยังไม่เคยกดดึง</td></tr>';}
+$('bPull').onclick=()=>{const p=$('pull');p.hidden=!p.hidden;if(!p.hidden)p.scrollIntoView({behavior:'smooth'});};
+$('bCsv').onclick=()=>{const [a]=filt();const SLT={p:'บวก',n:'ลบ',u:'กลาง'};const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+ const rows=[['วันที่','แพลตฟอร์ม','เพจ/บัญชี','ข้อความ','ลิงก์','ไลก์','คอมเมนต์','แชร์','วิว','อารมณ์','คำที่พบ','ตรงแคมเปญ']].concat(a.map(i=>[i.date?new Date(i.date).toLocaleString('th-TH',{timeZone:'Asia/Bangkok'}):'',(PF[i.platform]||[i.platform])[0],i.author,i.text,i.url,i.likes,i.comments,i.shares,i.views,SLT[i.s]||'',(i.kw||[]).join(', '),i.camp?'ใช่':'']));
+ const b=new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});const l=document.createElement('a');l.href=URL.createObjectURL(b);l.download='social-listening-'+new Date().toISOString().slice(0,10)+'.csv';l.click();};
 const norm=s=>String(s||'').toLowerCase();
 function chips(){const cp=$('cp').value==='1',base=D.items.filter(i=>!cp||i.camp);const all=[['','ทั้งหมด',base.length]].concat(D.keywords.filter(k=>!cp||k!=='โคราชทั่วไป').map(k=>[k,k,base.filter(i=>(i.kw||[]).includes(k)).length]));
  $('kw').innerHTML=all.map(([v,l,n])=>`<button class="chip${kw===v?' on':''}" data-k="${esc(v)}">${esc(l)}<small>${nf(n)}</small></button>`).join('');

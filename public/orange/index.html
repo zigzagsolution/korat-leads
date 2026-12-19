@@ -378,7 +378,7 @@ $('frm').addEventListener('submit',async(e)=>{
     const sb = await sigBlob(); if(!sb){setErr('signature','กรุณาเซ็นชื่อ');throw 0;}
     fd.append('signature',sb,'signature.png');
     if(T.photo) fd.append('photo',photoBlob,'photo.jpg');
-    if(idToken) fd.append('id_token',idToken);
+    if(idToken){ fd.append('id_token',idToken); fd.append('line',LINE_SET); }
     const r = await fetch('/api/register/'+FORM,{method:'POST',body:fd});
     const d = await r.json().catch(()=>({ok:false,message:'ระบบขัดข้อง กรุณาลองใหม่อีกครั้ง'}));
     if(d.ok){ showDone(d); return; }
@@ -403,8 +403,23 @@ function showDone(d,already){
 $('close').onclick = ()=>{try{liff.closeWindow();}catch(e){}};
 
 // ---------- LIFF ----------
+// ชุด LINE ที่เปิดมา: endpoint ชุดใหม่มี ?line=2 (ตอน LIFF พามาครั้งแรก ค่าอาจอยู่ใน liff.state)
+const LINE_SET = (()=>{const q=new URLSearchParams(location.search);let v=q.get('line');
+  if(!v&&q.get('liff.state')){try{v=new URLSearchParams(decodeURIComponent(q.get('liff.state')).split('?')[1]||'').get('line')}catch(e){}}
+  return v==='2'?'2':'1';})();
 async function initLine(){
-  try{ CFG = await (await fetch('/api/config/'+FORM)).json(); }catch(e){}
+  try{ CFG = await (await fetch('/api/config/'+FORM+'?line='+LINE_SET)).json(); }catch(e){}
+  // ชุด LINE นี้ปิดใช้แล้ว (สลับไปใช้ LINE ใหม่): ปิดหน้าทันที ไม่แสดงอะไร
+  if(CFG.closed){
+    document.body.style.display='none'; document.documentElement.style.background='#fff';
+    try{
+      if(CFG.closeLiffId && /Line\//i.test(navigator.userAgent)){
+        await new Promise(r=>{const s=$('liffsdk'); if(window.liff) return r(); s&&s.addEventListener('load',r); setTimeout(r,6000);});
+        await liff.init({liffId:CFG.closeLiffId}); liff.closeWindow();
+      } else window.close();
+    }catch(e){ try{window.close()}catch(_){} }
+    return;
+  }
   if(!CFG.liffId) return;
   await new Promise(r=>{const s=$('liffsdk'); if(window.liff) return r(); s.addEventListener('load',r); s.addEventListener('error',r); setTimeout(r,6000);});
   if(!window.liff) return;
@@ -415,7 +430,7 @@ async function initLine(){
     if(!liff.isLoggedIn()){ if(CFG.requireLine || inLiff){ liff.login({redirectUri:location.href}); return; } }
     idToken = liff.getIDToken() || '';
     if(idToken){
-      const r = await fetch('/api/register/'+FORM+'/me',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id_token:idToken})});
+      const r = await fetch('/api/register/'+FORM+'/me',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id_token:idToken,line:LINE_SET})});
       const d = await r.json(); if(d.registered) showDone(d,true);
     }
   }catch(e){ console.warn('liff',e); }

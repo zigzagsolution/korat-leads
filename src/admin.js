@@ -404,7 +404,7 @@ async function rekeyUser(req, env, user) {
 
 // ---------- บันทึกการใช้งาน ----------
 const LOG_GROUPS = {
-  login: ["'login'", "'logout'", "'session_expired'", "'sessions_revoked'"], login_failed: ["'login_failed'"], export: ["'export_csv'", "'export_xlsx'"],
+  login: ["'login'", "'logout'", "'session_expired'", "'sessions_revoked'"], login_failed: ["'login_failed'"], export: ["'export_csv'", "'export_xlsx'"], line: ["'line_edit'", "'line_switch'"],
   edit: ["'market_edit'", "'hide'", "'unhide'", "'upsert'"], view: ["'view_entry'", "'view_file'"],
   users: ["'user_add'", "'user_edit'", "'user_disable'", "'user_enable'", "'user_rekey'", "'sessions_revoked'"],
 };
@@ -509,6 +509,50 @@ async function exportXlsx(env, user, q) {
   });
 }
 
+// ---------- ตั้งค่า LINE (แอดมินเท่านั้น) ----------
+const LINE_MODES = { 1: 'ใช้ชุด 1 อย่างเดียว', both: 'ใช้ทั้ง 2 ชุด', 2: 'ใช้ชุด 2 อย่างเดียว' };
+async function lineSettings(env, url) {
+  const ps = (await env.DB.prepare('SELECT * FROM line_profiles ORDER BY id').all()).results;
+  const m = await env.DB.prepare("SELECT value, updated_at, updated_by FROM settings WHERE key = 'line_mode'").first();
+  const base = url.origin;
+  return json({ ok: true, mode: m?.value || '1', mode_at: m?.updated_at, mode_by: m?.updated_by,
+    profiles: ps.map((p) => ({ ...p, endpoints: { coupon: `${base}/coupon/${p.id === 1 ? '' : '?line=' + p.id}`, orange: `${base}/orange/${p.id === 1 ? '' : '?line=' + p.id}` } })) });
+}
+async function lineProfileSave(req, env, user) {
+  const b = await req.json().catch(() => ({}));
+  if (Number(b.id) !== 2) return fail(400, 'readonly', 'ชุด 1 เป็นค่าสำรองเดิม แก้ไม่ได้');
+  const t = (v) => String(v ?? '').trim();
+  const name = t(b.name).slice(0, 60) || 'ชุดใหม่', ch = t(b.channel_id), lc = t(b.liff_coupon), lo = t(b.liff_orange), oa = t(b.oa_id).slice(0, 40);
+  if (ch && !/^\d{10}$/.test(ch)) return fail(400, 'invalid', 'Channel ID ต้องเป็นตัวเลข 10 หลัก', 'channel_id');
+  for (const [k, v] of [['liff_coupon', lc], ['liff_orange', lo]]) {
+    if (v && !/^\d{10}-[A-Za-z0-9]{8}$/.test(v)) return fail(400, 'invalid', 'LIFF ID ต้องเป็นแบบ 1234567890-AbCdEfGh', k);
+    if (v && ch && !v.startsWith(ch + '-')) return fail(400, 'invalid', 'LIFF ID ต้องขึ้นต้นด้วย Channel ID ของชุดนี้', k);
+  }
+  const mode = (await env.DB.prepare("SELECT value FROM settings WHERE key = 'line_mode'").first())?.value || '1';
+  if (mode !== '1' && (!ch || !lc || !lo)) return fail(400, 'in_use', 'ชุด 2 กำลังใช้งานอยู่ ต้องกรอกให้ครบ หรือสลับกลับไปชุด 1 ก่อน');
+  const old = await env.DB.prepare('SELECT * FROM line_profiles WHERE id = 2').first();
+  await env.DB.prepare('UPDATE line_profiles SET name = ?1, channel_id = ?2, liff_coupon = ?3, liff_orange = ?4, oa_id = ?5, updated_at = ?6, updated_by = ?7 WHERE id = 2')
+    .bind(name, ch || null, lc || null, lo || null, oa || null, new Date().toISOString(), user.name).run();
+  const diff = [['ชื่อ', 'name', name], ['Channel ID', 'channel_id', ch], ['LIFF คูปอง', 'liff_coupon', lc], ['LIFF ส้ม', 'liff_orange', lo], ['OA', 'oa_id', oa]]
+    .filter(([, k, v]) => (old?.[k] || '') !== (v || '')).map(([l, k, v]) => `${l}: ${old?.[k] || '–'} → ${v || '–'}`);
+  await log(env, user, 'line_edit', `ชุด 2 · ${diff.join(' · ') || 'ไม่มีการเปลี่ยนแปลง'}`);
+  return json({ ok: true });
+}
+async function lineModeSave(req, env, user) {
+  const b = await req.json().catch(() => ({}));
+  const mode = String(b.mode || '');
+  if (!LINE_MODES[mode]) return fail(400, 'invalid', 'รูปแบบไม่ถูกต้อง');
+  if (mode !== '1') {
+    const p = await env.DB.prepare('SELECT * FROM line_profiles WHERE id = 2').first();
+    if (!p?.channel_id || !p?.liff_coupon || !p?.liff_orange) return fail(400, 'incomplete', 'กรอก Channel ID และ LIFF ID ของชุด 2 ให้ครบก่อน');
+  }
+  const old = (await env.DB.prepare("SELECT value FROM settings WHERE key = 'line_mode'").first())?.value || '1';
+  await env.DB.prepare("INSERT INTO settings (key, value, updated_at, updated_by) VALUES ('line_mode', ?1, ?2, ?3) ON CONFLICT(key) DO UPDATE SET value = ?1, updated_at = ?2, updated_by = ?3")
+    .bind(mode, new Date().toISOString(), user.name).run();
+  await log(env, user, 'line_switch', `${LINE_MODES[old]} → ${LINE_MODES[mode]}`);
+  return json({ ok: true });
+}
+
 // ---------- เส้นทาง ----------
 // คืน Response หรือ null ถ้าไม่ใช่เส้นทางของหลังบ้านใหม่
 export async function adminRoutes(req, env, url, user) {
@@ -538,6 +582,9 @@ export async function adminRoutes(req, env, url, user) {
   if (!admin) return deny();
   if (p === '/api/admin/export') return await exportCsv(env, user, q);
   if (p === '/api/admin/export-xlsx') return await exportXlsx(env, user, q);
+  if (p === '/api/admin/line-settings' && M === 'GET') return await lineSettings(env, url);
+  if (p === '/api/admin/line-profile' && M === 'POST') return await lineProfileSave(req, env, user);
+  if (p === '/api/admin/line-mode' && M === 'POST') return await lineModeSave(req, env, user);
   if (p === '/api/admin/export-fields') return json({ ok: true, fields: Object.fromEntries(Object.keys(FORMS).map((f) => [f, XLSX_FIELDS(f)])) });
   if (p === '/api/admin/hide' && M === 'POST') return await hide(req, env, user);
   if (p === '/api/admin/market-save' && M === 'POST') return await upsertMarkets(req, env, user);

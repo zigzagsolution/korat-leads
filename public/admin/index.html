@@ -30,6 +30,14 @@ button,input,select{font:inherit}
 .xf label.on{border-color:#0e1c47;background:#eef2fb}.xf input{width:17px;height:17px;accent-color:#0e1c47}
 .xh{display:flex;align-items:center;gap:10px;margin:4px 0 2px;flex-wrap:wrap}.xh h3{margin:0}.xh a{font-size:13px;color:#1f4fd1;cursor:pointer}
 .xs{color:#6b7390;font-size:13px}.xg{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.xg span{color:#6b7390;font-size:13px}
+.lm{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 4px}.lm label{border:1.5px solid #dfe4ef;border-radius:12px;padding:12px 14px;cursor:pointer;background:#fafbfd}
+.lm label.on{border-color:#0e1c47;background:#eef2fb}.lm b{display:block;font-family:Prompt;font-weight:600;margin-bottom:2px}.lm span{font-size:13px;color:#6b7390}.lm input{display:none}
+.lp{display:grid;grid-template-columns:1fr 1fr;gap:14px}.lp .box{margin:0}.lp h3{display:flex;align-items:center;gap:8px}.lp .st{font-size:12px;padding:2px 10px;border-radius:20px;font-family:Prompt;font-weight:500}
+.st.on{background:#e3f6ea;color:#16803c}.st.off{background:#eef1f6;color:#6b7390}.lf{display:grid;grid-template-columns:120px 1fr;gap:8px 10px;align-items:center;font-size:14px;margin:10px 0}
+.lf input{height:36px;border:1px solid #d3d9e6;border-radius:9px;padding:0 10px;width:100%;font-family:inherit}.lf input[readonly]{background:#f4f6fa;color:#454c63;border-color:#e6e9f1}.lf span{color:#6b7390}
+.le{border-top:1px solid #eef1f6;margin-top:10px;padding-top:10px;font-size:13px}.le .row{display:flex;gap:8px;align-items:center;margin:6px 0}.le code{flex:1;background:#f4f6fa;border-radius:8px;padding:7px 10px;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.le button{height:30px;border:1px solid #d3d9e6;background:#fff;border-radius:8px;padding:0 10px;cursor:pointer;font-size:12.5px;white-space:nowrap}.qrs{display:flex;gap:14px;margin-top:8px}.qrs div{text-align:center;font-size:12px;color:#6b7390}.qrs img{width:110px;height:110px;display:block;border:1px solid #eef1f6;border-radius:8px}
+@media(max-width:820px){.lp,.lm{grid-template-columns:1fr}}
 .box{background:#fff;border-radius:14px;border:1px solid #e3e7f0;padding:14px 16px;margin-bottom:14px}
 .rgm{margin-top:14px;border-top:1px solid #eef1f6;padding-top:12px}.rgm h4{font-family:Prompt;font-size:14px;font-weight:600;margin-bottom:6px}
 .rgm table{width:100%;border-collapse:collapse;font-size:13px}.rgm th{color:#8a91a6;font-weight:500;text-align:right;padding:5px 6px;border-bottom:1px solid #eef1f6}.rgm th:first-child,.rgm td:first-child{text-align:left}
@@ -117,7 +125,7 @@ const todayTH=()=>new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
 const FORM={coupon:{label:'รับคูปอง',tag:'tC',short:'คูปอง'},orange:{label:'รับส้ม',tag:'tO',short:'ส้ม'},return:{label:'ร้านค้าคืนคูปอง',tag:'tR',short:'คืนคูปอง'}};
 const REGION_SHORT={'ภาคเหนือ':'เหนือ','ภาคกลางและตะวันออก':'กลาง+ตะวันออก','ภาคตะวันออกเฉียงเหนือ':'อีสาน','ภาคใต้':'ใต้'};
 const REGIONS=Object.keys(REGION_SHORT);
-const ACTION={login:['เข้าสู่ระบบ','tX'],login_failed:['เข้าไม่สำเร็จ','tX'],export_csv:['ดาวน์โหลด CSV','tR'],export_xlsx:['ส่งออก Excel','tR'],view_entry:['ดูรายละเอียด','tY'],view_file:['ดูไฟล์','tY'],
+const ACTION={login:['เข้าสู่ระบบ','tX'],login_failed:['เข้าไม่สำเร็จ','tX'],export_csv:['ดาวน์โหลด CSV','tR'],export_xlsx:['ส่งออก Excel','tR'],line_edit:['แก้ค่า LINE','tY'],line_switch:['สลับชุด LINE','tY'],view_entry:['ดูรายละเอียด','tY'],view_file:['ดูไฟล์','tY'],
   hide:['ซ่อนรายการ','tC'],unhide:['เลิกซ่อน','tC'],market_edit:['แก้ตลาด','tC'],upsert:['นำเข้าตลาด','tC'],user_add:['เพิ่มผู้ใช้','tG'],user_edit:['แก้ผู้ใช้','tG'],
   user_disable:['ปิดผู้ใช้','tG'],user_enable:['เปิดผู้ใช้','tG'],user_rekey:['ออกรหัสใหม่','tG'],
   logout:['ออกจากระบบ','tX'],session_expired:['หมดเวลา 7 วัน','tX'],sessions_revoked:['เตะออกทุกเครื่อง','tG']};
@@ -166,7 +174,7 @@ function renderLogin(msg,info){
 // ---------- โครงหน้า ----------
 const isAdmin=()=>USER&&USER.role==='admin';
 function shell(){
-  const tabs=[['overview','ภาพรวม'],['reg','รายการลงทะเบียน'],['markets','ตลาด']].concat(isAdmin()?[['export','ส่งออก Excel'],['users','ผู้ใช้'],['log','บันทึกการใช้งาน']]:[]);
+  const tabs=[['overview','ภาพรวม'],['reg','รายการลงทะเบียน'],['markets','ตลาด']].concat(isAdmin()?[['export','ส่งออก Excel'],['line','ตั้งค่า LINE'],['users','ผู้ใช้'],['log','บันทึกการใช้งาน']]:[]);
   $('#app').innerHTML=`<div class="top"><b>หลังบ้าน ตลาดต้องชม</b><span class="role ${isAdmin()?'':'st'}">${isAdmin()?'แอดมิน':'ทีมงาน · '+esc(USER.region)}</span><span class="sp"></span>
   <span class="u"><span>${esc(USER.name)} · </span>${USER.id?'<a id="ck">เปลี่ยนรหัส</a> · ':''}<a id="lo">ออกจากระบบ</a></span></div>
   <div class="wrap"><div class="tabs" id="tabs">${tabs.map(([k,v])=>`<span class="tab ${k===TAB?'on':''}" data-t="${k}">${v}</span>`).join('')}</div>
@@ -178,7 +186,7 @@ function shell(){
     const {d,close}=dlg(`<h3>รหัสใหม่ของคุณ</h3><label>คัดลอกเก็บไว้ก่อนปิด (แสดงครั้งเดียว) ทุกเครื่องที่เข้าระบบไว้จะถูกออกจากระบบ รวมเครื่องนี้ด้วย</label><div class="code">${esc(r.key)}</div><div class="act"><button class="btn2" id="kc">คัดลอกรหัส</button><button class="btn" id="kx">ไปหน้าเข้าสู่ระบบ</button></div>`);
     document.querySelector('.ov').onclick=null;d.querySelector('#kc').onclick=()=>{navigator.clipboard?.writeText(r.key);toast('คัดลอกแล้ว')};d.querySelector('#kx').onclick=()=>{close();renderLogin(null,'เปลี่ยนรหัสแล้ว กรุณาเข้าสู่ระบบด้วยรหัสใหม่')}};
   $('#tabs').onclick=e=>{const t=e.target.dataset.t;if(t){TAB=t;shell()}};
-  ({overview:viewOverview,reg:viewReg,markets:viewMarkets,export:viewExport,users:viewUsers,log:viewLog})[TAB]().catch(err=>{if(err.message!=='auth')$('#main').innerHTML=`<div class="err">${esc(err.message)}</div>`});
+  ({overview:viewOverview,reg:viewReg,markets:viewMarkets,export:viewExport,line:viewLine,users:viewUsers,log:viewLog})[TAB]().catch(err=>{if(err.message!=='auth')$('#main').innerHTML=`<div class="err">${esc(err.message)}</div>`});
 }
 async function loadMarkets(force){if(!MARKETS||force)MARKETS=(await api('/api/admin/market-list')).markets;return MARKETS}
 function regionSel(v,id){return isAdmin()?`<select id="${id}"><option value="">ทุกภาค</option>${REGIONS.map(r=>`<option ${r===v?'selected':''}>${r}</option>`).join('')}</select>`:''}
@@ -507,10 +515,46 @@ async function xlsxWithImages(filt,F,prog){
   return new Blob([xlsx(d.sheet,d.headers,d.rows,imgs)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
 }
 
+// ---------- ตั้งค่า LINE (แอดมิน) ----------
+let QRLIB=null;
+const fmtTH=x=>{const t=thTime(x);return dTH(t.date)+' '+t.hm+' น.'};
+async function qrImg(text){if(!QRLIB){await new Promise((ok,no)=>{const s=document.createElement('script');s.src='/admin/qrcode.js';s.onload=ok;s.onerror=no;document.head.appendChild(s)});QRLIB=window.qrcode}
+  const q=QRLIB(0,'M');q.addData(text);q.make();return q.createDataURL(5,2)}
+async function viewLine(){
+  const d=await api('/api/admin/line-settings'),P=d.profiles,M={'1':['ใช้ชุด 1 อย่างเดียว','LINE เดิม (ตอนนี้)'],both:['ใช้ทั้ง 2 ชุด','ช่วงเปลี่ยนผ่าน ลิงก์เก่าและใหม่ลงได้หมด'],'2':['ใช้ชุด 2 อย่างเดียว','LINE ใหม่ · ลิงก์ชุดเก่าเปิดแล้วปิดหน้าทันที']},MO=['1','both','2'];
+  const on=id=>d.mode==='both'||d.mode===String(id);
+  const card=p=>{const ro=p.id===1,liff=f=>p[f]?`https://liff.line.me/${p[f]}`:'';
+    return `<div class="box"><h3>ชุด ${p.id} · ${esc(p.name)} <span class="st ${on(p.id)?'on':'off'}">${on(p.id)?'ใช้งานอยู่':'ปิดอยู่'}</span></h3>
+    <div class="xs">${ro?'ค่าสำรองของ LINE เดิม แก้ไม่ได้ ใช้สลับกลับ':'กรอกค่าจาก LINE Developers ของ LINE ใหม่'}${p.updated_by&&!ro?` · แก้ล่าสุด ${esc(p.updated_by)} ${p.updated_at&&p.updated_at.includes('T')?fmtTH(p.updated_at):''}`:''}</div>
+    <div class="lf" data-p="${p.id}"><span>ชื่อชุด</span><input name="name" value="${esc(p.name||'')}" ${ro?'readonly':''}>
+    <span>LINE OA</span><input name="oa_id" value="${esc(p.oa_id||'')}" placeholder="เช่น @ditgo" ${ro?'readonly':''}>
+    <span>Channel ID<br><small>(LINE Login)</small></span><input name="channel_id" value="${esc(p.channel_id||'')}" placeholder="ตัวเลข 10 หลัก" inputmode="numeric" ${ro?'readonly':''}>
+    <span>LIFF ID คูปอง</span><input name="liff_coupon" value="${esc(p.liff_coupon||'')}" placeholder="1234567890-AbCdEfGh" ${ro?'readonly':''}>
+    <span>LIFF ID ส้ม</span><input name="liff_orange" value="${esc(p.liff_orange||'')}" placeholder="1234567890-AbCdEfGh" ${ro?'readonly':''}></div>
+    ${ro?'':`<button class="btn" data-save="${p.id}">บันทึกชุด ${p.id}</button>`}
+    <div class="le"><b>Endpoint URL ที่ต้องใส่ใน LIFF</b> (Size: Full · Scope: openid, profile)
+    <div class="row"><span style="width:44px">คูปอง</span><code>${esc(p.endpoints.coupon)}</code><button data-cp="${esc(p.endpoints.coupon)}">คัดลอก</button></div>
+    <div class="row"><span style="width:44px">ส้ม</span><code>${esc(p.endpoints.orange)}</code><button data-cp="${esc(p.endpoints.orange)}">คัดลอก</button></div>
+    ${p.liff_coupon||p.liff_orange?`<b style="display:block;margin-top:10px">ลิงก์เปิดฟอร์ม / ทดสอบ</b>
+    ${[['คูปอง','liff_coupon'],['ส้ม','liff_orange']].filter(([,f])=>p[f]).map(([l,f])=>`<div class="row"><span style="width:44px">${l}</span><code>${esc(liff(f))}</code><button data-cp="${esc(liff(f))}">คัดลอก</button><a class="lnk" href="${esc(liff(f))}" target="_blank" rel="noopener">ทดสอบ</a></div>`).join('')}
+    <div class="qrs">${[['คูปอง','liff_coupon'],['ส้ม','liff_orange']].filter(([,f])=>p[f]).map(([l,f])=>`<div><img data-qr="${esc(liff(f))}" alt="">QR ${l}</div>`).join('')}</div>`:''}</div></div>`};
+  $('#main').innerHTML=`<div class="box"><h3>ใช้ LINE ชุดไหน</h3><div class="lm">${MO.map(k=>[k,M[k]]).map(([k,[a,b]])=>`<label class="${d.mode===k?'on':''}"><input type="radio" name="lm" value="${k}" ${d.mode===k?'checked':''}><b>${a}</b><span>${b}</span></label>`).join('')}</div>
+  <div class="xs">${d.mode_by?`สลับล่าสุดโดย ${esc(d.mode_by)} ${d.mode_at&&d.mode_at.includes('T')?fmtTH(d.mode_at):''} · `:''}มีผลทันที ไม่ต้องขึ้นระบบใหม่ · rich menu ของ LINE OA ต้องเปลี่ยนแยกต่างหาก</div></div>
+  <div class="lp">${P.map(card).join('')}</div>`;
+  $('#main').querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.cp).then(()=>toast('คัดลอกแล้ว'),()=>toast(b.dataset.cp))});
+  $('#main').querySelectorAll('img[data-qr]').forEach(async i=>{try{i.src=await qrImg(i.dataset.qr)}catch(e){}});
+  $('#main').querySelectorAll('[data-save]').forEach(b=>b.onclick=async()=>{const f=$('#main').querySelector(`.lf[data-p="${b.dataset.save}"]`),o={id:+b.dataset.save};
+    f.querySelectorAll('input').forEach(x=>o[x.name]=x.value.trim());
+    try{await api('/api/admin/line-profile',{method:'POST',body:JSON.stringify(o)});toast('บันทึกแล้ว');viewLine()}catch(e){if(e.message!=='auth')toast(e.message)}});
+  $('#main').querySelector('.lm').onchange=async e=>{const v=e.target.value;
+    if(!confirm(`สลับเป็น "${M[v][0]}" ?\n\n${M[v][1]}\nมีผลกับคนที่เปิดฟอร์มทันที`)){viewLine();return}
+    try{await api('/api/admin/line-mode',{method:'POST',body:JSON.stringify({mode:v})});toast('สลับแล้ว')}catch(err){if(err.message!=='auth')toast(err.message)}viewLine()};
+}
+
 async function viewLog(){
   const st=S.log;
   $('#main').innerHTML=`<div id="lk"></div><div class="box"><div class="f"><input type="search" id="lq" placeholder="ค้นหารายละเอียด" value="${esc(st.q)}"><select id="lu"><option value="">ทุกคน</option></select>
-  <select id="la"><option value="">ทุกการกระทำ</option><option value="login">เข้าสู่ระบบ</option><option value="login_failed">เข้าไม่สำเร็จ</option><option value="export">ดาวน์โหลด CSV / Excel</option><option value="edit">แก้ตลาด / ซ่อนรายการ</option><option value="view">ดูรายละเอียด</option><option value="users">จัดการผู้ใช้</option></select>
+  <select id="la"><option value="">ทุกการกระทำ</option><option value="login">เข้าสู่ระบบ</option><option value="login_failed">เข้าไม่สำเร็จ</option><option value="export">ดาวน์โหลด CSV / Excel</option><option value="edit">แก้ตลาด / ซ่อนรายการ</option><option value="view">ดูรายละเอียด</option><option value="users">จัดการผู้ใช้</option><option value="line">ตั้งค่า LINE</option></select>
   <select id="ld"><option value="1">วันนี้</option><option value="7">7 วันล่าสุด</option><option value="30">30 วันล่าสุด</option><option value="365">ทั้งหมด</option></select></div><div id="lt"></div></div>`;
   $('#la').value=st.action;$('#ld').value=st.days;
   $('#lq').oninput=debounce(e=>{st.q=e.target.value.trim();st.page=1;loadLog()});

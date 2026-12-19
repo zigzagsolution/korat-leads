@@ -2,11 +2,13 @@
   "name": "loy-register",
   "private": true,
   "scripts": {
-    "build": "mkdir -p public/coupon public/orange public/return && cp src/form.html public/coupon/index.html && cp src/form.html public/orange/index.html && cp src/return.html public/return/index.html && mkdir -p public/admin && cp src/admin.html public/admin/index.html && cp src/xlsx.js public/admin/xlsx.js",
+    "build": "mkdir -p public/coupon public/orange public/return && cp src/form.html public/coupon/index.html && cp src/form.html public/orange/index.html && cp src/return.html public/return/index.html && mkdir -p public/admin && cp src/admin.html public/admin/index.html && cp src/xlsx.js public/admin/xlsx.js && cp src/vendor/qrcode.js public/admin/qrcode.js",
     "dev": "npm run build && wrangler dev",
     "db:local": "wrangler d1 migrations apply loy-register --local",
     "db:remote": "wrangler d1 migrations apply loy-register --remote",
     "deploy": "npm run build && wrangler deploy"
   },
-  "devDependencies": { "wrangler": "4.169.1" }
+  "devDependencies": {
+    "wrangler": "4.169.1"
+  }
 }

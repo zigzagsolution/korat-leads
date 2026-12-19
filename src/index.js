@@ -61,12 +61,35 @@ async function sniff(file) {
 }
 
 // ตรวจ LINE ID token กับ LINE (ไม่เชื่อ uid ที่หน้าเว็บส่งมาเอง)
-async function verifyLine(env, idToken) {
-  if (!idToken || !env.LINE_LOGIN_CHANNEL_ID) return null;
+// ---------- ตั้งค่า LINE (หลายชุด) ----------
+// ชุด 1 = ลิงก์ LIFF เดิม (endpoint ไม่มี ?line=) · ชุด 2 = endpoint ...?line=2
+// line_mode: '1' | 'both' | '2' ตั้งจากหลังบ้าน แท็บ "ตั้งค่า LINE"
+export async function lineState(env) {
+  try {
+    const ps = (await env.DB.prepare('SELECT * FROM line_profiles ORDER BY id').all()).results;
+    const mode = (await env.DB.prepare("SELECT value FROM settings WHERE key = 'line_mode'").first())?.value || '1';
+    return { mode, profiles: ps };
+  } catch {
+    // ยังไม่ได้รัน migration 0010: ใช้ค่าจาก env แบบเดิม
+    return { mode: '1', profiles: [{ id: 1, name: 'ชุดเดิม', channel_id: env.LINE_LOGIN_CHANNEL_ID, liff_coupon: env.LIFF_ID_COUPON, liff_orange: env.LIFF_ID_ORANGE }] };
+  }
+}
+const lineEnabled = (mode, id) => mode === 'both' || mode === String(id);
+// ชุดที่หน้าเว็บเปิดมา (ต้องเปิดใช้อยู่และตั้งค่าครบ) หรือ null
+async function lineProfile(env, raw) {
+  const id = String(raw || '1') === '2' ? 2 : 1;
+  const st = await lineState(env);
+  const p = st.profiles.find((x) => x.id === id);
+  if (!p || !p.channel_id || !lineEnabled(st.mode, id)) return null;
+  return p;
+}
+
+async function verifyLine(env, idToken, channelId) {
+  if (!idToken || !channelId) return null;
   const r = await fetch('https://api.line.me/oauth2/v2.1/verify', {
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ id_token: idToken, client_id: env.LINE_LOGIN_CHANNEL_ID }),
+    body: new URLSearchParams({ id_token: idToken, client_id: channelId }),
   });
   if (!r.ok) return { invalid: true };
   const d = await r.json();
@@ -110,8 +133,9 @@ async function register(req, env, form) {
   // LINE
   let line = null;
   const tok = fd.get('id_token');
-  if (tok) {
-    line = await verifyLine(env, String(tok));
+  const prof = await lineProfile(env, fd.get('line'));
+  if (tok && prof) {
+    line = await verifyLine(env, String(tok), prof.channel_id);
     if (line && line.invalid) return fail(401, 'line_token', 'การยืนยัน LINE หมดอายุ กรุณาปิดแล้วเปิดหน้านี้ใหม่');
   }
   if (env.REQUIRE_LINE === '1' && !(line && line.uid))
@@ -163,6 +187,7 @@ async function register(req, env, form) {
   if (F.photo) cols.push('photo_key');
   cols.push('market_id', 'market_name');
   if (F.mock) cols.push('remark', 'real_line_uid');
+  cols.push('line_profile');
 
   let code, mockUid = null;
   for (let attempt = 0; attempt < 5; attempt++) {
@@ -173,6 +198,7 @@ async function register(req, env, form) {
     if (F.photo) vals.push(photoKey);
     vals.push(market.id, market.name);
     if (F.mock) vals.push(mockUid ? 'A' : null, line?.uid ?? null);
+    vals.push(line?.uid ? prof.id : null);
     try {
       await env.DB.prepare(
         `INSERT INTO ${F.table} (${cols.join(',')}) VALUES (${cols.map((_, i) => '?' + (i + 1)).join(',')})`
@@ -223,7 +249,8 @@ async function topUpMock(env, n) {
 async function me(req, env, form) {
   const F = FORMS[form];
   const body = await req.json().catch(() => ({}));
-  const line = await verifyLine(env, body.id_token);
+  const prof = await lineProfile(env, body.line);
+  const line = prof ? await verifyLine(env, body.id_token, prof.channel_id) : null;
   if (!line || line.invalid) return json({ ok: true, registered: false });
   const r = await env.DB.prepare(`SELECT ref_code, first_name, last_name, market_name, created_at FROM ${F.table} WHERE line_uid = ?1`)
     .bind(line.uid).first();
@@ -389,13 +416,22 @@ export default {
     const p = url.pathname;
     let m;
     try {
-      if ((m = p.match(/^\/api\/config\/(coupon|orange)$/)) && req.method === 'GET')
+      if ((m = p.match(/^\/api\/config\/(coupon|orange)$/)) && req.method === 'GET') {
+        // ?line=2 = เปิดจาก LIFF ชุด 2 · ถ้าชุดนั้นปิดอยู่: closed = true หน้าเว็บจะปิดตัวเองทันที (ไม่มีข้อความ)
+        // ส่ง liffId ของชุดที่ปิดไปด้วย เพื่อให้หน้าเว็บสั่งปิดหน้าต่าง LINE ได้
+        const want = String(url.searchParams.get('line') || '1') === '2' ? 2 : 1;
+        const prof = await lineProfile(env, want);
+        const off = prof ? null : (await lineState(env)).profiles.find((x) => x.id === want);
         return json({
           ok: true,
-          liffId: m[1] === 'coupon' ? env.LIFF_ID_COUPON || '' : env.LIFF_ID_ORANGE || '',
+          line: prof ? prof.id : null,
+          closed: !prof,
+          closeLiffId: off ? (m[1] === 'coupon' ? off.liff_coupon : off.liff_orange) || '' : '',
+          liffId: prof ? (m[1] === 'coupon' ? prof.liff_coupon : prof.liff_orange) || '' : '',
           requireLine: env.REQUIRE_LINE === '1',
           consentVer: env.CONSENT_VER || 'v1',
         });
+      }
       if (p === '/api/markets' && req.method === 'GET') return url.searchParams.get('all') === '1' ? await marketsAll(env) : await marketsToday(env);
       if (p === '/api/register/return' && req.method === 'POST') return await registerReturn(req, env);
       if ((m = p.match(/^\/api\/register\/(coupon|orange)$/)) && req.method === 'POST') return await register(req, env, m[1]);

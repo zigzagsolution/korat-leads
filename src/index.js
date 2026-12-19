@@ -134,7 +134,9 @@ async function register(req, env, form) {
   let line = null;
   const tok = fd.get('id_token');
   const prof = await lineProfile(env, fd.get('line'));
-  if (tok && prof) {
+  // ชุด LINE ของหน้านี้ถูกปิดแล้ว (เช่น เปิดฟอร์มชุดเก่าค้างไว้ตอนสลับ) -> ไม่รับ
+  if (!prof) return fail(410, 'line_closed', 'ลิงก์นี้ปิดแล้ว กรุณาลงทะเบียนผ่านเมนู LINE ใหม่');
+  if (tok) {
     line = await verifyLine(env, String(tok), prof.channel_id);
     if (line && line.invalid) return fail(401, 'line_token', 'การยืนยัน LINE หมดอายุ กรุณาปิดแล้วเปิดหน้านี้ใหม่');
   }

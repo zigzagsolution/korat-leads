@@ -378,7 +378,7 @@ $('frm').addEventListener('submit',async(e)=>{
     const sb = await sigBlob(); if(!sb){setErr('signature','กรุณาเซ็นชื่อ');throw 0;}
     fd.append('signature',sb,'signature.png');
     if(T.photo) fd.append('photo',photoBlob,'photo.jpg');
-    if(idToken){ fd.append('id_token',idToken); fd.append('line',LINE_SET); }
+    fd.append('line',LINE_SET); if(idToken) fd.append('id_token',idToken);
     const r = await fetch('/api/register/'+FORM,{method:'POST',body:fd});
     const d = await r.json().catch(()=>({ok:false,message:'ระบบขัดข้อง กรุณาลองใหม่อีกครั้ง'}));
     if(d.ok){ showDone(d); return; }

@@ -84,6 +84,7 @@ td.n,th.n{text-align:right}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .note{background:#eef4ff;color:#23407a;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:14px}
 .warn{background:#fff7e8;color:#8a5a00;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:14px}
+.tag.lp0{background:#eef0f4;color:#6b7387}.tag.lp1{background:#e6f6ec;color:#1d7a45}.tag.lp2{background:#e5efff;color:#1f5bd1}
 .stw{border-radius:10px;padding:10px 14px;font-size:13.5px;margin-bottom:12px;line-height:1.5}
 .stw.yellow{background:#fff6dc;color:#7a5600;border:1px solid #f1d27a}.stw.red{background:#fdecea;color:#9b2c22;border:1px solid #f2b8b1}
 .stb{height:14px;border-radius:8px;background:#eef1f7;overflow:hidden;margin:8px 0 6px}.stb i{display:block;height:100%;background:#2f9e6b}
@@ -137,7 +138,8 @@ const ACTION={login:['เข้าสู่ระบบ','tX'],login_failed:['�
 // บัตรผ่าน: ติก "จำไว้" เก็บใน localStorage (อยู่จนไม่ได้ใช้ 7 วัน) ไม่ติกเก็บใน sessionStorage (ปิดแท็บแล้วออก) ไม่เก็บรหัสจริง
 sessionStorage.removeItem('ak');
 let TOK=localStorage.getItem('as')||sessionStorage.getItem('as')||'', USER=null, TAB='overview';
-const S={reg:{form:'coupon',q:'',region:'',market:'',date:todayTH(),remark:'',hidden:'0',sort:'time',dir:'desc',limit:25,page:1},
+const LPN={0:'ไม่ผ่าน LINE',1:'LINE เดิม',2:'LINE ใหม่'},lpTag=v=>v==null?'–':`<span class="tag lp${v}">${LPN[v]}</span>`;
+const S={reg:{form:'coupon',q:'',region:'',market:'',date:todayTH(),remark:'',lp:'',hidden:'0',sort:'time',dir:'desc',limit:25,page:1},
   mk:{q:'',region:'',when:'',status:'',sort:'event_date',dir:'asc',limit:25,page:1},
   log:{q:'',user:'',action:'',days:7,sort:'at',dir:'desc',limit:25,page:1},
   ov:{date:todayTH(),region:'',market:''}};
@@ -271,13 +273,13 @@ function regTable(rows,mixed){
   const A=isAdmin(),f=mixed?null:S.reg.form;
   const h=`<tr><th data-s="time" data-d="desc">เวลา</th>${mixed?'<th>ฟอร์ม</th>':''}<th data-s="code">รหัส</th><th data-s="name">${f==='return'?'ชื่อ / ร้าน':'ชื่อ-นามสกุล'}</th><th data-s="phone">เบอร์</th>
    ${f==='return'?'<th data-s="count" class="n">คูปอง (ใบ)</th><th data-s="amount" class="n">ยอดเงิน</th>':''}<th data-s="market">ตลาด</th><th data-s="province">จังหวัด</th>
-   ${A&&(mixed||f!=='return')?'<th data-s="remark">remark</th>':''}${A&&f!=='return'?'<th>uid LINE</th>':''}<th>ลายเซ็น/รูป</th></tr>`;
+   ${A&&(mixed||f!=='return')?'<th data-s="remark">remark</th>':''}${A&&f!=='return'?'<th>มาจาก</th><th>uid LINE</th>':''}<th>ลายเซ็น/รูป</th></tr>`;
   const b=rows.map((r,i)=>{const t=thTime(r.created_at);return `<tr class="cl ${r.hidden?'hd':''}" data-i="${i}"><td>${t.date!==todayTH()?dTH(t.date)+' ':''}${t.hm}</td>${mixed?`<td><span class="tag ${FORM[r.form].tag}">${FORM[r.form].short}</span></td>`:''}
     <td>${esc(r.ref_code)}</td><td>${esc(r.name)}${r.hidden?' <span class="tag tX">ซ่อน</span>':''}</td><td>${esc(r.phone)}</td>
     ${f==='return'?`<td class="n">${nf(r.coupon_count)}</td><td class="n">${nf(r.amount)}</td>`:''}<td>${esc(r.market_name)}</td><td>${esc(r.province||'')}</td>
-    ${A&&(mixed||f!=='return')?`<td>${r.remark?'<span class="tag tA">'+esc(r.remark)+'</span>':'–'}</td>`:''}${A&&f!=='return'?`<td style="color:#6b7390">${r.line_uid?esc(r.line_uid.slice(0,10))+'…':'–'}</td>`:''}
+    ${A&&(mixed||f!=='return')?`<td>${r.remark?'<span class="tag tA">'+esc(r.remark)+'</span>':'–'}</td>`:''}${A&&f!=='return'?`<td>${lpTag(r.lp)}</td><td style="color:#6b7390">${r.line_uid?esc(r.line_uid.slice(0,10))+'…':'–'}</td>`:''}
     <td><span class="lnk">ลายเซ็น</span>${r.has_photo?' · <span class="lnk">รูป</span>':''}</td></tr>`}).join('');
-  const cards=rows.map((r,i)=>{const t=thTime(r.created_at);return `<div class="card" data-i="${i}"><div class="r1"><span>${esc(r.name)} ${r.remark&&A?'<span class="tag tA">A</span>':''}</span><span class="tag ${FORM[r.form].tag}">${FORM[r.form].short}</span></div>
+  const cards=rows.map((r,i)=>{const t=thTime(r.created_at);return `<div class="card" data-i="${i}"><div class="r1"><span>${esc(r.name)} ${r.remark&&A?'<span class="tag tA">A</span>':''}${A&&r.lp===2?' '+lpTag(2):''}</span><span class="tag ${FORM[r.form].tag}">${FORM[r.form].short}</span></div>
     <div class="r2">${esc(r.ref_code)} · ${esc(r.phone)} · ${esc(r.market_name)} · ${t.hm}${r.form==='return'?` · ${nf(r.coupon_count)} ใบ ${nf(r.amount)} บ.`:''}</div></div>`}).join('');
   return `<div class="tw mc"><table>${h}${b}</table></div><div class="cards">${cards}</div>`;
 }
@@ -287,23 +289,24 @@ async function viewReg(){
   $('#main').innerHTML=`<div class="tabs" id="ft">${Object.entries(FORM).map(([k,v])=>`<span class="tab ${k===st.form?'on':''}" data-f="${k}">${v.label}</span>`).join('')}</div>
   <div id="rk"></div><div class="box"><div class="f"><input type="search" id="rq" placeholder="ค้นหาชื่อ เบอร์ หรือรหัส${A?' / uid':''}" value="${esc(st.q)}">
   ${regionSel(st.region,'rr')}${marketSel(st.market,'rm',A?st.region:USER.region)}<input type="date" id="rd" value="${st.date}" title="เว้นว่าง = ทุกวัน"><button class="btn2" id="rall" title="ดูทุกวัน">ทุกวัน</button>
-  ${A&&st.form!=='return'?`<select id="rrm"><option value="">ทุก remark</option><option value="A" ${st.remark==='A'?'selected':''}>remark A</option><option value="none" ${st.remark==='none'?'selected':''}>ไม่มี remark</option></select>`:''}
+  ${A&&st.form!=='return'?`<select id="rrm"><option value="">ทุก remark</option><option value="A" ${st.remark==='A'?'selected':''}>remark A</option><option value="none" ${st.remark==='none'?'selected':''}>ไม่มี remark</option></select><select id="rlp"><option value="">ทุก LINE</option>${[1,2,0].map(v=>`<option value="${v}" ${st.lp===String(v)?'selected':''}>${LPN[v]}</option>`).join('')}</select>`:''}
   ${A?`<select id="rh"><option value="0" ${st.hidden==='0'?'selected':''}>ไม่แสดงที่ซ่อน</option><option value="all" ${st.hidden==='all'?'selected':''}>แสดงที่ซ่อนด้วย</option><option value="1" ${st.hidden==='1'?'selected':''}>เฉพาะที่ซ่อน</option></select>`:''}
   <span style="flex:1"></span>${A?'<button class="btn" id="rcsv">ดาวน์โหลด CSV</button>':''}</div><div id="rt"></div></div>`;
-  $('#ft').onclick=e=>{const f=e.target.dataset.f;if(f){st.form=f;st.page=1;if(f==='return')st.remark='';if(st.sort==='remark'||st.sort==='count'||st.sort==='amount')st.sort='time';viewReg()}};
+  $('#ft').onclick=e=>{const f=e.target.dataset.f;if(f){st.form=f;st.page=1;if(f==='return'){st.remark='';st.lp=''}if(st.sort==='remark'||st.sort==='count'||st.sort==='amount')st.sort='time';viewReg()}};
   $('#rq').oninput=debounce(e=>{st.q=e.target.value.trim();st.page=1;loadReg()});
   if($('#rr'))$('#rr').onchange=e=>{st.region=e.target.value;st.market='';st.page=1;viewReg()};
   $('#rm').onchange=e=>{st.market=e.target.value;st.page=1;loadReg()};
   $('#rd').onchange=e=>{st.date=e.target.value;st.page=1;loadReg()};
   $('#rall').onclick=()=>{st.date='';$('#rd').value='';st.page=1;loadReg()};
   if($('#rrm'))$('#rrm').onchange=e=>{st.remark=e.target.value;st.page=1;loadReg()};
+  if($('#rlp'))$('#rlp').onchange=e=>{st.lp=e.target.value;st.page=1;loadReg()};
   if($('#rh'))$('#rh').onchange=e=>{st.hidden=e.target.value;st.page=1;loadReg()};
   if($('#rcsv'))$('#rcsv').onclick=downloadCsv;
   await loadReg();
 }
 async function loadReg(){
   const st=S.reg,f=st.form;
-  const d=await api('/api/admin/list?'+qs({form:f,q:st.q,region:st.region,market:st.market,date:st.date,remark:st.remark,hidden:st.hidden,sort:st.sort,dir:st.dir,limit:st.limit,page:st.page}));
+  const d=await api('/api/admin/list?'+qs({form:f,q:st.q,region:st.region,market:st.market,date:st.date,remark:st.remark,lp:st.lp,hidden:st.hidden,sort:st.sort,dir:st.dir,limit:st.limit,page:st.page}));
   const s=d.summary,day=st.date?dTH(st.date):'ทุกวัน',last=s.last?thTime(s.last.created_at):null;
   const avg=s.day.markets?Math.round(s.day.n/s.day.markets):0;
   let items;
@@ -318,7 +321,7 @@ async function loadReg(){
   el.appendChild(pager(d.total,st,loadReg));
 }
 async function downloadCsv(){
-  const st=S.reg;try{const r=await api('/api/admin/export?'+qs({form:st.form,q:st.q,region:st.region,market:st.market,date:st.date,remark:st.remark,hidden:st.hidden}));
+  const st=S.reg;try{const r=await api('/api/admin/export?'+qs({form:st.form,q:st.q,region:st.region,market:st.market,date:st.date,remark:st.remark,lp:st.lp,hidden:st.hidden}));
   const b=await r.blob(),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`${st.form}-${st.date||'ทุกวัน'}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}catch(e){if(e.message!=='auth')toast(e.message)}
 }
 async function openEntry(row){
@@ -331,7 +334,7 @@ async function openEntry(row){
   <div class="kv"><span>ตลาด</span><b>${esc(e.market_name)}</b><span>จังหวัด / ภาค</span><b>${esc(e.province||'')} · ${esc(e.region||'')}</b>
   <span>เบอร์โทร</span><b>${esc(e.phone)}</b><span>เวลา</span><b>${dTH(t.date)} ${t.hm} น.</b>
   ${e.form==='return'?`<span>จำนวนคูปอง</span><b>${nf(e.coupon_count)} ใบ (ใบละ ${nf(e.coupon_value)} บาท)</b><span>ยอดเงิน</span><b>${nf(e.amount)} บาท</b>`:''}
-  ${A&&e.form!=='return'?`<span>uid ที่บันทึก</span><b style="font-weight:500">${esc(e.line_uid||'–')}${e.remark==='A'?' (จำลอง)':''}</b>${e.form!=='return'?`<span>uid LINE จริง</span><b style="font-weight:500">${esc(e.real_line_uid||'–')}${e.real_uid_count>1?` (ลงไว้ ${e.real_uid_count} รายการ)`:''}</b>`:''}${e.line_name?`<span>ชื่อใน LINE</span><b style="font-weight:500">${esc(e.line_name)}</b>`:''}`:''}</div>
+  ${A&&e.form!=='return'?`<span>มาจาก</span><b style="font-weight:500">${lpTag(e.lp)}</b><span>uid ที่บันทึก</span><b style="font-weight:500">${esc(e.line_uid||'–')}${e.remark==='A'?' (จำลอง)':''}</b>${e.form!=='return'?`<span>uid LINE จริง</span><b style="font-weight:500">${esc(e.real_line_uid||'–')}${e.real_uid_count>1?` (ลงไว้ ${e.real_uid_count} รายการ)`:''}</b>`:''}${e.line_name?`<span>ชื่อใน LINE</span><b style="font-weight:500">${esc(e.line_name)}</b>`:''}`:''}</div>
   <div class="imgs"><div id="isig">กำลังโหลดลายเซ็น…</div>${e.has_photo?'<div id="iph">กำลังโหลดรูป…</div>':''}</div>
   ${e.remark==='A'&&A?`<div class="note">remark A = LINE นี้เคยลงทะเบียน${e.form==='coupon'?'รับคูปอง':'รับส้ม'}แล้ว ระบบบันทึก uid จำลองแทน</div>`:''}
   <div class="act">${A?`<button class="btn2" id="hb">${e.hidden?'เลิกซ่อน':'ซ่อนรายการนี้'}</button>`:''}<button class="btn" id="cb">ปิด</button></div>`;
@@ -558,6 +561,9 @@ async function viewLine(){
     <div class="qrs">${[['คูปอง','liff_coupon'],['ส้ม','liff_orange']].filter(([,f])=>p[f]).map(([l,f])=>`<div><img data-qr="${esc(liff(f))}" alt="">QR ${l}</div>`).join('')}</div>`:''}</div></div>`};
   $('#main').innerHTML=`<div class="box"><h3>ใช้ LINE ชุดไหน</h3><div class="lm">${MO.map(k=>[k,M[k]]).map(([k,[a,b]])=>`<label class="${d.mode===k?'on':''}"><input type="radio" name="lm" value="${k}" ${d.mode===k?'checked':''}><b>${a}</b><span>${b}</span></label>`).join('')}</div>
   <div class="xs">${d.mode_by?`สลับล่าสุดโดย ${esc(d.mode_by)} ${d.mode_at&&d.mode_at.includes('T')?fmtTH(d.mode_at):''} · `:''}มีผลทันที ไม่ต้องขึ้นระบบใหม่ · rich menu ของ LINE OA ต้องเปลี่ยนแยกต่างหาก</div></div>
+  <div class="box"><h3>ยอดลงทะเบียนแยกตาม LINE</h3><div class="tw"><table><tr><th></th>${[1,2,0].map(v=>`<th class="n">${LPN[v]}</th>`).join('')}</tr>
+  ${[['coupon','รับคูปอง'],['orange','รับส้ม']].map(([f,l])=>{const c=d.counts?.[f]||{};return ['today','all'].map(k=>`<tr><td>${l} · ${k==='today'?'วันนี้':'ทั้งหมด'}</td>${[1,2,0].map(v=>`<td class="n">${nf(c[v]?.[k]||0)}</td>`).join('')}</tr>`).join('')}).join('')}</table></div>
+  <div class="xs">ไม่นับรายการที่ซ่อน · รายการก่อนมีแท็บนี้ที่ลงผ่าน LINE นับเป็น LINE เดิม · ดูรายชื่อได้ที่ "รายการลงทะเบียน" ตัวกรอง "ทุก LINE"</div></div>
   <div class="lp">${P.map(card).join('')}</div>`;
   $('#main').querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.cp).then(()=>toast('คัดลอกแล้ว'),()=>toast(b.dataset.cp))});
   $('#main').querySelectorAll('img[data-qr]').forEach(async i=>{try{i.src=await qrImg(i.dataset.qr)}catch(e){}});

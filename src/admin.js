@@ -137,6 +137,8 @@ function listWhere(user, form, q, { withDate = true, withHidden = true } = {}) {
     const rm = q.get('remark') || '';
     if (rm === 'A') w.push("r.remark = 'A'");
     else if (rm === 'none') w.push('r.remark IS NULL');
+    const lp = q.get('lp') || '';
+    if (['0', '1', '2'].includes(lp)) { w.push(`${LP} = ?`); b.push(Number(lp)); }
   }
   const s = String(q.get('q') || '').trim();
   if (s) {
@@ -151,6 +153,8 @@ function listWhere(user, form, q, { withDate = true, withHidden = true } = {}) {
   }
   return { sql: w.length ? ' WHERE ' + w.join(' AND ') : '', b };
 }
+// มาจาก LINE ชุดไหน: 2 = ใหม่ · 1 = เดิม (รายการก่อนมีคอลัมน์ที่ลงผ่าน LINE นับเป็นชุดเดิม) · 0 = ไม่ผ่าน LINE
+const LP = "(CASE WHEN r.line_profile = 2 THEN 2 WHEN r.line_profile = 1 OR r.source = 'liff' THEN 1 ELSE 0 END)";
 const FROM = (form) => ` FROM ${FORMS[form].t} r LEFT JOIN markets m ON m.id = r.market_id`;
 
 const SORTS = {
@@ -166,7 +170,7 @@ function shapeRow(user, form, r) {
   if (form === 'return') Object.assign(o, { coupon_count: r.coupon_count, coupon_value: r.coupon_value, amount: r.amount });
   if (user.role === 'admin' && FORMS[form].line) {
     o.line_uid = r.line_uid; o.line_name = r.line_name;
-    if (form !== 'return') { o.remark = r.remark; o.real_line_uid = r.real_line_uid; }
+    if (form !== 'return') { o.remark = r.remark; o.real_line_uid = r.real_line_uid; o.lp = r.lp; }
   }
   return o;
 }
@@ -175,7 +179,7 @@ function selectCols(form) {
   let c = `r.id, r.ref_code, ${F.name} AS name, r.phone, r.market_id, r.market_name, r.created_at, r.signature_key, r.hidden, m.province, m.region`;
   if (F.photo) c += ', r.photo_key';
   if (F.line) c += ', r.line_uid, r.line_name';
-  if (form !== 'return') c += ', r.remark, r.real_line_uid';
+  if (form !== 'return') c += `, r.remark, r.real_line_uid, ${LP} AS lp`;
   if (form === 'return') c += ', r.coupon_count, r.coupon_value, r.amount';
   return c;
 }
@@ -464,6 +468,7 @@ async function exportCsv(env, user, q) {
 }
 
 // ---------- ส่งออก Excel เลือกฟิลด์ได้ (แอดมินเท่านั้น) ----------
+const LP_NAME = { 0: 'ไม่ผ่าน LINE', 1: 'LINE เดิม', 2: 'LINE ใหม่' };
 const thTimeStr = (iso) => iso ? new Date(new Date(iso).getTime() + 7 * 3600e3).toISOString().slice(0, 19).replace('T', ' ') : '';
 const XF = {
   ref_code: ['รหัสอ้างอิง', 'all'], created_at: ['วันเวลา', 'all', (r) => thTimeStr(r.created_at)],
@@ -474,6 +479,7 @@ const XF = {
   coupon_count: ['จำนวนคูปอง (ใบ)', 'ret', (r) => Number(r.coupon_count) || 0], coupon_value: ['มูลค่าต่อใบ', 'ret', (r) => Number(r.coupon_value) || 0],
   amount: ['ยอดเงิน (บาท)', 'ret', (r) => Number(r.amount) || 0],
   remark: ['remark', 'cu'], line_uid: ['uid LINE ที่บันทึก', 'cu'], real_line_uid: ['uid LINE จริง', 'cu'], line_name: ['ชื่อใน LINE', 'cu'],
+  line_set: ['มาจาก LINE', 'cu', (r) => LP_NAME[r.lp] || ''],
   source: ['ช่องทาง', 'cu', (r) => r.source === 'liff' ? 'LINE' : r.source === 'web' ? 'เว็บ' : r.source || ''],
   hidden: ['ซ่อนไว้', 'all', (r) => r.hidden ? 'ซ่อน' : ''],
   // รูปจริงในเซลล์: หลังบ้านดึงรูปมาย่อแล้วใส่ในไฟล์เอง (ส่งข้อมูลแบบ JSON)
@@ -488,7 +494,7 @@ async function exportXlsx(env, user, q) {
   const fields = String(q.get('fields') || '').split(',').filter((k) => allowed.has(k));
   if (!fields.length) return fail(400, 'no_fields', 'กรุณาเลือกอย่างน้อย 1 ฟิลด์');
   const { sql, b } = listWhere(user, form, q);
-  const { results } = await env.DB.prepare(`SELECT r.*, m.province, m.region${FROM(form)}${sql} ORDER BY r.created_at`).bind(...b).all();
+  const { results } = await env.DB.prepare(`SELECT r.*, m.province, m.region${form !== 'return' ? ', ' + LP + ' AS lp' : ''}${FROM(form)}${sql} ORDER BY r.created_at`).bind(...b).all();
   if (q.get('count') === '1') return json({ ok: true, n: results.length });
   const rows = results.map((r) => fields.map((k) => (XF[k][2] ? XF[k][2](r) : r[k] ?? '')));
   const LBL = { coupon: 'รับคูปอง', orange: 'รับส้ม', return: 'คืนคูปอง' };
@@ -515,7 +521,13 @@ async function lineSettings(env, url) {
   const ps = (await env.DB.prepare('SELECT * FROM line_profiles ORDER BY id').all()).results;
   const m = await env.DB.prepare("SELECT value, updated_at, updated_by FROM settings WHERE key = 'line_mode'").first();
   const base = url.origin;
-  return json({ ok: true, mode: m?.value || '1', mode_at: m?.updated_at, mode_by: m?.updated_by,
+  const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+  const counts = {};
+  for (const form of ['coupon', 'orange']) {
+    const rs = (await env.DB.prepare(`SELECT ${LP} AS lp, COUNT(*) AS n, SUM(CASE WHEN ${DAY} = ?1 THEN 1 ELSE 0 END) AS d FROM ${FORMS[form].t} r WHERE r.hidden = 0 GROUP BY lp`).bind(today).all()).results;
+    counts[form] = Object.fromEntries(rs.map((x) => [x.lp, { all: x.n, today: x.d || 0 }]));
+  }
+  return json({ ok: true, mode: m?.value || '1', mode_at: m?.updated_at, mode_by: m?.updated_by, counts, today,
     profiles: ps.map((p) => ({ ...p, endpoints: { coupon: `${base}/coupon/${p.id === 1 ? '' : '?line=' + p.id}`, orange: `${base}/orange/${p.id === 1 ? '' : '?line=' + p.id}` } })) });
 }
 async function lineProfileSave(req, env, user) {

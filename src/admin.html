@@ -84,6 +84,10 @@ td.n,th.n{text-align:right}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .note{background:#eef4ff;color:#23407a;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:14px}
 .warn{background:#fff7e8;color:#8a5a00;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:14px}
+.stw{border-radius:10px;padding:10px 14px;font-size:13.5px;margin-bottom:12px;line-height:1.5}
+.stw.yellow{background:#fff6dc;color:#7a5600;border:1px solid #f1d27a}.stw.red{background:#fdecea;color:#9b2c22;border:1px solid #f2b8b1}
+.stb{height:14px;border-radius:8px;background:#eef1f7;overflow:hidden;margin:8px 0 6px}.stb i{display:block;height:100%;background:#2f9e6b}
+.stb i.yellow{background:#e0a400}.stb i.red{background:#d64535}.stm{font-size:12.5px;color:#6b7387}
 .err{background:#fdecea;color:#9b2c22;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px}
 .act{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;flex-wrap:wrap}
 .code{font-family:monospace;font-size:20px;letter-spacing:2px;background:#f3f5fa;border-radius:10px;padding:10px 14px;margin-top:6px;user-select:all}
@@ -179,7 +183,8 @@ function shell(){
   <span class="u"><span>${esc(USER.name)} · </span>${USER.id?'<a id="ck">เปลี่ยนรหัส</a> · ':''}<a id="lo">ออกจากระบบ</a></span></div>
   <div class="wrap"><div class="tabs" id="tabs">${tabs.map(([k,v])=>`<span class="tab ${k===TAB?'on':''}" data-t="${k}">${v}</span>`).join('')}</div>
   ${isAdmin()?'':`<div class="scope">คุณเห็นเฉพาะข้อมูล <b>${esc(USER.region)}</b> · เบอร์โทรแสดงบางส่วน · ดาวน์โหลดและแก้ไขข้อมูลไม่ได้</div>`}
-  <div id="main"></div></div>`;
+  <div id="stw"></div><div id="main"></div></div>`;
+  if(isAdmin())storageWarn();
   $('#lo').onclick=logout;
   if($('#ck'))$('#ck').onclick=async()=>{if(!confirm('สร้างรหัสใหม่ให้ตัวเอง? รหัสเดิมจะใช้ไม่ได้ทันที'))return;
     const r=await api('/api/admin/my-rekey',{method:'POST',body:'{}'});dropTok();
@@ -188,6 +193,17 @@ function shell(){
   $('#tabs').onclick=e=>{const t=e.target.dataset.t;if(t){TAB=t;shell()}};
   ({overview:viewOverview,reg:viewReg,markets:viewMarkets,export:viewExport,line:viewLine,users:viewUsers,log:viewLog})[TAB]().catch(err=>{if(err.message!=='auth')$('#main').innerHTML=`<div class="err">${esc(err.message)}</div>`});
 }
+// ---------- พื้นที่ฐานข้อมูล ----------
+let STO=null,STO_AT=0;
+async function getStorage(force){if(!STO||force||Date.now()-STO_AT>60000){STO=await api('/api/admin/storage');STO_AT=Date.now()}return STO}
+const gb=b=>b>=1073741824?(b/1073741824).toFixed(2)+' GB':Math.round(b/1048576)+' MB';
+async function storageWarn(){try{const s=await getStorage();const el=$('#stw');if(!el||!['yellow','red'].includes(s.level))return;
+  el.innerHTML=`<div class="stw ${s.level}">${s.level==='red'?'⚠️ <b>พื้นที่ฐานข้อมูลใกล้เต็มมาก</b>':'⚠️ <b>พื้นที่ฐานข้อมูลเริ่มใกล้เต็ม</b>'} ใช้ไป ${gb(s.used)} จาก ${gb(s.limit)} (${s.pct.toFixed(1)}%)${s.days_left!=null?` · คาดว่าเต็มในอีกประมาณ ${nf(s.days_left)} วัน`:''}<br>${s.level==='red'?'ถ้าเต็ม ฟอร์มจะบันทึกไม่ได้ทันที กรุณาแจ้งผู้ดูแลระบบให้เพิ่มพื้นที่หรือย้ายรูปออกโดยเร็ว':'ควรวางแผนเพิ่มพื้นที่หรือย้ายรูปออกก่อนเต็ม'}</div>`}catch(e){}}
+function storageBox(s){if(!s||s.used==null)return '<div class="box"><h3>พื้นที่ฐานข้อมูล</h3><div class="empty">อ่านขนาดไม่ได้</div></div>';
+  const w=Math.min(100,Math.max(1,s.pct));
+  return `<div class="box"><h3>พื้นที่ฐานข้อมูล</h3><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:20px">${gb(s.used)} <span style="font-weight:400;font-size:14px;color:#6b7387">จาก ${gb(s.limit)}</span></b><b>${s.pct.toFixed(1)}%</b></div>
+  <div class="stb"><i class="${s.level}" style="width:${w}%"></i></div>
+  <div class="stm">เพิ่มเฉลี่ย ${gb(s.per_day)}/วัน (7 วันล่าสุด) · วันที่มากสุด ${gb(s.peak_day)}${s.days_left!=null?` · ถ้าเพิ่มเท่าค่าเฉลี่ย จะเต็มในอีกประมาณ <b>${nf(s.days_left)} วัน</b>`:''}${s.days_left_peak!=null?` (ถ้าคนเยอะทุกวัน ~${nf(s.days_left_peak)} วัน)`:''}<br>เตือนสีเหลืองเมื่อใช้ถึง 70% · สีแดงเมื่อถึง 90%</div></div>`}
 async function loadMarkets(force){if(!MARKETS||force)MARKETS=(await api('/api/admin/market-list')).markets;return MARKETS}
 function regionSel(v,id){return isAdmin()?`<select id="${id}"><option value="">ทุกภาค</option>${REGIONS.map(r=>`<option ${r===v?'selected':''}>${r}</option>`).join('')}</select>`:''}
 function marketSel(v,id,region){const ms=(MARKETS||[]).filter(m=>!region||m.region===region);
@@ -227,7 +243,9 @@ async function viewOverview(){
   <div class="grid">${d.by_region?`<div class="box"><h3>แยกตามภาค (${dl})</h3>${bars(d.by_region.map(x=>[x.region,x.coupon+x.orange,`${nf(x.coupon)} / ${nf(x.orange)}`]))}<p style="color:#9aa1b5;font-size:12px;margin-top:6px">ตัวเลข = คูปอง / ส้ม</p>${rgMk(d.by_region,ALL)}</div>`
     :`<div class="box"><h3>${mkT} (ส้ม)</h3>${bars(mkList.map(m=>[m.name,m.orange]),true)}</div>`}
   <div class="box"><h3>${mkT} (คูปอง / ส้ม)</h3><div id="mkb"></div></div></div>
-  <div class="box"><h3>รายการล่าสุด</h3><div id="rec"></div><p style="margin-top:8px"><a class="lnk" id="more">ดูรายการทั้งหมด ›</a></p></div>`;
+  <div class="box"><h3>รายการล่าสุด</h3><div id="rec"></div><p style="margin-top:8px"><a class="lnk" id="more">ดูรายการทั้งหมด ›</a></p></div>
+  <div id="stbox"></div>`;
+  if(isAdmin())getStorage().then(s=>{const e=$('#stbox');if(e)e.innerHTML=storageBox(s)}).catch(()=>{});
   const re=()=>{viewOverview().catch(()=>{})};
   const mp=S.ovmk||(S.ovmk={limit:10,page:1}),mx=Math.max(1,...mkList.map(m=>m.coupon+m.orange));
   const drawMk=()=>{const pages=Math.max(1,Math.ceil(mkList.length/mp.limit));if(mp.page>pages)mp.page=pages;

@@ -553,6 +553,44 @@ async function lineModeSave(req, env, user) {
   return json({ ok: true });
 }
 
+
+// ---------- พื้นที่ฐานข้อมูล ----------
+// ขนาดจริงอ่านจาก meta.size_after ของ D1 · เพดานตั้งได้ด้วย env DB_LIMIT_MB (Workers Paid = 10 GB, ฟรี = 500 MB)
+async function dbSize(env) {
+  try {
+    const r = await env.DB.prepare('SELECT 1').run();
+    const n = Number(r?.meta?.size_after);
+    if (n > 0) return n;
+  } catch {}
+  try {
+    const a = await env.DB.prepare('PRAGMA page_count').first(), b = await env.DB.prepare('PRAGMA page_size').first();
+    const n = Number(Object.values(a || {})[0]) * Number(Object.values(b || {})[0]);
+    if (n > 0) return n;
+  } catch {}
+  return null;
+}
+async function storage(env) {
+  const limit = (Number(env.DB_LIMIT_MB) || 10240) * 1024 * 1024;
+  const used = await dbSize(env);
+  // ไฟล์ที่เพิ่มเข้ามา 7 วันล่าสุด (ตามเวลาไทย) ใช้ประเมินว่าเหลืออีกกี่วัน
+  let days = [];
+  try {
+    days = (await env.DB.prepare(`SELECT date(created_at, '+7 hours') AS d, SUM(size) AS s, COUNT(*) AS n FROM files
+      WHERE created_at >= datetime('now', '-7 days') GROUP BY d ORDER BY d`).all()).results || [];
+  } catch {}
+  const per = days.length ? days.reduce((a, x) => a + (x.s || 0), 0) / 7 : 0;
+  const peak = days.reduce((m, x) => Math.max(m, x.s || 0), 0);
+  const pct = used ? (used * 100) / limit : null;
+  return {
+    ok: true, used, limit, pct,
+    level: pct == null ? 'unknown' : pct >= 90 ? 'red' : pct >= 70 ? 'yellow' : 'ok',
+    per_day: Math.round(per), peak_day: peak,
+    days_left: used && per > 0 ? Math.max(0, Math.floor((limit - used) / per)) : null,
+    days_left_peak: used && peak > 0 ? Math.max(0, Math.floor((limit - used) / peak)) : null,
+    daily: days,
+  };
+}
+
 // ---------- เส้นทาง ----------
 // คืน Response หรือ null ถ้าไม่ใช่เส้นทางของหลังบ้านใหม่
 export async function adminRoutes(req, env, url, user) {
@@ -580,6 +618,7 @@ export async function adminRoutes(req, env, url, user) {
     return json({ ok: true, key });
   }
   if (!admin) return deny();
+  if (p === '/api/admin/storage') return json(await storage(env));
   if (p === '/api/admin/export') return await exportCsv(env, user, q);
   if (p === '/api/admin/export-xlsx') return await exportXlsx(env, user, q);
   if (p === '/api/admin/line-settings' && M === 'GET') return await lineSettings(env, url);

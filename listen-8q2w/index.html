@@ -57,6 +57,12 @@ main .wrap{padding-block:16px 40px}
 .sbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--soft)}.sbar i{display:block;height:100%}
 .sd div{cursor:pointer}.sd div i{border-radius:0}.sd div.on{outline:2px solid var(--navy);outline-offset:1px}
 .leg{display:flex;gap:14px;font-size:12.5px;color:var(--mu);margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.tg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}.tc h3{font:600 15px var(--d);margin:0 0 6px;padding:6px 10px;border-radius:10px}.tc.p h3{background:#e3f5ea;color:#0f6b3d}.tc.n h3{background:#fde7e1;color:#a5320f}.tc.u h3{background:#eef0f5;color:#4a5670}
+.th{border-bottom:1px solid var(--ln)}.th summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) 60px 34px;gap:8px;align-items:center;font-size:13.5px;padding:8px 2px;min-height:40px}.th summary::-webkit-details-marker{display:none}.th summary span:before{content:'▸ ';color:var(--mu)}.th[open] summary span:before{content:'▾ '}
+.th summary i{display:block;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}.th summary i em{display:block;height:100%;border-radius:4px}.th summary b{text-align:right;font-variant-numeric:tabular-nums}
+.th q{display:block;quotes:none;background:var(--soft);border-radius:10px;padding:6px 10px;margin:0 0 6px;font-size:13px;overflow-wrap:anywhere}.th q a{color:var(--navy);font-weight:600;text-decoration:none;margin-left:6px;white-space:nowrap}
+.tsum{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;margin:0}.tsum b{font-weight:600}
+@media(max-width:760px){.tg{grid-template-columns:1fr}}
 .snote{font-size:12px;color:var(--mu);margin:10px 0 0}
 .st{font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px}.st.p{background:#e3f5ea;color:#0f6b3d}.st.n{background:#fde7e1;color:#a5320f}.st.u{background:#eef0f5;color:#4a5670}
 @media(max-width:760px){.sb b{font-size:17px}.sb{padding:8px}}
@@ -97,6 +103,9 @@ main .wrap{padding-block:16px 40px}
 <h2 style="margin-top:14px">รายวัน <small style="font:400 12px var(--b);color:var(--mu)">60 วันล่าสุด · แตะแท่งเพื่อดูวันนั้น</small></h2><div class="days sd" id="sdays"></div><div class="dax" id="sdax"></div>
 <div class="leg"><span><i style="background:#1a9e5c"></i>บวก</span><span><i style="background:#D34016"></i>ลบ</span><span><i style="background:#c3c9d6"></i>กลาง</span></div>
 <p class="snote">ประเมินด้วยโมเดลภาษาไทยที่ฝึกจากข้อความโซเชียลไทย (ชุดข้อมูล wisesight) แม่นราว 7 ใน 10 แล้ว Claude ตรวจรายการที่ออกมาเป็น "ลบ" และข้อความที่มีคำบ่นอีกรอบด้วยตัวเอง ใช้ดูแนวโน้ม ไม่ใช่ตัวเลขทางการ · โพสต์ประชาสัมพันธ์ส่วนใหญ่ถูกนับเป็น "กลาง"</p></div>
+<div class="card" style="margin-top:12px"><div class="sh"><h2>สรุปประเด็นที่คนพูดถึง</h2><small style="color:var(--mu);font-size:12.5px">แตะหัวข้อเพื่อดูตัวอย่างข้อความ · ใช้ตัวกรองด้านบนได้</small></div>
+<p class="tsum" id="tsum"></p><div class="tg" id="tg"></div>
+<p class="snote">จัดกลุ่มด้วยคำสำคัญในข้อความ (1 ข้อความนับเข้า 1 ประเด็นที่ตรงที่สุด) ข้อความซ้ำนับครั้งเดียว ตัวเลขใช้ดูภาพรวม ไม่ใช่ผลสำรวจทางการ · "อื่นๆ" = ข้อความกลางๆ เช่น คำถาม ข้อเสนอแนะ โฆษณา แท็กเพื่อน</p></div>
 <div class="grid"><div class="card"><h2>จำนวนโพสต์รายวัน <small style="font:400 12px var(--b);color:var(--mu)">60 วันล่าสุด</small></h2><div class="days" id="days"></div><div class="dax" id="dax"></div></div>
 <div class="card"><h2>แยกตามแพลตฟอร์ม</h2><div id="plat"></div><h2 style="margin-top:14px">เพจ/บัญชีที่พูดถึงบ่อย</h2><div id="auth"></div></div></div>
 <div id="empty" class="empty" hidden></div>
@@ -140,7 +149,7 @@ function filt(){const sf=$('sf').value,q=norm($('q').value.trim()),p=$('pf').val
 function hl(t,terms){let s=esc(t);const ks=terms.concat(kw?[kw]:[]).filter(Boolean).map(k=>esc(k).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));if(ks.length)s=s.replace(new RegExp('('+ks.join('|')+')','gi'),'<mark>$1</mark>');return s;}
 function draw(){chips();const [a,terms]=filt();
  $('kN').textContent=nf(a.length);$('kE').textContent=nf(a.reduce((s,i)=>s+(i.likes||0)+(i.comments||0)+(i.shares||0),0));$('kV').textContent=nf(a.reduce((s,i)=>s+(i.views||0),0));$('kA').textContent=nf(new Set(a.map(i=>i.platform+'|'+i.author)).size);
- sent(a);
+ sent(a);themes(a);
  // days (last 60 days with data)
  const by={};a.forEach(i=>{if(i.date){const d=i.date.slice(0,10);by[d]=(by[d]||0)+1;}});const ds=Object.keys(by).sort();
  if(ds.length){const e=new Date(ds[ds.length-1]),s=new Date(Math.max(new Date(ds[0]),e-59*864e5));const arr=[];for(let d=new Date(s);d<=e;d.setDate(d.getDate()+1)){const k=d.toISOString().slice(0,10);arr.push([k,by[k]||0]);}
@@ -154,6 +163,46 @@ function draw(){chips();const [a,terms]=filt();
  $('list').innerHTML=a.slice(0,shown).map(i=>{const p=PF[i.platform]||[i.platform,'#555'];const t=String(i.text||'');const tt=t.length>400?t.slice(0,400)+'…':t;
   return `<article class="post"><div class="ph"><span class="pf" style="background:${p[1]}">${p[0]}</span><b>${esc(i.author||'-')}</b>${i.s?`<span class="st ${i.s}">${SL[i.s]}</span>`:''}<span>${i.date?new Date(i.date).toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'}):''}</span></div><p>${hl(tt,terms)}</p><div class="pm">${i.likes!=null?'<span>❤ '+nf(i.likes)+'</span>':''}${i.comments!=null?'<span>💬 '+nf(i.comments)+'</span>':''}${i.shares!=null?'<span>↗ '+nf(i.shares)+'</span>':''}${i.views?'<span>▶ '+nf(i.views)+'</span>':''}${i.cmts&&i.cmts.length?`<details><summary>คอมเมนต์ ${i.cmts.length}</summary>${i.cmts.map((c,j)=>`<q>${i.cs&&i.cs[j]?`<span class="st ${i.cs[j]}">${SL[i.cs[j]]}</span> `:''}${hl(c,terms)}</q>`).join('')}</details>`:''}${i.url?`<a href="${esc(i.url)}" target="_blank" rel="noopener">เปิดโพสต์ ›</a>`:''}</div></article>`;}).join('');
  $('more').hidden=a.length<=shown;}
+const TH=[
+ {t:'n',k:'art',l:'ดราม่าสตรีทอาร์ตถูกพ่นทับ',re:/สตรีทอาร์ต|กราฟฟิตี้|จอมพลเฟส|พ่นทับ/},
+ {t:'n',k:'mall',l:'เดอะมอลล์โคราชปิด',re:/the ?mall|เดอะมอล/},
+ // negative
+ {t:'n',k:'budget',l:'งบประมาณ / ความคุ้มค่า',re:/งบ|ล้าน|คุ้มค่า|ค่าตัว|ภาษี|รับเหมา|กินไม่อาย|หวานเจี๊ยบ/},
+ {t:'n',k:'aware',l:'ไม่รู้ว่ามีงาน / ข่าวไปไม่ถึง',re:/ไม่รู้ว่า|ไม่เห็นรู้|ไม่รู้เลย|สื่อลงน้อย|ไม่รู้เรื่อง|ไม่ทราบ/},
+ {t:'n',k:'quiet',l:'เมืองเงียบ / เศรษฐกิจซบ',re:/เงียบ|เหงา|นอนกันหมด|สามทุ่ม|4ทุ่ม|สี่ทุ่ม|กำลังซื้อ|เศรษฐกิจ/},
+ {t:'n',k:'police',l:'ด่านตำรวจเยอะ',re:/ด่าน|ตำรวจ|ต\.ร/},
+ {t:'n',k:'infra',l:'ถนน น้ำประปา การเดินทาง',re:/ประปา|ท่อ|หลุม|ถนน|grab|bolt|ขับรถ|สกายวอล์ค|sky ?walk/},
+ {t:'n',k:'org',l:'การจัดงาน / พิธีเปิด',re:/เก้าอี้|พิธีเปิด|โพเดี|เวที|จัดงาน/},
+ {t:'n',k:'gov',l:'การเมืองท้องถิ่น / หน่วยงานรัฐ',re:/ผู้ว่า|อบจ|อบต|เทศบาล|นักการเมือง|หน่วยงาน|เพจนี้ยังใช้งาน/},
+ // positive
+ {t:'p',k:'again',l:'งานดี อยากให้จัดทุกปี',re:/ทุกปี|ทุกๆ ?ปี|ทุกเดือน|ปีหน้า|จัดอีก|งานดี|จัดดี|อลังการ|งานใหญ่|ปีนี้สนุก|ชื่นชมคนทำงาน|ทีมเบื้องหลัง/},
+ {t:'p',k:'music',l:'ดนตรี ศิลปิน คอนเสิร์ต',re:/เพลง|วง|คอนเสิร์ต|แจ๊ส|jazz|ออเคส|นักร้อง|ศิลปิน|siam|เพราะ|ร้อง/},
+ {t:'p',k:'cheer',l:'เชียร์ผู้แข่งขัน / น้องๆ เต้น',re:/เก่ง|สู้|แชมป์|champ|เต้น|ยินดี|กำลังใจ|ภูมิใจ|battle|ประกวด|ชนะ/},
+ {t:'p',k:'go',l:'อยากไป / ชวนกันไป',re:/อยากไป|ไปกัน|ไปค่|ไปจ้|ไปๆ|ไปเลย|ไปมาแล้ว|ไปมาแร้ว|ต้องไป|น่าไป|น่ามา|อยากกลับบ้าน|พาไป|อยากดู|น่าดู/},
+ {t:'p',k:'place',l:'เมืองสวย สถานที่ จุดเช็กอิน',re:/สวย|งาม|วิว|เช็คอิน|เชคอิน|เช็กอิน|บรรยากาศ|บรรยกาศ|น่าอยู่|น่ารัก|ไวบ์|vibe/},
+ {t:'p',k:'food',l:'อาหารอร่อย ร้านเด็ด',re:/อร่อย|น่ากิน|น่าอีท|ผัดหมี่|อยากชิม|ข้าว|ตำ|กาแฟ|ทุเรียน|ขนม/},
+ {t:'p',k:'proud',l:'รักและภูมิใจในโคราช',re:/โคราช|ย่าโม|บ้านเอ็ง|บ้านเรา/},
+ {t:'p',k:'thanks',l:'ขอบคุณ / ชมทั่วไป',re:/ขอบคุณ|ขอบพระคุณ|สุดยอด|เยี่ยม|ดีมาก|ดีจ้า|ชอบ|รัก|ถูกใจ|เริด|เท่|สนุก|ปัง|สาธุ|อบอุ่น/},
+ {t:'p',k:'emo',l:'อีโมจิ / ชมสั้นๆ',re:/^[^ก-๙A-Za-z0-9]*$|^.{1,8}$/},
+ // other
+ {t:'u',k:'ask',l:'ถามข้อมูล (ที่ไหน กี่โมง ราคา)',re:/\?|ไหม|มั้ย|มั๊ย|หรอ|ตรงไหน|ที่ไหน|กี่โมง|วันไหน|พิกัด|ราคา|เท่าไร|เท่าไหร่|ขอรายละเอียด|ขอทราบ|ขายยัง|ห่างจาก|ไกล|เปิด.*ปิด|ได้ไหม|ยังคับ|อายุเท่า/},
+ {t:'u',k:'idea',l:'ข้อเสนอแนะ / อยากให้มี',re:/ควร|อยากให้|น่าจะ|ฝาก|ช่วย|ประชาสัมพันธ์ เยอะ|โหยหา|ทุกเสาร์/},
+ {t:'u',k:'promo',l:'โฆษณา / ลิงก์ / ขายของ',re:/https?:|สนใจ.*ทัก|ทักแชท|สมัคร|รับหิ้ว|เช่า|ขาย|อ่านรายละเอียด|รายละเอียดเพิ่มเติม|ติดต่อ|จำหน่าย|โปร/},
+ {t:'u',k:'tag',l:'แท็กเพื่อน / ทักทาย',re:/^[A-Za-z][A-Za-z.' ]+ [A-Za-z]|^@|สวัสดี|เดินทางปลอดภัย|ตามค่ะ|ตามมา/},
+ {t:'u',k:'emoji',l:'อีโมจิ / คำสั้นๆ',re:/^[^ก-๙A-Za-z0-9]*$|^.{1,6}$/},
+];
+const TT={p:'😊 บวก',n:'😠 ลบ',u:'💬 อื่นๆ'};
+function themes(a){const m=$('sm').value,seen=new Set(),G={},N={p:0,n:0,u:0};
+ const put=(tx,s,i)=>{if(!s||!tx)return;const x=String(tx).toLowerCase().replace(/\s+/g,' ').trim();if(!x||seen.has(x))return;seen.add(x);N[s]++;
+  const h=TH.find(z=>z.t===s&&z.re.test(x));const k=h?h.k:'_'+s;(G[k]=G[k]||{n:0,q:[]}).n++;G[k].q.push([String(tx).replace(/\s+/g,' ').trim(),i.url]);};
+ a.forEach(i=>{if(m!=='c'&&i.s&&i.s!=='u')put(i.text,i.s,i);if(m!=='p')(i.cmts||[]).forEach((c,j)=>put(c,(i.cs||[])[j]||'u',i));});
+ const pick=q=>{const g=q.filter(x=>x[0].length>=12&&x[0].length<=260);return (g.length?g:q).sort((x,y)=>Math.abs(x[0].length-70)-Math.abs(y[0].length-70));};
+ const col=t=>{const rows=TH.filter(z=>z.t===t&&G[z.k]).map(z=>[z.l,G[z.k]]);if(G['_'+t])rows.push(['อื่นๆ ที่ไม่เข้าหัวข้อ',G['_'+t]]);rows.sort((x,y)=>y[1].n-x[1].n);const mx=rows.length?Math.max(...rows.map(r=>r[1].n)):1;
+  return `<div class="tc ${t}"><h3>${TT[t]} · ${nf(N[t])} ข้อความ</h3>${rows.map(([l,g])=>`<details class="th"><summary><span>${esc(l)}</span><i><em style="width:${g.n/mx*100}%;background:${SC[t]}"></em></i><b>${nf(g.n)}</b></summary>${pick(g.q).slice(0,5).map(([s,u])=>`<q>${esc(s.length>220?s.slice(0,220)+'…':s)}${u?`<a href="${esc(u)}" target="_blank" rel="noopener">ดู ›</a>`:''}</q>`).join('')}</details>`).join('')||'<span class="note">-</span>'}</div>`;};
+ $('tg').innerHTML=['p','n','u'].map(col).join('');
+ const top=(t,c)=>TH.filter(z=>z.t===t&&G[z.k]&&!/อีโมจิ|ขอบคุณ|แท็ก|โฆษณา/.test(z.l)).sort((x,y)=>G[y.k].n-G[x.k].n).slice(0,c).map(z=>z.l+' ('+G[z.k].n+')');
+ const tp=top('p',3),tn=top('n',3),tu=top('u',2);
+ $('tsum').innerHTML=(tp.length?`<b>คนชม:</b> ${esc(tp.join(' · '))}<br>`:'')+(tn.length?`<b>คนบ่น:</b> ${esc(tn.join(' · '))}<br>`:'')+(tu.length?`<b>อื่นๆ:</b> ${esc(tu.join(' · '))}`:'')||'ยังไม่มีข้อความในช่วงที่เลือก';}
 function sent(a){const m=$('sm').value,C={p:0,n:0,u:0},by={};
  a.forEach(i=>{const d=(i.date||'').slice(0,10);const add=s=>{if(!s)return;C[s]++;if(d){(by[d]=by[d]||{p:0,n:0,u:0})[s]++;}};if(m!=='c')add(i.s);if(m!=='p')(i.cs||[]).forEach(add);});
  const t=C.p+C.n+C.u||1;$('sP').textContent=nf(C.p)+' ('+Math.round(C.p/t*100)+'%)';$('sN').textContent=nf(C.n)+' ('+Math.round(C.n/t*100)+'%)';$('sU').textContent=nf(C.u)+' ('+Math.round(C.u/t*100)+'%)';

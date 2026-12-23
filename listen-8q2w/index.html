@@ -168,7 +168,6 @@ const TH=[
  {t:'n',k:'mall',l:'เดอะมอลล์โคราชปิด',re:/the ?mall|เดอะมอล/},
  // negative
  {t:'n',k:'budget',l:'งบประมาณ / ความคุ้มค่า',re:/งบ|ล้าน|คุ้มค่า|ค่าตัว|ภาษี|รับเหมา|กินไม่อาย|หวานเจี๊ยบ/},
- {t:'n',k:'aware',l:'ไม่รู้ว่ามีงาน / ข่าวไปไม่ถึง',re:/ไม่รู้ว่า|ไม่เห็นรู้|ไม่รู้เลย|สื่อลงน้อย|ไม่รู้เรื่อง|ไม่ทราบ/},
  {t:'n',k:'quiet',l:'เมืองเงียบ / เศรษฐกิจซบ',re:/เงียบ|เหงา|นอนกันหมด|สามทุ่ม|4ทุ่ม|สี่ทุ่ม|กำลังซื้อ|เศรษฐกิจ/},
  {t:'n',k:'police',l:'ด่านตำรวจเยอะ',re:/ด่าน|ตำรวจ|ต\.ร/},
  {t:'n',k:'infra',l:'ถนน น้ำประปา การเดินทาง',re:/ประปา|ท่อ|หลุม|ถนน|grab|bolt|ขับรถ|สกายวอล์ค|sky ?walk/},
@@ -192,8 +191,9 @@ const TH=[
  {t:'u',k:'emoji',l:'อีโมจิ / คำสั้นๆ',re:/^[^ก-๙A-Za-z0-9]*$|^.{1,6}$/},
 ];
 const TT={p:'😊 บวก',n:'😠 ลบ',u:'💬 อื่นๆ'};
+const TX=/ประชาสัมพัน|สื่อ|ข่าว|ไม่รู้ว่า|ไม่เห็นรู้|ไม่รู้เลย|ไม่รู้เรื่อง|ไม่ทราบ|โปรโมท|โปรโมต/;
 function themes(a){const m=$('sm').value,seen=new Set(),G={},N={p:0,n:0,u:0};
- const put=(tx,s,i)=>{if(!s||!tx)return;const x=String(tx).toLowerCase().replace(/\s+/g,' ').trim();if(!x||seen.has(x))return;seen.add(x);N[s]++;
+ const put=(tx,s,i)=>{if(!s||!tx)return;const x=String(tx).toLowerCase().replace(/\s+/g,' ').trim();if(!x||seen.has(x)||(s!=='p'&&TX.test(x)))return;seen.add(x);N[s]++;
   const h=TH.find(z=>z.t===s&&z.re.test(x));const k=h?h.k:'_'+s;(G[k]=G[k]||{n:0,q:[]}).n++;G[k].q.push([String(tx).replace(/\s+/g,' ').trim(),i.url]);};
  a.forEach(i=>{if(m!=='c'&&i.s&&i.s!=='u')put(i.text,i.s,i);if(m!=='p')(i.cmts||[]).forEach((c,j)=>put(c,(i.cs||[])[j]||'u',i));});
  const pick=q=>{const g=q.filter(x=>x[0].length>=12&&x[0].length<=260);return (g.length?g:q).sort((x,y)=>Math.abs(x[0].length-70)-Math.abs(y[0].length-70));};
